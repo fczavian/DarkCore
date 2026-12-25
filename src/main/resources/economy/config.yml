@@ -1,0 +1,51 @@
+Integration:
+  Vault:
+    Enabled: true
+    # The filename (without .yml) of the currency Vault should expose to other plugins
+    EconomyCurrency: money
+    # Max Vault economy calls (depositPlayer / withdrawPlayer) per player per second.
+    # Raise this for mass-reward servers (e.g. boss kill crediting 500 players at once).
+    # Lower it to tighten anti-exploit protection against malicious shop plugins.
+    RateLimit: 100
+Leaderboard:
+  # How often (in seconds) the leaderboard is refreshed from the database.
+  # Minimum enforced value is 30. 30 keeps /baltop and the top placeholders close to live.
+  RefreshIntervalSeconds: 30
+  # Safety cap on how many entries the leaderboard can ever hold in memory (maximum 5000).
+  # This is NOT how many show on /baltop -- that's decided by MinimumBalance below plus how
+  # many slots the baltop.yml GUI has per page, so raising this only matters on a server with
+  # a very large number of players above MinimumBalance.
+  TopSize: 200
+  # Only balances at or above this amount appear on the /baltop leaderboard at all.
+  MinimumBalance: 100000
+# Minimum milliseconds a player must wait between /pay uses.
+
+# Prevents command flooding. Set to 0 to disable (not recommended).
+PayCooldownMs: 1000
+# Minimum milliseconds between admin economy commands (give, take, set, reset) per operator.
+
+# Prevents accidental or intentional command flooding. Minimum effective value: 50.
+AdminCooldownMs: 500
+Cache:
+  # Maximum number of (player, currency) balance entries held in memory.
+  # Each entry uses ~200 bytes. 20000 = ~4 MB. Increase for servers with many currencies.
+  MaxSize: 2000
+# MED-2/MED-3: Dirty queue flush settings
+Flush:
+  # How often (in seconds) dirty balances are flushed to the database.
+  # Flushing is batched and runs off the main thread, so 1 second costs almost nothing and keeps
+  # money saved in step with players' inventories (a long gap here is a crash-rollback risk).
+  # Clamped to [1, 60].
+  IntervalSeconds: 1
+  # Maximum number of entries per database transaction during flush.
+  # Smaller chunks reduce lock contention on SQLite/MySQL. Clamped to [50, 5000].
+  BatchChunkSize: 500
+  # Max seconds the shutdown flush thread may run before the main thread writes a recovery file.
+  # Paper watchdog default is 60s -- keep well under that. Clamped to [5, 120].
+  ShutdownTimeoutSeconds: 10
+# HIGH-3: Transaction logging for audit trail
+TransactionLog:
+  # Enable/disable transaction logging to the database (economy_log table)
+  DatabaseEnabled: true
+  # Enable/disable transaction logging to a rotating flat file (logs/economy.log)
+  FileEnabled: true

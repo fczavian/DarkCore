@@ -1,0 +1,83 @@
+﻿C:\SERVER\PLUGIN SOURCE\DarkCore Source\src\main\java\me\better\darkcore\hooks\WorldGuardHook.java:81: warning: [removal] getX() in BlockVector3 has been deprecated and marked for removal
+                        result.add(new WorldGuardHook.RegionBounds(world, min.getX(), min.getY(), min.getZ(), max.getX(), max.getY(), max.getZ()));
+                                                                             ^
+C:\SERVER\PLUGIN SOURCE\DarkCore Source\src\main\java\me\better\darkcore\hooks\WorldGuardHook.java:81: warning: [removal] getY() in BlockVector3 has been deprecated and marked for removal
+                        result.add(new WorldGuardHook.RegionBounds(world, min.getX(), min.getY(), min.getZ(), max.getX(), max.getY(), max.getZ()));
+                                                                                         ^
+C:\SERVER\PLUGIN SOURCE\DarkCore Source\src\main\java\me\better\darkcore\hooks\WorldGuardHook.java:81: warning: [removal] getZ() in BlockVector3 has been deprecated and marked for removal
+                        result.add(new WorldGuardHook.RegionBounds(world, min.getX(), min.getY(), min.getZ(), max.getX(), max.getY(), max.getZ()));
+                                                                                                     ^
+C:\SERVER\PLUGIN SOURCE\DarkCore Source\src\main\java\me\better\darkcore\hooks\WorldGuardHook.java:81: warning: [removal] getX() in BlockVector3 has been deprecated and marked for removal
+                        result.add(new WorldGuardHook.RegionBounds(world, min.getX(), min.getY(), min.getZ(), max.getX(), max.getY(), max.getZ()));
+                                                                                                                 ^
+C:\SERVER\PLUGIN SOURCE\DarkCore Source\src\main\java\me\better\darkcore\hooks\WorldGuardHook.java:81: warning: [removal] getY() in BlockVector3 has been deprecated and marked for removal
+                        result.add(new WorldGuardHook.RegionBounds(world, min.getX(), min.getY(), min.getZ(), max.getX(), max.getY(), max.getZ()));
+                                                                                                                             ^
+C:\SERVER\PLUGIN SOURCE\DarkCore Source\src\main\java\me\better\darkcore\hooks\WorldGuardHook.java:81: warning: [removal] getZ() in BlockVector3 has been deprecated and marked for removal
+                        result.add(new WorldGuardHook.RegionBounds(world, min.getX(), min.getY(), min.getZ(), max.getX(), max.getY(), max.getZ()));
+                                                                                                                                         ^
+C:\SERVER\PLUGIN SOURCE\DarkCore Source\src\main\java\me\better\darkcore\auction\AuctionConfig.java:114: warning: [removal] valueOf(@org.jetbrains.annotations.NotNull String) in Sound has been deprecated and marked for removal
+            return Sound.valueOf(type.toUpperCase());
+                        ^
+C:\SERVER\PLUGIN SOURCE\DarkCore Source\src\main\java\me\better\darkcore\chats\listener\ChatListener.java:182: warning: [removal] valueOf(@org.jetbrains.annotations.NotNull String) in Sound has been deprecated and marked for removal
+            return Sound.valueOf(name.toUpperCase().replace('.', '_'));
+                        ^
+C:\SERVER\PLUGIN SOURCE\DarkCore Source\src\main\java\me\better\darkcore\chats\command\MsgCommand.java:72: warning: [removal] valueOf(@org.jetbrains.annotations.NotNull String) in Sound has been deprecated and marked for removal
+            Sound sound = Sound.valueOf(this.module.config().getString("msg.sound.name", "BLOCK_NOTE_BLOCK_PLING").toUpperCase().replace('.', '_'));
+                               ^
+C:\SERVER\PLUGIN SOURCE\DarkCore Source\src\main\java\me\better\darkcore\chats\command\ReplyCommand.java:60: warning: [removal] valueOf(@org.jetbrains.annotations.NotNull String) in Sound has been deprecated and marked for removal
+                        Sound sound = Sound.valueOf(this.module.config().getString("msg.sound.name", "BLOCK_NOTE_BLOCK_PLING").toUpperCase().replace('.', '_'));
+                                           ^
+C:\SERVER\PLUGIN SOURCE\DarkCore Source\src\main\java\me\better\darkcore\clearlag\ClearLagModule.java:114: warning: [removal] valueOf(@org.jetbrains.annotations.NotNull String) in Sound has been deprecated and marked for removal
+            return Sound.valueOf(name.toUpperCase());
+                        ^
+C:\SERVER\PLUGIN SOURCE\DarkCore Source\src\main\java\me\better\darkcore\coinflip\util\SoundSpec.java:26: warning: [removal] valueOf(@org.jetbrains.annotations.NotNull String) in Sound has been deprecated and marked for removal
+               sound = Sound.valueOf(name.toUpperCase());
+                            ^
+C:\SERVER\PLUGIN SOURCE\DarkCore Source\src\main\java\me\better\darkcore\combat\CombatConfig.java:292: warning: [removal] valueOf(@org.jetbrains.annotations.NotNull String) in Sound has been deprecated and marked for removal
+            return Sound.valueOf(raw.toUpperCase().replace('.', '_'));
+                        ^
+C:\SERVER\PLUGIN SOURCE\DarkCore Source\src\main\java\me\better\darkcore\cosmetics\chatcolor\ChatColorGuiListener.java:178: warning: [removal] valueOf(@org.jetbrains.annotations.NotNull String) in Sound has been deprecated and marked for removal
+            player.playSound(player.getLocation(), Sound.valueOf(name.toUpperCase()), 1.0F, 1.0F);
+                                                        ^
+C:\SERVER\PLUGIN SOURCE\DarkCore Source\src\main\java\me\better\darkcore\cosmetics\tag\TagGuiListener.java:201: warning: [removal] valueOf(@org.jetbrains.annotations.NotNull String) in Sound has been deprecated and marked for removal
+            player.playSound(player.getLocation(), Sound.valueOf(name.toUpperCase()), 1.0F, 1.0F);
+                                                        ^
+C:\SERVER\PLUGIN SOURCE\DarkCore Source\src\main\java\me\better\darkcore\crates\CrateConfig.java:38: warning: [removal] valueOf(@org.jetbrains.annotations.NotNull String) in Sound has been deprecated and marked for removal
+            return Sound.valueOf(var2.toUpperCase());
+                        ^
+C:\SERVER\PLUGIN SOURCE\DarkCore Source\src\main\java\me\better\darkcore\essentials\command\AnnouncementCommand.java:140: warning: [removal] valueOf(@org.jetbrains.annotations.NotNull String) in Sound has been deprecated and marked for removal
+         return Sound.valueOf(name.toUpperCase(Locale.ROOT).replace('.', '_'));
+                     ^
+C:\SERVER\PLUGIN SOURCE\DarkCore Source\src\main\java\me\better\darkcore\homes\util\HomeSoundSpec.java:26: warning: [removal] valueOf(@org.jetbrains.annotations.NotNull String) in Sound has been deprecated and marked for removal
+               sound = Sound.valueOf(name.toUpperCase());
+                            ^
+C:\SERVER\PLUGIN SOURCE\DarkCore Source\src\main\java\me\better\darkcore\killstreak\KillStreakModule.java:318: warning: [removal] valueOf(@org.jetbrains.annotations.NotNull String) in Sound has been deprecated and marked for removal
+            killer.playSound(killer.getLocation(), Sound.valueOf(sound.toUpperCase()), 1.0F, 1.0F);
+                                                        ^
+C:\SERVER\PLUGIN SOURCE\DarkCore Source\src\main\java\me\better\darkcore\kits\util\SoundSpec.java:24: warning: [removal] valueOf(@org.jetbrains.annotations.NotNull String) in Sound has been deprecated and marked for removal
+               sound = Sound.valueOf(name.toUpperCase());
+                            ^
+C:\SERVER\PLUGIN SOURCE\DarkCore Source\src\main\java\me\better\darkcore\protection\service\ZoneAlertService.java:147: warning: [removal] valueOf(@org.jetbrains.annotations.NotNull String) in Sound has been deprecated and marked for removal
+               Sound.valueOf(var6.toUpperCase(Locale.ROOT)),
+                    ^
+C:\SERVER\PLUGIN SOURCE\DarkCore Source\src\main\java\me\better\darkcore\shop\ShopConfig.java:53: warning: [removal] valueOf(@org.jetbrains.annotations.NotNull String) in Sound has been deprecated and marked for removal
+            player.playSound(player.getLocation(), Sound.valueOf(name.toUpperCase()), 1.0F, 1.0F);
+                                                        ^
+C:\SERVER\PLUGIN SOURCE\DarkCore Source\src\main\java\me\better\darkcore\shop\ShopConfig.java:139: warning: [removal] valueOf(@org.jetbrains.annotations.NotNull String) in Sound has been deprecated and marked for removal
+            player.playSound(player.getLocation(), Sound.valueOf(name.toUpperCase()), 1.0F, 1.0F);
+                                                        ^
+C:\SERVER\PLUGIN SOURCE\DarkCore Source\src\main\java\me\better\darkcore\shop\util\ShopSoundUtil.java:15: warning: [removal] valueOf(@org.jetbrains.annotations.NotNull String) in Sound has been deprecated and marked for removal
+            player.playSound(player.getLocation(), Sound.valueOf(name.toUpperCase()), 1.0F, 1.0F);
+                                                        ^
+C:\SERVER\PLUGIN SOURCE\DarkCore Source\src\main\java\me\better\darkcore\socials\SocialsCommand.java:46: warning: [removal] valueOf(@org.jetbrains.annotations.NotNull String) in Sound has been deprecated and marked for removal
+                     player.playSound(player.getLocation(), Sound.valueOf(soundName.toUpperCase()), 1.0F, 1.0F);
+                                                                 ^
+C:\SERVER\PLUGIN SOURCE\DarkCore Source\src\main\java\me\better\darkcore\spawner\util\SoundSpec.java:26: warning: [removal] valueOf(@org.jetbrains.annotations.NotNull String) in Sound has been deprecated and marked for removal
+               sound = Sound.valueOf(name.toUpperCase());
+                            ^
+Note: Some input files use or override a deprecated API.
+Note: Recompile with -Xlint:deprecation for details.
+Note: Some input files use unchecked or unsafe operations.
+Note: Recompile with -Xlint:unchecked for details.
+26 warnings

@@ -1,0 +1,27 @@
+# This file is copied to crates/previews/<crate-name>.yml the first time a crate is created,
+# and from then on is completely independent per crate -- edit each one separately to give
+# every crate its own preview look (title, filler, reward slots, lore).
+Settings:
+  Title: 'Crate Preview'
+  size: 36
+Reward:
+  Slots: 10,11,12,13,14,15,16,19,20,21,22,23,24,25
+  Show_Item_Lore: false
+  Lore:
+    Default:
+      - '&f'
+      - '&fBuy Keys Today!'
+      - '&e> store.darkmc.fun'
+Content:
+  grey_stained_glass_pane:
+    Item:
+      Material: BLACK_STAINED_GLASS_PANE
+      Name: '&f'
+    Slots: 0,1,2,3,4,5,6,7,8,9,17,18,26,27,28,29,30,31,32,33,34,35
+  back:
+    Item:
+      Material: BARRIER
+      Name: "&#FF003Eʙᴀᴄᴋ"
+      Lore:
+        - "&fClick to go back"
+    Slots: '31'

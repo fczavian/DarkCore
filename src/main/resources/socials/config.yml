@@ -1,0 +1,58 @@
+# ==================================================
+#   DarkCore - Socials
+# ==================================================
+# Each section with a "command" is a social command. The command name must also be
+# listed in plugin.yml (discord, store and ip are).
+
+# Min interval between repeated cooldown warning messages (ms) when a player spams a social command
+cooldown-notify-interval-ms: 6000
+console-only-players: "&fOnly players can use this command!"
+
+discord:
+  command: discord
+  sound: "ENTITY_EXPERIENCE_ORB_PICKUP"
+  link: "https://discord.darkmc.fun"
+  cooldown: 5
+  cooldown-message: "&#FF6EC7&lSOCIALS &7▶ &fPlease wait &#FF6EC7{time}s &fbefore using this command again!"
+  chat:
+    - ""
+    - " &#8C9EFF&lDISCORD SERVER"
+    - ""
+    - " &fJoin the DarkMC Discord for all"
+    - " &fupdates, and be part of our community!"
+    - ""
+    - " &#8C9EFF&l▶ JOIN TODAY"
+    - " &#8C9EFF&ndiscord.darkmc.fun"
+    - ""
+store:
+  command: store
+  sound: "ENTITY_EXPERIENCE_ORB_PICKUP"
+  link: "https://store.darkmc.fun"
+  cooldown: 5
+  cooldown-message: "&#FF6EC7&lSOCIALS &7▶ &fPlease wait &#FF6EC7{time}s &fbefore using this command again!"
+  chat:
+    - ""
+    - " &#FFAA00&lSTORE + PERKS"
+    - ""
+    - " &fEvery purchase helps to keep"
+    - " &fDarkMC alive and thriving!"
+    - ""
+    - " &#FFAA00&l▶ STORE LINK"
+    - " &#FFAA00&nstore.darkmc.fun"
+    - ""
+ip:
+  command: ip
+  sound: "ENTITY_EXPERIENCE_ORB_PICKUP"
+  link: "play.darkmc.fun"
+  cooldown: 5
+  cooldown-message: "&#FF6EC7&lSOCIALS &7▶ &fPlease wait &#FF6EC7{time}s &fbefore using this command again!"
+  chat:
+    - ""
+    - " &#0BE1FB&lDARKMC SERVER IP"
+    - ""
+    - " &fInvite your friends to"
+    - " &fplay with you on DarkMC!"
+    - ""
+    - " &#0BE1FB&l▶ SERVER IP"
+    - " &#0BE1FB&nplay.darkmc.fun"
+    - ""

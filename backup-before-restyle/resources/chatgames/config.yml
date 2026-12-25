@@ -1,0 +1,144 @@
+# ===========================================================
+#  Chat Games
+#  Every few minutes a quick game is posted in chat. The first player to type the right
+#  answer wins the reward.
+#
+#  /chatgame          -- show the current game, or the time until the next one
+#  /chatgame start    -- start a game now          (permission: darkcore.chatgames.admin)
+#  /chatgame stop     -- end the current game      (permission: darkcore.chatgames.admin)
+#  Reload with: /darkcore reload chatgames
+# ===========================================================
+
+enabled: true
+
+# Minutes between games.
+interval-minutes: 60
+
+# Seconds players get to answer before the game ends with no winner.
+answer-time-seconds: 60
+
+# No game starts unless at least this many players are online.
+min-players: 2
+
+# Reward for the winner. credits-currency is the economy currency id (economy/economy/currencies).
+reward:
+  credits: 25
+  credits-currency: credits
+  # Extra console commands run for the winner. %player% = winner's name.
+  commands: []
+
+# Which games can be picked, and how likely each one is (higher = more often). 0 disables one.
+games:
+  trivia: 2           # answer a question from the trivia list below
+  math: 2             # solve a sum
+  unscramble: 2       # unscramble a jumbled word
+  multiple-choice: 2  # pick A, B, C or D (typing the option itself also counts)
+  reaction: 2         # be the first to type a random code
+
+# Math numbers are picked between these values.
+math:
+  min: 2
+  max: 50
+  # Allowed operators: + - *
+  operators: ['+', '-', '*']
+
+# Reaction: length of the random code players must type.
+reaction:
+  code-length: 6
+
+# Words used by unscramble.
+words:
+  - diamond
+  - netherite
+  - creeper
+  - enderman
+  - obsidian
+  - redstone
+  - beacon
+  - elytra
+  - trident
+  - totem
+  - emerald
+  - skeleton
+  - spawner
+  - pickaxe
+  - furnace
+  - crossbow
+  - shulker
+  - villager
+  - lifesteal
+  - bounty
+  - airdrop
+  - coinflip
+  - darkmc
+  - enchantment
+  - blaze
+  - warden
+  - anvil
+  - lantern
+  - piglin
+  - wither
+
+# Trivia: question plus one or more accepted answers (not case sensitive).
+trivia:
+  - question: 'What mob drops ender pearls?'
+    answers: [enderman, endermen]
+  - question: 'How many obsidian blocks make the smallest nether portal frame (no corners)?'
+    answers: ['10', ten]
+  - question: 'What item lets you fly when worn in the chest slot?'
+    answers: [elytra, elytras]
+  - question: 'Which ore is needed to make a beacon base besides diamond, emerald and gold?'
+    answers: [iron]
+  - question: 'What do you get by smithing a diamond tool with an upgrade template and ingot?'
+    answers: [netherite]
+  - question: 'What mob explodes when it gets close to you?'
+    answers: [creeper, creepers]
+  - question: 'What item saves you from dying once when held?'
+    answers: [totem, 'totem of undying']
+  - question: 'What block do you need to make an end portal work?'
+    answers: ['eye of ender', 'eyes of ender', 'ender eye', 'ender eyes']
+
+# Multiple choice: question, options (2-4), and which one is right (A, B, C or D).
+# Options are shuffled each time; players answer with the letter or the option text.
+multiple-choice:
+  - question: 'Which mob can only spawn in the Deep Dark?'
+    options: [Warden, Wither, Evoker, Ravager]
+    correct: A
+  - question: 'Which of these is the strongest pickaxe?'
+    options: [Diamond, Netherite, Iron, Gold]
+    correct: B
+  - question: 'What do you need to tame a wolf?'
+    options: [Fish, Wheat, Bones, Carrots]
+    correct: C
+  - question: 'Which block is immune to explosions?'
+    options: [Stone, Iron Block, Glass, Obsidian]
+    correct: D
+  - question: 'Which dimension has the Ender Dragon?'
+    options: [Overworld, Nether, The End, Deep Dark]
+    correct: C
+  - question: 'What does a Totem of Undying do?'
+    options: [Saves you from death, Gives night vision, Lets you fly, Doubles damage]
+    correct: A
+
+messages:
+  prefix: '&#33FF9C&lCHAT GAMES &7▶ '
+  # %question% = what to solve, %time% = seconds to answer, %credits% = reward
+  start:
+    trivia: '{prefix}&fTrivia: &#33FF9C%question% &7(&b%credits% Credits&7)'
+    math: '{prefix}&fSolve &#33FF9C%question% &ffor &b%credits% Credits&f!'
+    unscramble: '{prefix}&fUnscramble &#33FF9C%question% &ffor &b%credits% Credits&f!'
+    multiple-choice: '{prefix}&f%question% &7(&b%credits% Credits&7) &7Type the letter:'
+    reaction: '{prefix}&fFirst to type &#33FF9C%question% &fwins &b%credits% Credits&f!'
+  # One line per multiple choice option. %letter%, %option%
+  option-line: '  &#33FF9C%letter%) &f%option%'
+  # %player%, %answer%, %seconds% (how long it took), %credits%
+  win: '{prefix}&#33FF9C%player% &fanswered &#33FF9C%answer% &fin &e%seconds%s &fand won &b%credits% Credits&f!'
+  timeout: '{prefix}&cNobody got it in time! &fThe answer was &#33FF9C%answer%&f.'
+  stopped: '{prefix}&cThe chat game was ended by staff.'
+  current: '{prefix}&fCurrent game: &#33FF9C%question% &7(%time%s left)'
+  next: '{prefix}&fNext chat game in &e%time%&f.'
+  disabled: '{prefix}&cChat games are disabled.'
+  already-running: '{prefix}&cA chat game is already running.'
+  not-running: '{prefix}&cNo chat game is running.'
+  no-permission: '{prefix}&cYou don''t have permission to do this.'
+  usage: '{prefix}&f/chatgame &7| &f/chatgame start &7| &f/chatgame stop'

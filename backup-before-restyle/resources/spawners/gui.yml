@@ -1,0 +1,75 @@
+title: '★ %mob_name% &8(%spawner_amount%)'
+size: 54
+# Items render in rows 2-5 (slots 9-44). Row 1 (0-8) is the header: black-glass
+# corners + a centered DROP ITEMS button. Change start back to 0 to reclaim the top
+# row for items if you remove the header.
+items-area:
+  start: 9
+  end: 44
+  lore:
+    - ''
+    - '&e▶ &l&nCLICK&e to take ◀'
+# Decorative panes. These slots are purely visual (clicks do nothing). Trim the list
+# to just [0, 8, 45, 53] if you want the 4 corners only.
+filler:
+  enabled: true
+  material: BLACK_STAINED_GLASS_PANE
+  name: ' '
+  slots: [0, 1, 2, 3, 5, 6, 7, 8, 45, 46, 51, 52, 53]
+buttons:
+  drop_items:
+    slot: 4
+    material: HOPPER
+    name: '&#06E1FC&lDROP ITEMS'
+    lore:
+      - '&8ѕᴘᴀᴡɴᴇʀ'
+      - ''
+      - '&fDrops every item stored in'
+      - '&fthis spawner onto the ground'
+      - '&fon top of the spawner block.'
+      - ''
+      - '&e▶ &l&nCLICK&e to drop ◀'
+  previous_page:
+    slot: 47
+    material: RED_SHULKER_BOX
+    name: '&#FF0F0Fᴘʀᴇᴠɪᴏᴜs ᴘᴀɢᴇ'
+    lore:
+      - '&fClick to go previous page!'
+  sell_all:
+    slot: 48
+    material: CHEST
+    name: '&#FD8839&lINVENTORY'
+    lore:
+      - '&8ѕᴘᴀᴡɴᴇʀ'
+      - ''
+      - '&fSlots: &#FF003E%slots_used%&7/&#FF003E%slots_max%'
+      - '&fSell Price: &#49FF82$%sell_price%'
+      - ''
+      - '&e▶ &l&nCLICK&e to sell ◀'
+  refresh:
+    slot: 49
+    material: BELL
+    name: '&e&lREFRESH'
+    lore:
+      - '&8ѕᴘᴀᴡɴᴇʀ'
+      - ''
+      - '&fRefreshes the spawner inventory'
+      - '&fand updates the sell price!'
+      - ''
+      - '&e▶ &l&nCLICK&e to refresh ◀'
+  collect_exp:
+    slot: 50
+    material: EXPERIENCE_BOTTLE
+    name: '&#49FF82&lEXPRIENCE'
+    lore:
+      - '&8ѕᴘᴀᴡɴᴇʀ'
+      - ''
+      - '&fStorage: &#49FF82%exp_amount%'
+      - ''
+      - '&e▶ &l&nCLICK&e to collect ◀'
+  next_page:
+    slot: 51
+    material: LIME_SHULKER_BOX
+    name: '&#AAFB1Fɴᴇxᴛ ᴘᴀɢᴇ'
+    lore:
+      - '&fClick to go next page!'

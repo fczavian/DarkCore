@@ -1,0 +1,96 @@
+# DarkCore Spawner Configuration
+general:
+  Allow-Natural-Spawner: true
+  Allow-Break-Natural-Spawner: true
+  Silk-Touch-Required: true
+  Player-Activation-Range: 32
+  Max-Spawner-Stack: 512
+limits:
+  # Maximum number of spawners a single player may have placed at one time.
+  # Set to -1 to disable the per-player limit.
+  # Players with darkcore.spawner.bypass.limit permission bypass this check.
+  max-per-player: 10
+  # How many spawners to process per task run in the production task.
+  # The production task runs every 20 ticks (1 second), NOT every server tick.
+  # Despite the key name, this is "spawners per run" -- kept for backwards compatibility.
+  # Lower = less TPS impact per run but slower production cycles.
+  # At 1000+ spawners, keep this at 50-100.
+  Spawners-Per-Tick: 50
+spawner-item:
+  lore:
+    - ''
+    - '&#FF003ESpawner Info'
+    - '&#FF003E| &fLevel: &#FF003E%level%'
+    - '&#FF003E| &fSpeed: &#FF003E%interval% seconds'
+    - '&#FF003E| &fDropped XP: &#FF003E%exp_amount%'
+    - '&#FF003E| &fXP Storage: &#FF003E%max_exp%'
+    - '&#FF003E| &fLoot Slots: &#FF003E%max_slots%'
+messages:
+  prefix: '&#FF003E&lSPAWNER &7▶ '
+  no-permission: '&fYou do not have permission to do this!'
+  spawner-placed: '&fYou have placed a &#FF003E%mob_name% &fspawner!'
+  silk-touch-required: '&fYou need a Silk Touch pickaxe to break this spawner!'
+  collected-items: '&fCollected all stored items!'
+  collected-exp: '&fCollected &#FF003E%exp% &fexp!'
+  sold-items: '&fSold all items for &a$%price%!'
+  inventory-full: '&fYour inventory is full! Some items could not be collected!'
+  reload: '&fPlugin reloaded successfully!'
+  stack-full: '&fThis spawner stack is already full!'
+  stack-added: '&fAdded &#FF003E%amount% &fspawner(s) to the stack!'
+  player-not-found: '&fPlayer &#FF003E%player% &fwas not found!'
+  invalid-mob: '&fInvalid mob type! Valid types: &#FF003E%types%'
+  usage-main: '&fUsage &#FF003E- &f/spawners <give|reload>'
+  usage-give: '&fUsage &#FF003E- &f/spawners give <player> <mob_type> [amount]'
+  gave-spawner: '&fGave &#FF003E%amount% %mob_type% &fspawner(s) to %player%!'
+  not-your-spawner: '&fYou can only break spawners that you placed!'
+  max-spawners-reached: '&fYou have reached your spawner limit of &#FF003E%max% &fspawners!'
+  sell-failed: '&cCould not sell items. They have been returned to storage.'
+  dropped-items: '&fDropped &#FF003E%amount% &fitem stack(s) on top of the spawner!'
+  nothing-to-drop: '&fThere are no items stored in this spawner to drop!'
+sounds:
+  # Set any sound to '' to disable it
+  # Valid values: https://hub.spigotmc.org/javadocs/bukkit/org/bukkit/Sound.html
+  collect-exp:
+    sound: 'ENTITY_EXPERIENCE_ORB_PICKUP'
+    volume: 1.0
+    pitch: 1.0
+  sell-items:
+    sound: 'ENTITY_VILLAGER_YES'
+    volume: 1.0
+    pitch: 1.0
+  collect-items:
+    sound: 'ENTITY_ITEM_PICKUP'
+    volume: 1.0
+    pitch: 1.0
+  spawner-placed:
+    sound: 'BLOCK_ANVIL_LAND'
+    volume: 0.5
+    pitch: 1.8
+  spawner-broken:
+    sound: 'BLOCK_STONE_BREAK'
+    volume: 1.0
+    pitch: 1.0
+  stack-added:
+    sound: 'ENTITY_ITEM_PICKUP'
+    volume: 1.0
+    pitch: 1.2
+  next-page:
+    sound: 'UI_BUTTON_CLICK'
+    volume: 1.0
+    pitch: 1.0
+  previous-page:
+    sound: 'UI_BUTTON_CLICK'
+    volume: 1.0
+    pitch: 1.0
+  refresh:
+    sound: 'UI_BUTTON_CLICK'
+    volume: 1.0
+    pitch: 1.2
+  spawner-open:
+    sound: 'BLOCK_ENDER_CHEST_OPEN'
+    volume: 1.0
+    pitch: 1.0
+  drop-items:
+    sound: 'ENTITY_ITEM_PICKUP'
+    volume: 1.0
+    pitch: 0.7

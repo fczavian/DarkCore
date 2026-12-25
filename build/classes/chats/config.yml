@@ -1,0 +1,117 @@
+# DarkCore Chats - Configuration
+# Plugin prefix is configured in messages.yml
+
+# ---------------------------------------------------------------------------
+#  COOLDOWN
+# ---------------------------------------------------------------------------
+cooldown:
+  enabled: true
+  # Cooldown in seconds between messages
+  time: 3
+  # Permission to bypass cooldown AND flood detection
+  bypass-permission: "darkcore.chats.cooldown.bypass"
+
+# ---------------------------------------------------------------------------
+#  FLOOD DETECTION
+#  Token-bucket burst rate limiter, independent of the per-message cooldown above --
+#  both checks must pass. Bypass permission: darkcore.chats.cooldown.bypass
+# ---------------------------------------------------------------------------
+flood-detection:
+  enabled: true
+  # Max messages allowed in the time window before blocking
+  max-messages: 5
+  # Time window in milliseconds
+  window-ms: 4000
+
+# ---------------------------------------------------------------------------
+#  WORD FILTER
+# ---------------------------------------------------------------------------
+word-filter:
+  enabled: true
+  # Whole-word / whole-phrase matching (e.g. "ass" does NOT match "glass").
+  # Basic unicode hardening: diacritics stripped, zero-width characters removed.
+  blocked:
+    - "fuck"
+    - "shit"
+    - "bitch"
+    - "cunt"
+    - "nigger"
+    - "nigga"
+    - "faggot"
+    - "kys"
+    - "kill yourself"
+
+# ---------------------------------------------------------------------------
+#  ANTI ADVERTISEMENT
+# ---------------------------------------------------------------------------
+anti-ad:
+  enabled: true
+  block-discord: true
+  block-websites: true
+  block-ips: true
+  # Whitelisted domains/IPs -- exact or subdomain match ("yourserver.com" also
+  # whitelists "store.yourserver.com").
+  whitelist:
+    - "darkmc.fun"
+    - "play.darkmc.fun"
+    - "discord.darkmc.fun"
+    - "store.darkmc.fun"
+
+# ---------------------------------------------------------------------------
+#  STAFF CHAT
+# ---------------------------------------------------------------------------
+staffchat:
+  enabled: true
+  # Messages starting with this prefix are routed to staff chat
+  prefix: "!"
+  permission: "darkcore.chats.staffchat"
+
+# ---------------------------------------------------------------------------
+#  CHAT FORMAT
+#  Placeholders: {player}, {message} -- always resolved without PlaceholderAPI.
+#  %placeholder% tokens require PlaceholderAPI + papi-prefetch below.
+# ---------------------------------------------------------------------------
+chat-format:
+  default:
+    message: '%luckperms_prefix%{player} &7▶ &f{message}'
+  staffchat:
+    message: '&#25c8fa&lSTAFF &f{player} &7▶ &f{message}'
+  msg:
+    message: '&b&lMSG &7▶ &8(&b%player_name% &f- &b{receiver}&8) &7▶ &f{message}'
+
+# ---------------------------------------------------------------------------
+#  PAPI PRE-FETCH (recommended)
+#  Pre-resolves the %placeholder% tokens used in chat-format above on the main
+#  thread on an interval, so chat (which fires async) never has to call
+#  PlaceholderAPI itself. Ignored if PlaceholderAPI isn't installed.
+# ---------------------------------------------------------------------------
+papi-prefetch:
+  enabled: true
+  # How often each player's cached placeholder values are refreshed (ticks).
+  refresh-interval-ticks: 100
+  # Max players refreshed per run of the refresh task.
+  max-players-per-run: 20
+
+# ---------------------------------------------------------------------------
+#  MENTIONS
+# ---------------------------------------------------------------------------
+mentions:
+  enabled: false
+  # %p% is replaced with the mentioned player's name
+  prefix: "&b@%p%&r"
+  max-per-message: 5
+  sound:
+    enabled: false
+    name: BLOCK_NOTE_BLOCK_PLING
+
+# ---------------------------------------------------------------------------
+#  PRIVATE MESSAGES (/msg)
+# ---------------------------------------------------------------------------
+msg:
+  sound:
+    enabled: true
+    name: BLOCK_NOTE_BLOCK_PLING
+  # Cooldown between /msg and /reply sends (milliseconds).
+  cooldown-ms: 500
+  togglemsg-persistence:
+    enabled: true

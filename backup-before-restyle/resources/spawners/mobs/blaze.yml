@@ -1,0 +1,18 @@
+mob-type: BLAZE
+material: SPAWNER
+name: '&#FF003Eʙʟᴀᴢᴇ ѕᴘᴀᴡɴᴇʀ'
+lore:
+  - '&7Place this to spawn Blazes virtually!'
+  - '&7Right-click to open its GUI.'
+production:
+  interval: 10
+  max-slots: 45
+drops:
+  blaze_rod:
+    material: BLAZE_ROD
+    amount: 1
+    chance: 100
+    sell-price: 5.0
+exp:
+  amount: 10
+  max: 300

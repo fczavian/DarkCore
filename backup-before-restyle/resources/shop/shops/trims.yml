@@ -1,0 +1,154 @@
+title: '★ Trims Shop <page>/<page_max>'
+size: 54
+navigation:
+  backButton:
+    slot: 49
+  prevPage:
+    slot: 48
+    material: RED_SHULKER_BOX
+    name: '&#FF0F0Fᴘʀᴇᴠɪᴏᴜs ᴘᴀɢᴇ'
+    lore: '&fClick to go previous page!'
+  nextPage:
+    slot: 50
+    material: LIME_SHULKER_BOX
+    name: '&#AAFB1Fɴᴇxᴛ ᴘᴀɢᴇ'
+    lore: '&fClick to go next page!'
+itemSlots: [10, 11, 12, 13, 14, 15, 16, 19, 20, 21, 22, 23, 24, 25, 28, 29, 30, 31, 32, 33, 34, 37, 38, 39, 40, 41, 42, 43]
+fillItem:
+  material: BLACK_STAINED_GLASS_PANE
+  name: ' '
+  slot: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 17, 18, 26, 27, 35, 36, 44, 45, 46, 47, 48, 49, 50, 51, 52, 53]
+items:
+  '1':
+    material: NETHERITE_UPGRADE_SMITHING_TEMPLATE
+    name: '&fNetherite Upgrade'
+    quantity: 1
+    buyPrice: 40000.0
+    sellPrice: 3000.0
+    serializedItem: H4sIAAAAAAAEAJPv5mAAARYG1oMHeRsUeFgvrD9y5MVZ25gD3eLpH7ykVlxwWXVw0/73vg2HayZcPPl1sntjqvxF7yNRLpYhu3KCt50J7amtDl564p92UqRJ5eNP91LeGLQsX8n44gPzs5ty+mFAswHfWC8xZAAAAA==
+  '2':
+    material: COAST_ARMOR_TRIM_SMITHING_TEMPLATE
+    name: '&fCoast Armor Trim'
+    quantity: 1
+    buyPrice: 10000.0
+    sellPrice: -1
+    serializedItem: H4sIAAAAAAAEAJPv5mAAARYG1oOOfA4OPKwXzrsovZlzmDMnZ87Bsks9jsJvPZa/e7+XkUPCvOjW5lA9Lp/s/mn8Zw7NmnzxpbdWiO0kz40vjgmt3nB/TfgXnffO85h3hdiVMvDWPeY//S8UaDIAYvn37GIAAAA=
+  '3':
+    material: DUNE_ARMOR_TRIM_SMITHING_TEMPLATE
+    name: '&fDune Armor Trim'
+    quantity: 1
+    buyPrice: 10000.0
+    sellPrice: -1
+    serializedItem: H4sIAAAAAAAEAJPv5mAAARYG1oOOfA4OPKwX+j1a5mbvaOztNb7hNyvQ5GJfyN371bYXEiI0M5Lrl0oY6Mlm3TRcKZG+XPnZX2O/J1E2rd3LwlX1Nhqzvi4OLmg2m36eyaFV/hWT8rkQoMEACtDHjmEAAAA=
+  '4':
+    material: WILD_ARMOR_TRIM_SMITHING_TEMPLATE
+    name: '&fWild Armor Trim'
+    quantity: 1
+    buyPrice: 12000.0
+    sellPrice: -1
+    serializedItem: H4sIAAAAAAAEAJPv5mAAARYG1oOOfA4GAqwX/JUFy9Y9ZDMzO5dw2+dW0iQ/7eQjX/eaM/A9dnOrvtSezbhsq/tpwc0Fno4vNzx9LGO7MuTrMp1/gtu6T7/UPTn35CRn8VfRPA7N8n4X27hCgEYDAPTRs0pjAAAA
+  '5':
+    material: SENTRY_ARMOR_TRIM_SMITHING_TEMPLATE
+    name: '&fSentry Armor Trim'
+    quantity: 1
+    buyPrice: 12000.0
+    sellPrice: -1
+    serializedItem: H4sIAAAAAAAEAJPv5mAAARYG1oOGfIcceFgOqAoGiVj9O8iekVHBvDaVVT3ikN2T2yI/bY2NDR59Cnl1elW194NfMwx+SG//sGVpydO90Zv4LnaFHfo0Qe5c/3O1LT9qp5o92rPFlvNBi/2PO4ldYUDTAeEaxRBmAAAA
+  '6':
+    material: RIB_ARMOR_TRIM_SMITHING_TEMPLATE
+    name: '&fRib Armor Trim'
+    quantity: 1
+    buyPrice: 15000.0
+    sellPrice: -1
+    serializedItem: H4sIAAAAAAAEAJPv5mAAARYG1oOOfA4OPKwXzrsovZE5LJiTM+dgWdDijEXGQaX170sdHPZPuHzqm9fJAwbbV6QeXzHJUlLWbmbORJ9uV/OLP1b9UP3Zc+7XnScyF5Z8SmUPeMgu8zn1TTDQYACp7haTYQAAAA==
+  '7':
+    material: SNOUT_ARMOR_TRIM_SMITHING_TEMPLATE
+    name: '&fSnout Armor Trim'
+    quantity: 1
+    buyPrice: 15000.0
+    sellPrice: -1
+    serializedItem: H4sIAAAAAAAEAJPv5mAAARYG1oOOfA4OPKwXzrsovZlzmDMnZ87Bsks9jsJvPZa/e7+XkUPCvOjW5lA9Lp/s/mn8Zw7NmnzxpffVT5Uqk5Mu9qqGJe6PXP8i8l67DXvJyppXDFJ/ljAstw8FmgwAmQ4iSWIAAAA=
+  '8':
+    material: WAYFINDER_ARMOR_TRIM_SMITHING_TEMPLATE
+    name: '&fWayfinder Armor Trim'
+    quantity: 1
+    buyPrice: 20000.0
+    sellPrice: -1
+    serializedItem: H4sIAAAAAAAEAAFoAJf/H4sIAAAAAAAEAAXBQQqDQAwF0G8HodSdJ3Htxk3P0G0ImtGAyZSYUnr7vvcACoYnJ78kLm0OjMsdN90wmbqswTXnL/+q+iZBHNaCMtToMs1DfacUe5+cUtCv7eMJoMMf8z97tlkAAABbTEQBaAAAAA==
+  '9':
+    material: RAISER_ARMOR_TRIM_SMITHING_TEMPLATE
+    name: '&fRaiser Armor Trim'
+    quantity: 1
+    buyPrice: 20000.0
+    sellPrice: -1
+    serializedItem: H4sIAAAAAAAEAJPv5mAAARYG1oOOfA4OPKwXzrsovblzmDUnZ87Bsks9izrPeSx/934vI4eEedGtm6um8Phk94fxndGaOfniy+6JIds8lh1dNDtjjVad975Fm/fxW7KXrKy5yWjyg/FL5w6TMKDRAM/5UiVjAAAA
+  '10':
+    material: SHAPER_ARMOR_TRIM_SMITHING_TEMPLATE
+    name: '&fShaper Armor Trim'
+    quantity: 1
+    buyPrice: 20000.0
+    sellPrice: -1
+    serializedItem: H4sIAAAAAAAEAJPv5mAAARYG1oOOfA4OPKwX+j1a5lbvaOjtNb7hJ3XK5OJMz+Xv3u8VfGHw9knJhtCTnDO2M66NiQgRmu+2fb1pUCJ3yizdHZ1tqx4FXhKes3XPkzsL7T9Pl3Fols+Ybv8qDGg0AJVlWYdjAAAA
+  '11':
+    material: HOST_ARMOR_TRIM_SMITHING_TEMPLATE
+    name: '&fHost Armor Trim'
+    quantity: 1
+    buyPrice: 20000.0
+    sellPrice: -1
+    serializedItem: H4sIAAAAAAAEAJPv5mAAARYG1oOOfA4OPKwXzrsovYk5zJuTM+dg2aUeR+G3Hsvfvd/LyCFhXnRrc6gel092/zT+M4dmTb748nTsKncjTbG7EUmi32Z/7Zr3tPZEscP0U8v5Fhzkj2DiNwwBmgwAkKwzHGIAAAA=
+  '12':
+    material: TIDE_ARMOR_TRIM_SMITHING_TEMPLATE
+    name: '&fTide Armor Trim'
+    quantity: 1
+    buyPrice: 25000.0
+    sellPrice: -1
+    serializedItem: H4sIAAAAAAAEAJPv5mAAARYG1oOOfA4OPKwXzrsovYk5zJuTM+dg2aUzIr4lbqvevd/LyCFhXnTrZtxK1hnX5NamnNFqnXzxYbf3M49lVxfNzqgJ/TOpyC29Nq+I70XQ3y7mjA/MgX7/3UOAJgMARqZKKmIAAAA=
+  '13':
+    material: BOLT_ARMOR_TRIM_SMITHING_TEMPLATE
+    name: '&fBolt Armor Trim'
+    quantity: 1
+    buyPrice: 25000.0
+    sellPrice: -1
+    serializedItem: H4sIAAAAAAAEAJPv5mAAARYG1oOOfA4GAqwX/JUFy9Y9ZDMzO5dwu0dL7eUWI9nv3+8xWPRIS74N1J7O45PdP83/zCFLtqWnpy1W+bwk6MrsTT+0cvif346eYj7RtV1vir50A5v9D9ZToiFAkwEeoTk+YgAAAA==
+  '14':
+    material: FLOW_ARMOR_TRIM_SMITHING_TEMPLATE
+    name: '&fFlow Armor Trim'
+    quantity: 1
+    buyPrice: 30000.0
+    sellPrice: -1
+    serializedItem: H4sIAAAAAAAEAJPv5mAAARYG1oOOfA4GAqwX/JUFy9Y9ZDMzO5dw22dV6iQ/7eQjX/eaM/A9dnOrvtKezbhsq/tp9rSHQs1Bm1Sf/qoMWvnKN/KPco749MvRU6wnu7brXdku0cBmf9pBamcI0GgAOcScTmMAAAA=
+  '15':
+    material: VEX_ARMOR_TRIM_SMITHING_TEMPLATE
+    name: '&fVex Armor Trim'
+    quantity: 1
+    buyPrice: 40000.0
+    sellPrice: -1
+    serializedItem: H4sIAAAAAAAEAJPv5mAAARYG1oOOfA4OPKwXzrsovZE5LJiTM+dg2aUAk4uSK4WOf49jZtkibHk2Z/sTlpLk3qCwL1qd4ovPtk/f77Hs5qLZGXtC/0zY4p6+16+Ib8W0PyrsAQ/Y34bxxAQDTQYATNYuAGIAAAA=
+  '16':
+    material: WARD_ARMOR_TRIM_SMITHING_TEMPLATE
+    name: '&fWard Armor Trim'
+    quantity: 1
+    buyPrice: 40000.0
+    sellPrice: -1
+    serializedItem: H4sIAAAAAAAEAJPv5mAAARYG1oOOfA4GAqwX/JUFy9Y9ZDMzO5dw2+dWktDlUyVHvu41Z+B77OZWfemUKvPlW4ufdkRaLF9QcuPTRDd/Lde9mt3rD5UV2u1Vrczb9ORC66c05gsP2MUjNqwPARoNALnu3aRjAAAA
+  '17':
+    material: EYE_ARMOR_TRIM_SMITHING_TEMPLATE
+    name: '&fEye Armor Trim'
+    quantity: 1
+    buyPrice: 45000.0
+    sellPrice: -1
+    serializedItem: H4sIAAAAAAAEAJPv5mAAARYG1oOOfA4OPKwXzrsovZE5LJiTM+dg2aWeRZ3nPK4eerv3OiPjXyc/7dvKqsyH7yyaxrvY61nKlt9H5N2NdMXuujxe/Gj5E2Wr17UTix0mn5ot69AqX35+84lgoMkAJsHkd2IAAAA=
+  '18':
+    material: SPIRE_ARMOR_TRIM_SMITHING_TEMPLATE
+    name: '&fSpire Armor Trim'
+    quantity: 1
+    buyPrice: 45000.0
+    sellPrice: -1
+    serializedItem: H4sIAAAAAAAEAJPv5mAAARYG1oOOfA4OPKwXzrsovZlzmDMnZ87Bsks9izrPeSx/934vI4eEedGtm6um8Phk94fxndGaOfniS+/aoxaTMje+UJNa3XV/0voXa947n2OM1YovY+Cty/h+pTIUaDIA/MTn02IAAAA=
+  '19':
+    material: SILENCE_ARMOR_TRIM_SMITHING_TEMPLATE
+    name: '&fSilence Armor Trim'
+    quantity: 1
+    buyPrice: 60000.0
+    sellPrice: -1
+    serializedItem: H4sIAAAAAAAEAJPv5mAAARYG1oOOXM0OPKwX4tubbsxl/8hwt+Sy8Q7eRKncAykqwu/fVwsHfPhV9Enr4lZLg3o3nl+Hk14FNW+vKbc9slqgfesCHtNXy36G39c8eq45mGve1th5DHI7GGWqVxeEA00HAM1bsQRmAAAA

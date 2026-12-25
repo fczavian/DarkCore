@@ -1,0 +1,6 @@
+# Crate keys. Create crates and keys in-game with /crate (see /crate list).
+# Format:
+#   <key-id>:
+#     display: <name>
+#     physical: false
+{}

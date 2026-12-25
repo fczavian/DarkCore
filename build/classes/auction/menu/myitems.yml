@@ -1,0 +1,64 @@
+# ------------------------------------
+#   My Items Menu
+# ------------------------------------
+title: 'ᴍʏ ɪᴛᴇᴍѕ'
+rows: 6
+page-size: 28
+item-slots:
+  - 10
+  - 11
+  - 12
+  - 13
+  - 14
+  - 15
+  - 16
+  - 19
+  - 20
+  - 21
+  - 22
+  - 23
+  - 24
+  - 25
+  - 28
+  - 29
+  - 30
+  - 31
+  - 32
+  - 33
+  - 34
+  - 37
+  - 38
+  - 39
+  - 40
+  - 41
+  - 42
+  - 43
+fill-item:
+  material: BLACK_STAINED_GLASS_PANE
+  name: ' '
+  slots: border
+# ----- Active Listing Lore -----
+# Placeholders: {price} {expires}
+active-lore:
+  price: '&fPrice: &#FF003E${price}'
+  expires: '&fExpires: &#FF003E{expires}'
+  cancel-hint: '&e▶ &l&nCLICK&e to remove'
+# ----- Expired / Cancelled Item Lore -----
+# Placeholders: {reason}
+item-claim-lore:
+  reason: '&fReason: &#FF003E{reason}'
+  claim-hint: '&e▶ &l&nCLICK&e to take'
+# ----- Money Claim Lore -----
+# Placeholders: {amount} {reason}
+money-claim-lore:
+  amount: '&fAmount: &#FF003E${amount}'
+  reason: '&fReason: &#FF003E{reason}'
+  claim-hint: '&e▶ &l&nCLICK&e to take'
+buttons:
+  back:
+    slot: 49
+    material: BARRIER
+    name: '&#FF003Eʙᴀᴄᴋ'
+    lore:
+      - '&fClick to go back'
+    action: BACK

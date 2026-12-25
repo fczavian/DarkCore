@@ -1,0 +1,238 @@
+title: '★ Redstone Shop <page>/<page_max>'
+size: 54
+navigation:
+  backButton:
+    slot: 49
+  prevPage:
+    slot: 48
+    material: RED_SHULKER_BOX
+    name: '&#FF0F0Fᴘʀᴇᴠɪᴏᴜs ᴘᴀɢᴇ'
+    lore: '&fClick to go previous page!'
+  nextPage:
+    slot: 50
+    material: LIME_SHULKER_BOX
+    name: '&#AAFB1Fɴᴇxᴛ ᴘᴀɢᴇ'
+    lore: '&fClick to go next page!'
+itemSlots: [10, 11, 12, 13, 14, 15, 16, 19, 20, 21, 22, 23, 24, 25, 28, 29, 30, 31, 32, 33, 34, 37, 38, 39, 40, 41, 42, 43]
+fillItem:
+  material: BLACK_STAINED_GLASS_PANE
+  name: ' '
+  slot: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 17, 18, 26, 27, 35, 36, 44, 45, 46, 47, 48, 49, 50, 51, 52, 53]
+items:
+  '1':
+    material: LEVER
+    name: '&fLever'
+    quantity: 1
+    buyPrice: 100.0
+    sellPrice: -1
+    serializedItem: H4sIAAAAAAAEAJPv5mAAARaGx0kJCWkPyjx1PHm8dbXOnTmfnCCw6XlCwimfxAfnz57x9tXz8tHeeMpT11s3KS3B95z+We3EhISEFAaG4ikbFSyAZgAAf9PdT0wAAAA=
+  '2':
+    material: REDSTONE_TORCH
+    name: '&fRedstone Torch'
+    quantity: 1
+    buyPrice: 100.0
+    sellPrice: -1
+    serializedItem: H4sIAAAAAAAEAJPv5mAAARaGx0kJCWkPyjx1PHm8dbXOnTmfnCCw6XlCwimfxAknzp7x9tXz8tHeqOXlq6l38rx3r/5Jfa9zCWkJvuf0z2onJiQkpDAwnBUIC3EEGgYAGhOeaVUAAAA=
+  '3':
+    material: REPEATER
+    name: '&fRepeater'
+    quantity: 1
+    buyPrice: 350.0
+    sellPrice: -1
+    serializedItem: H4sIAAAAAAAEAJPv5mAAARaGx0kJCWkPyjx1PHm8dbXOnTmfnCCw6XlCwimfRIFTZ894++p5+Whv1PLS9fDV8dRNSkvwPad/VjsxISEhhYFhuvZUSWugMQAYVXkeTwAAAA==
+  '4':
+    material: COMPARATOR
+    name: '&fComparator'
+    quantity: 1
+    buyPrice: 350.0
+    sellPrice: -1
+    serializedItem: H4sIAAAAAAAEAJPv5mAAARaGx0kJCWkPyjx1PHm8dbXOnTmfnCCw6XlCwimfRIGTZ894++p5+Whv9Dp3XtdDx0vnpH5SWoLvOf2z2okJCQkpDAz2iU2RtkCDAIgQm8pRAAAA
+  '5':
+    material: PISTON
+    name: '&fPiston'
+    quantity: 1
+    buyPrice: 800.0
+    sellPrice: -1
+    serializedItem: H4sIAAAAAAAEAJPv5mAAARaGx0kJCWkPyjx1PHm8dbXOnTmfnCCw6XlCwimfRIETZ894++p5+Whv1Dqho3fyfHJagu85/bPaiQkJCSkMDC+TGx9ZAg0BANL2sStNAAAA
+  '6':
+    material: SLIME_BLOCK
+    name: '&fSlime Block'
+    quantity: 1
+    buyPrice: 400.0
+    sellPrice: -1
+    serializedItem: H4sIAAAAAAAEAJPv5mAAARaGx0kJCWkPyjx1PHm8dbXOnTmfnCCw6XlCwimfRIGzZ894++p5+Whv1Dp38oxvr/+pk/7n0tISfM/pn9VOTEhISGFgKI14d94OaBIAZukrllIAAAA=
+  '7':
+    material: HONEY_BLOCK
+    name: '&fHoney Block'
+    quantity: 1
+    buyPrice: 400.0
+    sellPrice: -1
+    serializedItem: H4sIAAAAAAAEAJPv5mAAARaGx0kJCWkPyjx1PHm8dbXOnTmfnCCw6XlCwimfRIGzZ894++p5+WhvPHXivPfaHv9TJ/3PpaUl+J7TP6udmJCQkMLAIK21wt4OaBIAD5iH8FIAAAA=
+  '8':
+    material: DISPENSER
+    name: '&fDispenser'
+    quantity: 1
+    buyPrice: 300.0
+    sellPrice: -1
+    serializedItem: H4sIAAAAAAAEAJPv5mAAARaGx0kJCWkPyjx1PHm8dbXOnTmfnCCw6XlCwimfRIFzZ894++p5+Whv9Dqpo+dxVttPNyktwfec/lntxISEhBQGhqTZjsw2QHMA15KFJVAAAAA=
+  '9':
+    material: DROPPER
+    name: '&fDropper'
+    quantity: 1
+    buyPrice: 300.0
+    sellPrice: -1
+    serializedItem: H4sIAAAAAAAEAJPv5mAAARaGx0kJCWkPyjx1PHm8dbXOnTmfnCCw6XlCwimfRIEzZ894++p5+Whv9NI8pa/hoZuUluB7Tv+sdmJCQkIKA8NUtm43K6ApAG9OX6pOAAAA
+  '10':
+    material: OBSERVER
+    name: '&fObserver'
+    quantity: 1
+    buyPrice: 350.0
+    sellPrice: -1
+    serializedItem: H4sIAAAAAAAEAJPv5mAAARaGx0kJCWkPyjx1PHm8dbXOnTmfnCCw6XlCwimfRIFTZ894++p5+WhvPOWv5aer5a2blJbge07/rHZiQkJCCgNDR8HNamugMQBHHjecTwAAAA==
+  '11':
+    material: TARGET
+    name: '&fTarget'
+    quantity: 1
+    buyPrice: 350.0
+    sellPrice: -1
+    serializedItem: H4sIAAAAAAAEAJPv5mAAARaGx0kJCWkPyjx1PHm8dbXOnTmfnCCw6XlCwimfRIETZ894++p5+Whv1PLU8fLXTUxL8D2nf1Y7MSEhIYWB4aRUdbsl0BAAuULTk00AAAA=
+  '12':
+    material: NOTE_BLOCK
+    name: '&fNote Block'
+    quantity: 1
+    buyPrice: 250.0
+    sellPrice: -1
+    serializedItem: H4sIAAAAAAAEAJPv5mAAARaGx0kJCWkPyjx1PHm8dbXOnTmfnCCw6XlCwimfRIGTZ894++p5+WhvPHVa37PX/9RJ/3NpaQm+5/TPaicmJCSkMDBwBt4PsQUaBABfdrPhUQAAAA==
+  '13':
+    material: CRAFTER
+    name: '&fCrafter'
+    quantity: 1
+    buyPrice: 600.0
+    sellPrice: -1
+    serializedItem: H4sIAAAAAAAEAJPv5mAAARaGx0kJCWkPyjx1PHm8dbXOnTmfnCCw6XlCwimfRIEzZ894++p5+WhvZJq80vUMz5qTP5dWqvLw8PTwMNRe2HbLCmgCABOM2GpKAAAA
+  '14':
+    material: CALIBRATED_SCULK_SENSOR
+    name: '&fCalibrated Sculk Sensor'
+    quantity: 1
+    buyPrice: 450.0
+    sellPrice: -1
+    serializedItem: H4sIAAAAAAAEAJPv5mAAARYG1oMHORsMeFgvrHcV2LuzMbvi4yOeONVlgk2mrVvu3v+uppBgt+KSZpyJ9IY3ylW9EfamicuX5/l45i/X+qh151K16MZJtgkP7qxhevGB+VrrTUUvoKEAR06SA10AAAA=
+  '15':
+    material: REDSTONE_LAMP
+    name: '&fRedstone Lamp'
+    quantity: 1
+    buyPrice: 350.0
+    sellPrice: -1
+    serializedItem: H4sIAAAAAAAEAJPv5mAAARaGx0kJCWkPyjx1PHm8dbXOnTmfnCCw6XlCwimfRIHzZ894++p5+Whv1PLy1dQ7ed6797znGd2EtATfc/pntRMTEhJSGBgOad3RdACaBQDZuQokVAAAAA==
+  '16':
+    material: REDSTONE_BLOCK
+    name: '&fRedstone Block'
+    quantity: 1
+    buyPrice: 2700.0
+    sellPrice: -1
+    serializedItem: H4sIAAAAAAAEAJPv5mAAARaGx0kJCWkPyjx1PHm8dbXOnTmfnCCw6XlCwimfxAknzp7x9tXz8tHeqOXlq6l38rx3r/+pk/7n0tISfM/pn9VOTEhISGFgOPFJfosj0DAAs5V+yFUAAAA=
+  '17':
+    material: HEAVY_WEIGHTED_PRESSURE_PLATE
+    name: '&fHeavy Weighted Pressure Plate'
+    quantity: 1
+    buyPrice: 250.0
+    sellPrice: -1
+    serializedItem: H4sIAAAAAAAEAJPv5mAAARYG1oOOXA0KAqwX4oVc3u5yKc+4vMx4y1TH5SJerscX3f5+j0GjR5rz7ZzufsYZ1+TWbp+RL38jxSql0Of88vhvy4W3WaXqLU279lIpsfXcESkWh2Z5G5OZYQFAkwFaqWFQYgAAAA==
+  '18':
+    material: LIGHT_WEIGHTED_PRESSURE_PLATE
+    name: '&fLight Weighted Pressure Plate'
+    quantity: 1
+    buyPrice: 250.0
+    sellPrice: -1
+    serializedItem: H4sIAAAAAAAEAJPv5mAAARaGx0kJCWkPyjx1PHm8dbXOnTmfnCCw6XlCwimfxIDzZ894++p5+WhvPHXS57xGp74/a+BKzY+sriuPHl3quvIjq2Wn6sozPGtO/lxaqcrDw9PDw+CxWOlZANBgAGkV7EphAAAA
+  '19':
+    material: DAYLIGHT_DETECTOR
+    name: '&fDaylight Detector'
+    quantity: 1
+    buyPrice: 350.0
+    sellPrice: -1
+    serializedItem: H4sIAAAAAAAEAJPv5mAAARaGx0kJCWkPyjx1PHm8dbXOnTmfnCCw6XlCwimfxAnnzp7x9tXz8tHe6OW55sxJn/Manf6eup6+eif1k9ISfM/pn9VOTEhISGFgEM2/89kFaB4AKUB1vVgAAAA=
+  '20':
+    material: SCULK_SENSOR
+    name: '&fSculk Sensor'
+    quantity: 1
+    buyPrice: 400.0
+    sellPrice: -1
+    serializedItem: H4sIAAAAAAAEAJPv5mAAARaGx0kJCWkPyjx1PHm8dbXOnTmfnCCw6XlCwimfRIHTZ894++p5+Whv1PLTO3uyT9/vrPY5/aS0BN9z+me1ExMSElIYGIp4rh2xBxoFAEnipuJTAAAA
+  '21':
+    material: TRIPWIRE_HOOK
+    name: '&fTripwire Hook'
+    quantity: 1
+    buyPrice: 100.0
+    sellPrice: -1
+    serializedItem: H4sIAAAAAAAEAJPv5mAAARaGx0kJCWkPyjx1PHm8dbXOnTmfnCCw6XlCwimfRIHzZ894++p5+Whv1NI8paNxXser9/yJ8+fT0hJ8z+mf1U5MSEhIYWAo6t77yAFoFgC+0ND7VAAAAA==
+  '22':
+    material: STICKY_PISTON
+    name: '&fSticky Piston'
+    quantity: 1
+    buyPrice: 1000.0
+    sellPrice: -1
+    serializedItem: H4sIAAAAAAAEAJPv5mAAARaGx0kJCWkPyjx1PHm8dbXOnTmfnCCw6XlCwimfRIHzZ894++p5+Whv1NI76XNuXY/+CR29k+eT0xJ8z+mf1U5MSEhIYWDY07Db3QFoFgBDU9UOVAAAAA==
+  '23':
+    material: HOPPER
+    name: '&fHopper'
+    quantity: 1
+    buyPrice: 1000.0
+    sellPrice: -1
+    serializedItem: H4sIAAAAAAAEAJPv5mAAARaGx0kJCWkPyjx1PHm8dbXOnTmfnCCw6XlCwimfRIETZ894++p5+WhvPHVCX8NDNyktwfec/lntxISEhBQGhu12f6MsgYYAAL3Ia2tNAAAA
+  '24':
+    material: RAIL
+    name: '&fRail'
+    quantity: 1
+    buyPrice: 100.0
+    sellPrice: -1
+    serializedItem: H4sIAAAAAAAEAJPv5mAAARaGx0kJCWkPyjx1PHm8dbXOnTmfnCCw6XlCwimfxAenz57x9tXz8tHeqOV15kxiWoLvOf2z2okJCQkpDAyXZD7+NwcaAQA+20fgSwAAAA==
+  '25':
+    material: POWERED_RAIL
+    name: '&fPowered Rail'
+    quantity: 1
+    buyPrice: 350.0
+    sellPrice: -1
+    serializedItem: H4sIAAAAAAAEAJPv5mAAARaGx0kJCWkPyjx1PHm8dbXOnTmfnCCw6XlCwimfRIHTZ894++p5+Whv1Dqh76/r5dup73XmTGJagu85/bPaiQkJCSkMDFd69BntgUYBAOhpviZTAAAA
+  '26':
+    material: DETECTOR_RAIL
+    name: '&fDetector Rail'
+    quantity: 1
+    buyPrice: 350.0
+    sellPrice: -1
+    serializedItem: H4sIAAAAAAAEAJPv5mAAARaGx0kJCWkPyjx1PHm8dbXOnTmfnCCw6XlCwimfRIHzZ894++p5+Whv9PLU9fTVO6nfpe915kxiWoLvOf2z2okJCQkpDAzbXnyIcgCaBQB5vrVjVAAAAA==
+  '27':
+    material: ACTIVATOR_RAIL
+    name: '&fActivator Rail'
+    quantity: 1
+    buyPrice: 350.0
+    sellPrice: -1
+    serializedItem: H4sIAAAAAAAEAJPv5mAAARaGx0kJCWkPyjx1PHm8dbXOnTmfnCCw6XlCwimfxAknzp7x9tXz8tHe6OWjd1LHW+ekfpe+15kziWkJvuf0z2onJiQkpDAwHJ4ZE+IINAwAog5inlUAAAA=
+  '28':
+    material: COPPER_BULB
+    name: '&fCopper Bulb'
+    quantity: 1
+    buyPrice: 400.0
+    sellPrice: -1
+    serializedItem: H4sIAAAAAAAEAJPv5mAAARaGx0kJCWkPyjx1PHm8dbXOnTmfnCCw6XlCwimfRIGzZ894++p5+Whv9Dqnr+Gh2+WvddYzKS3B95z+We3EhISEFAaGKHY3KTugSQDGrjO2UgAAAA==
+  '29':
+    material: EXPOSED_COPPER_BULB
+    name: '&fExposed Copper Bulb'
+    quantity: 1
+    buyPrice: 400.0
+    sellPrice: -1
+    serializedItem: H4sIAAAAAAAEAJPv5mAAARaGx0kJCWkPyjx1PHm8dbXOnTmfnCCw6XlCwimfxAlnz57x9tXz8tHe6LVW44S+n2+n/zl9DQ/dLn+ts55JaQm+5/TPaicmJCSkMDD474lRdAOaCABWUzfzWgAAAA==
+  '30':
+    material: WEATHERED_COPPER_BULB
+    name: '&fWeathered Copper Bulb'
+    quantity: 1
+    buyPrice: 400.0
+    sellPrice: -1
+    serializedItem: H4sIAAAAAAAEAJPv5mAAARaGx0kJCWkPyjx1PHm8dbXOnTmfnCCw6XlCwimfxAnnz57x9tXz8tHeqOXvq3PSQ9fLt9P/nL6Gh26Xv9ZZz6S0BN9z+me1ExMSElIYGHIvzDb1AJoJAGLsaOlcAAAA
+  '31':
+    material: OXIDIZED_COPPER_BULB
+    name: '&fOxidized Copper Bulb'
+    quantity: 1
+    buyPrice: 400.0
+    sellPrice: -1
+    serializedItem: H4sIAAAAAAAEAJPv5mAAARaGx0kJCWkPyjx1PHm8dbXOnTmfnCCw6XlCwimfxAmnz57x9tXz8tHeeGr9CZ+Ta7x8O/3P6Wt46Hb5a531TEpL8D2nf1Y7MSEhIYWBwdK41tAdaCQAso7IAFsAAAA=

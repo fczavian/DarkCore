@@ -1,0 +1,70 @@
+# ==================================================
+#       DarkCore - RTP Queue Settings
+# ==================================================
+
+settings:
+  # World used for PvP match locations
+  match-world: "world"
+  # Levitation duration applied before combat (ticks -- 20 ticks = 1 second)
+  levitation-ticks: 60
+  # Levitation amplifier (0 = level 1, floats players gently)
+  levitation-amplifier: 0
+  # How long (in seconds) a player can stay in the queue before being auto-removed (30-60)
+  queue-expire-seconds: 60
+  # Actionbar countdown shown to both players once a match is found (seconds)
+  match-countdown-seconds: 5
+# Radius for the PvP match RTP location search (independent of the regular /rtp radius)
+radius:
+  min: 500
+  max: 2000
+# What to do when a safe match location cannot be found:
+#   notify  -- notify both players and remove them from queue
+#   requeue -- re-add both players to the queue silently
+on-match-failure: "notify"
+# RTP ZONE: a pit/area at spawn with ONE shared timer. Everyone standing inside sees the
+# countdown; when it hits 0 they're shuffled into pairs and each pair is sent to the SAME random
+# location -- exactly like an /rtpqueue match (uses match-world, radius and levitation above).
+# Create the region with:  /rg define rtpzone   (then list it below)
+# Hologram placeholders: %darkcore_rtpzone_timer%  %darkcore_rtpzone_players%
+#                        %darkcore_rtpzone_world%
+zone:
+  enabled: true
+  regions:
+    - "rtpzone"
+  # Length of one round in seconds (the timer counts down from this and restarts)
+  interval-seconds: 30
+  # Name shown by %darkcore_rtpzone_world%
+  world-display: "&aWorld"
+  # Odd number of players in the zone when the timer hits 0:
+  #   wait -- the player left over stays for the next round
+  #   solo -- the player left over gets a normal random teleport alone
+  odd-player: "wait"
+prefix: '&#49FF82&lTELEPORT &7▶'
+messages:
+  no-permission: "&fYou do not have permission to use this command!"
+  only-players: "&fOnly players can use this command!"
+  already-queued: "&fYou are already in the &#49FF82RTP Queue!"
+  left-queue: "&fYou have left the &#49FF82RTP Queue"
+  not-in-queue: "&fYou are not in the &#49FF82RTP Queue"
+  in-combat: "&fYou cannot join the queue while in combat!"
+  already-in-match: "&fYou are already in an active match!"
+  queue-expired: "&fYou were removed from the RTP Queue -- no match was found in time!"
+  match-countdown: "&fFight starts in &#49FF82%time%s&f!"
+  match-locating: "&fLocating arena..."
+  match-failed: "&fCould not find a safe location. Please try again later!"
+  match-failed-requeue: "&fCould not find a safe location, re-adding you to the queue..."
+  reloaded: "&fRTP Queue config reloaded!"
+  # ---- RTP zone: big title + subtitle + action bar shown every second (%time% = seconds left) ----
+  zone-title: "&#FF003E&lRTPZONE"
+  zone-subtitle: "&fTeleporting in &#FF003E%time% &fseconds!"
+  zone-actionbar: "&#FF003E&lRTPZONE &7▶ &fTeleporting in &#FF003E%time% &fseconds!"
+  zone-in-combat: "&cYou can't use the RTP zone while in combat!"
+  # ---- RTP zone: chat messages (with prefix) ----
+  zone-paired: "&fYou were paired with &#49FF82%opponent%&f -- good luck!"
+  zone-no-opponent: "&fNo opponent this round -- stay in the zone for the next one!"
+  zone-solo: "&fNo opponent this round, so you were teleported alone!"
+  broadcast-join:
+    - ""
+    - "&#FF003E%player% &fis looking for a fight in the &#FF003ERTP"
+    - "&fQueue now and take the challenge! &7(/rtpqueue)"
+    - ""

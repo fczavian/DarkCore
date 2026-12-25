@@ -1,0 +1,34 @@
+prefix: "&#FF3333&lCLEANER &7▶ "
+# How many seconds between automatic clears.
+clear-interval: 300
+# Seconds remaining at which to broadcast a warning.
+warnings:
+  - 30
+  - 10
+  - 5
+# Show a countdown in players' action bar every second.
+actionbar-countdown: false
+# Sound played when a warning is broadcast. Set to '' to disable.
+warning-sound: 'BLOCK_NOTE_BLOCK_BASS'
+# Sound played after a clear completes. Set to '' to disable.
+clear-sound: 'ENTITY_PLAYER_LEVELUP'
+# Entity types that will be removed on each clear cycle.
+remove:
+  dropped-items: true
+  arrows: true
+  tridents: true
+  xp-orbs: true
+  boats: true
+  minecarts: true
+# Worlds where ClearLag will NOT run.
+worlds-blacklist:
+  - spawn
+# {time}   - seconds remaining
+# {plural} - "s" when time != 1, otherwise ""
+warning: "&fGround items will be cleared in &#FF3333{time} &fsecond{plural}!"
+actionbar-message: "&fGround items will be cleared in &#FF3333{time} &fsecond{plural}!"
+# {amount} - number of entities removed
+cleared: "&fRemoved &#FF3333{amount} &fentities!"
+reload: "&fConfiguration reloaded successfully!"
+usage: "&fUsage: /clearlag [clear|reload]"
+no-permission: "&fYou do not have permission to use this command!"

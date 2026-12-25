@@ -1,0 +1,15 @@
+mob-type: SKELETON
+material: SPAWNER
+name: '&#FF003Eѕᴋᴇʟᴇᴛᴏɴ ѕᴘᴀᴡɴᴇʀ'
+production:
+  interval: 10
+  max-slots: 45
+drops:
+  bone:
+    material: BONE
+    amount: 2
+    chance: 100
+    sell-price: 0.5
+exp:
+  amount: 3
+  max: 150

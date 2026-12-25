@@ -1,0 +1,41 @@
+# ------------------------------------
+#   DarkCore Auction Messages
+#   Supports & color codes and &#RRGGBB hex colors
+#   Use {prefix} for the plugin prefix
+# ------------------------------------
+prefix: "&b&lAUCTION &7▶ "
+sell:
+  success: "&fYour &b{item}&f has been listed for &b${price}!"
+  no-item: "&fYou must be holding an item to sell!"
+  invalid-price: "&fPrice must be between &b${min}&f and &b${max}!"
+  invalid-price-format: "&fThat isn't a valid price!"
+  blacklisted: "&fThat item cannot be listed on the auction!"
+  limit-reached: "&fYou have reached your listing limit of &b{limit}!"
+  listing-fee-insufficient: "&fYou cannot afford the listing fee of &b${fee}!"
+  creative-mode: "&fYou cannot list items while in creative mode!"
+  sold-notification: "&fYour &b{item}&f was purchased by &b{buyer}&f for &b${price}!"
+buy:
+  success: "&fYou purchased &b{item}&f for &b${price}!"
+  insufficient-funds: "&fYou need &b${price}&f to purchase this item!"
+  already-sold: "&fSorry, that item was already purchased by someone else!"
+  own-listing: "&fYou cannot buy your own listing!"
+  item-saved-claims: "&fYour item was saved safely to your claim box. Open &e/ah myitems&f to claim it!"
+cancel:
+  success: "&fListing cancelled. Your item has been moved to your claim box!"
+  not-found: "&fListing not found or already sold!"
+claim:
+  item-success: "&fItem claimed successfully!"
+  money-success: "&fYou received &b${amount}!"
+  all-items-success: "&fClaimed &b{count}&f item(s) successfully!"
+  none-to-claim: "&fYou have nothing to claim!"
+  inventory-full: "&fYour inventory is full! Make some room first!"
+admin:
+  reload: "&fConfiguration reloaded successfully!"
+  removed: "&fListing removed! Item transferred to your inventory."
+  no-permission: "&fYou do not have permission to do that!"
+search:
+  no-results: "&fNo listings found matching &b{query}&f!"
+  usage: "&fUsage: /ah search <name>"
+errors:
+  generic: "&fAn error occurred. Please try again!"
+  player-only: "&fThis command can only be used by players!"

@@ -1,0 +1,18 @@
+Settings:
+  # Cooldown between opening crates in milliseconds (500 = 0.5 seconds)
+  crate-open-cooldown: 500
+  # Cooldown between opening the crate preview GUI in milliseconds (300 = 0.3 seconds)
+  crate-preview-cooldown: 300
+  selection-crates: []
+Sounds:
+  # Sound when a player left-clicks a crate to open the preview.
+  preview-open: BLOCK_CHEST_OPEN
+  # Sound played when a crate is successfully opened and a reward granted.
+  open-success: ENTITY_PLAYER_LEVELUP
+  # Sound played when a crate interaction fails (no permission, error, no rewards).
+  open-fail: ENTITY_VILLAGER_NO
+  # Sound played when a player has no key.
+  no-key: BLOCK_NOTE_BLOCK_BASS
+Limits:
+  max-balance: 1000000
+  max-rewards-per-crate: 512

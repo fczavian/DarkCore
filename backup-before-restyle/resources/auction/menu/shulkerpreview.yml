@@ -1,0 +1,35 @@
+# ------------------------------------
+#   Shulker Preview Menu
+# ------------------------------------
+title: '★ Previewing %item%'
+rows: 5
+# Slot 4 = shulker item display
+# Slots 9-35 = shulker contents (27 slots)
+fill-item:
+  material: BLACK_STAINED_GLASS_PANE
+  name: ' '
+  slots:
+    - 0
+    - 1
+    - 2
+    - 3
+    - 5
+    - 6
+    - 7
+    - 8
+    - 36
+    - 37
+    - 38
+    - 39
+    - 41
+    - 42
+    - 43
+    - 44
+buttons:
+  back:
+    slot: 40
+    material: BARRIER
+    name: '&#FF003Eʙᴀᴄᴋ'
+    lore:
+      - '&fClick to go back'
+    action: BACK

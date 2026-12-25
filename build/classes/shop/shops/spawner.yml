@@ -1,0 +1,95 @@
+title: 'ᴍᴏʙ ʟᴏᴏᴛ <page>/<page_max>'
+size: 36
+navigation:
+  backButton:
+    slot: 31
+  prevPage:
+    slot: 30
+    material: ARROW
+    name: '&#FF0F0Fᴘʀᴇᴠɪᴏᴜs ᴘᴀɢᴇ'
+    lore: '&fClick to go previous page!'
+  nextPage:
+    slot: 32
+    material: ARROW
+    name: '&#AAFB1Fɴᴇxᴛ ᴘᴀɢᴇ'
+    lore: '&fClick to go next page!'
+itemSlots: [9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19]
+fillItem:
+  material: BLACK_STAINED_GLASS_PANE
+  name: ' '
+  slot: [0, 1, 2, 3, 4, 5, 6, 7, 8, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 33, 34, 35]
+items:
+  '1':
+    material: BONE
+    name: '&fBone'
+    quantity: 1
+    buyPrice: -1
+    sellPrice: 10
+    serializedItem: H4sIAAAAAAAEAJPv5mAAARaGx0kJCWkPyjx1PHm8dbXOnTmfnCCw6XlCwimfxAenz57x9tXz8tHe6HXqvHdqWoLvOf2z2okJCQkpDAxxzaV/zYFGAAC1qC0HSwAAAA==
+  '2':
+    material: ROTTEN_FLESH
+    name: '&fRotten Flesh'
+    quantity: 1
+    buyPrice: -1
+    sellPrice: 2.3
+    serializedItem: H4sIAAAAAAAEAJPv5mAAARaGx0kJCWkPyjx1PHm8dbXOnTmfnCCw6XlCwimfRIHTZ894++p5+Whv1Dqlr+l5ttv/tKfuuYS0BN9z+me1ExMSElIYGBRuBDy1BxoFANtcHL9TAAAA
+  '3':
+    material: STRING
+    name: '&fString'
+    quantity: 1
+    buyPrice: -1
+    sellPrice: 0.5
+    serializedItem: H4sIAAAAAAAEAJPv5mAAARaGx0kJCWkPyjx1PHm8dbXOnTmfnCCw6XlCwimfRIETZ894++p5+Whv1NLTPHXGOz0twfec/lntxISEhBQGhvlPdz62BBoCAE+Qxb1NAAAA
+  '4':
+    material: GUNPOWDER
+    name: '&fGunpowder'
+    quantity: 1
+    buyPrice: -1
+    sellPrice: 19
+  '5':
+    material: BEEF
+    name: '&fBeef'
+    quantity: 1
+    buyPrice: -1
+    sellPrice: 5
+    serializedItem: H4sIAAAAAAAEAJPv5mAAARaGx0kJCWkPyjx1PHm8dbXOnTmfnCCw6XlCwimfxAenz57x9tXz8tHe6OXl65ucluB7Tv+sdmJCQkIKA0P4ruDV5kAjAJxwQXFLAAAA
+  '6':
+    material: PORKCHOP
+    name: '&fPorkchop'
+    quantity: 1
+    buyPrice: -1
+    sellPrice: 2
+    serializedItem: H4sIAAAAAAAEAJPv5mAAARaGx0kJCWkPyjx1PHm8dbXOnTmfnCCw6XlCwimfRIFTZ894++p5+Whv1Dqhf8rv3An9hLQE33P6Z7UTExISUhgY2qJar1gDjQEA0brkI08AAAA=
+  '7':
+    material: GOLD_NUGGET
+    name: '&fGold Nugget'
+    quantity: 1
+    buyPrice: -1
+    sellPrice: 1
+  '8':
+    material: IRON_INGOT
+    name: '&fIron Ingot'
+    quantity: 1
+    buyPrice: -1
+    sellPrice: 15
+    serializedItem: H4sIAAAAAAAEAJPv5mAAARaGx0kJCWkPyjx1PHm8dbXOnTmfnCCw6XlCwimfRIGTZ894++p5+WhvPKVz6nz3+TPe5/UT0xJ8z+mf1U5MSEhIYWDYz8tVaAs0CADGAVWnUQAAAA==
+  '9':
+    material: POPPY
+    name: '&fPoppy'
+    quantity: 1
+    buyPrice: -1
+    sellPrice: 5
+  '10':
+    material: BLAZE_ROD
+    name: '&fBlaze Rod'
+    quantity: 1
+    buyPrice: -1
+    sellPrice: 46
+    serializedItem: H4sIAAAAAAAEAJPv5mAAARaGx0kJCWkPyjx1PHm8dbXOnTmfnCCw6XlCwimfRIFzZ894++p5+Whv9DrlucarV/+Uf2Jagu85/bPaiQkJCSkMDM3VZ51sgOYAANHuHsNQAAAA
+  '11':
+    material: BREEZE_ROD
+    name: '&fBreeze Rod'
+    quantity: 1
+    buyPrice: -1
+    sellPrice: 8
+    serializedItem: H4sIAAAAAAAEAJPv5mAAARaGx0kJCWkPyjx1PHm8dbXOnTmfnCCw6XlCwimfRIGTZ894++p5+Whv9NLy8l3r1at/yj8xLcH3nP5Z7cSEhIQUBobgm7VbbIEGAQCZZjHMUQAAAA==

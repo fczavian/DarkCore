@@ -1,0 +1,19 @@
+############################################################
+# Home System Messages
+############################################################
+
+home-prefix: "&#FF8DB7&lHOME &7▶ "
+home-set: "{prefix} &fHome has been set!"
+home-deleted: "{prefix} &fHome deleted!"
+home-teleporting: "{prefix} &fTeleporting in &#FF8DB7{time}s!"
+home-teleport-cancelled: "{prefix} &cTeleportation cancelled because you moved or took damage!"
+home-teleported: "{prefix} &fTeleported successfully!"
+home-max-homes: "{prefix} &cYou reached maximum homes!"
+home-admin-usage: "{prefix} &cUsage: /home viewhome <player> [number]"
+home-player-not-found: "{prefix} &cPlayer not found or has no homes!"
+home-not-found: "{prefix} &cHome not found!"
+home-console-only-players: "{prefix} &fOnly players can run this command."
+home-console-no-permission: "{prefix} &fYou don't have permission."
+home-console-reloaded: "{prefix} &fConfiguration reloaded successfully!"
+home-console-gui-only: "{prefix} &fOnly players can open GUIs."
+home-console-usage: "{prefix} &fUsage: /home reload | viewhome <player>"

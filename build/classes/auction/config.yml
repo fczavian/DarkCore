@@ -1,0 +1,110 @@
+# ------------------------------------
+#   DarkCore Auction Configuration
+# ------------------------------------
+economy:
+  # Minimum allowed listing price
+  min-price: 1.0
+  # Maximum allowed listing price
+  max-price: 100000000.0
+  # Percentage of the listing price charged as a listing fee (0 = disabled)
+  listing-fee-percent: 0.0
+  # Percentage deducted from the seller's earnings on sale (0 = disabled)
+  tax-percent: 0.0
+auction:
+  # How long (in hours) a listing stays active before expiring
+  expiry-hours: 72
+  # How often (in seconds) the expiration check runs
+  expiration-check-interval-seconds: 300
+  # Everyone's default cap on active listings at once (0 = unlimited). Grant a player more (or
+  # unlimited) through LuckPerms by adding a "darkcore.auction.limit.<n>" permission -- e.g.
+  #   /lp user <player> permission set darkcore.auction.limit.10 true
+  # gives that player 10 active listings ("darkcore.auction.limit.0" means unlimited). The
+  # highest matching node wins.
+  listing-limit: 3
+gui:
+  # Minimum milliseconds between clicks in any auction GUI (prevents spam/double-click exploits)
+  click-cooldown-ms: 250
+action-bar:
+  # Shows every online player a line in their action bar when someone lists or buys an item.
+  enabled: true
+  # How many seconds the line stays up.
+  duration-seconds: 4
+  # Placeholders: {player}, {item}, {price}
+  format: "&b&lAUCTION &7▶ &b{player} &fis selling &b{item} &ffor &b${price}"
+  bought-format: "&b&lAUCTION &7▶ &b{player} &fbought &b{item} &ffor &b${price}"
+claim-reasons:
+  SOLD: "Sold"
+  EXPIRED: "Expired"
+  REMOVED: "Removed"
+blacklist:
+  # Materials that cannot be auctioned
+  materials:
+    - BEDROCK
+    - BARRIER
+    - COMMAND_BLOCK
+    - CHAIN_COMMAND_BLOCK
+    - REPEATING_COMMAND_BLOCK
+    - STRUCTURE_BLOCK
+    - JIGSAW
+  # Enchantment keys that block an item from being listed (e.g. "curse_of_vanishing")
+  enchantments: []
+  # Custom model data values that are blocked
+  custom-model-data: []
+  # If the item's display name contains any of these strings, it is blocked
+  name-substrings: []
+  # Persistent data container keys that block an item (format: "namespace:key").
+  # Any item carrying one of these PDC keys cannot be listed -- use this to keep items
+  # owned by other systems (e.g. tracked/timed items) out of the auction house.
+  nbt-keys: []
+# ------------------------------------
+#   Sounds  (set type: '' to disable)
+# ------------------------------------
+sounds:
+  open-ah:
+    type: UI_BUTTON_CLICK
+    volume: 1.0
+    pitch: 1.0
+  open-my-items:
+    type: UI_BUTTON_CLICK
+    volume: 1.0
+    pitch: 1.0
+  open-confirm:
+    type: UI_BUTTON_CLICK
+    volume: 1.0
+    pitch: 1.0
+  button-click:
+    type: UI_BUTTON_CLICK
+    volume: 1.0
+    pitch: 1.0
+  page-turn:
+    type: UI_BUTTON_CLICK
+    volume: 1.0
+    pitch: 1.0
+  list-success:
+    type: ENTITY_VILLAGER_CELEBRATE
+    volume: 1.0
+    pitch: 1.0
+  purchase-success:
+    type: ENTITY_VILLAGER_CELEBRATE
+    volume: 1.0
+    pitch: 1.0
+  purchase-fail:
+    type: ENTITY_VILLAGER_HURT
+    volume: 1.0
+    pitch: 1.0
+  claim-item:
+    type: ENTITY_VILLAGER_CELEBRATE
+    volume: 1.0
+    pitch: 1.0
+  claim-money:
+    type: ENTITY_VILLAGER_CELEBRATE
+    volume: 1.0
+    pitch: 1.0
+  cancel-listing:
+    type: ENTITY_VILLAGER_HURT
+    volume: 1.0
+    pitch: 1.0
+  error:
+    type: ENTITY_VILLAGER_HURT
+    volume: 1.0
+    pitch: 1.0

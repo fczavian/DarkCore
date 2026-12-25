@@ -1,0 +1,30 @@
+mob-type: WITCH
+material: SPAWNER
+name: '&#FF003Eᴡɪᴛᴄʜ ѕᴘᴀᴡɴᴇʀ'
+production:
+  interval: 10
+  max-slots: 45
+drops:
+  redstone:
+    material: REDSTONE
+    amount: 2
+    chance: 50
+    sell-price: 1.0
+  glowstone_dust:
+    material: GLOWSTONE_DUST
+    amount: 2
+    chance: 50
+    sell-price: 1.0
+  sugar:
+    material: SUGAR
+    amount: 2
+    chance: 50
+    sell-price: 0.5
+  glass_bottle:
+    material: GLASS_BOTTLE
+    amount: 1
+    chance: 50
+    sell-price: 0.5
+exp:
+  amount: 5
+  max: 200

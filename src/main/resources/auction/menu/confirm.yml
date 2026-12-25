@@ -1,0 +1,44 @@
+# ------------------------------------
+#   Global Confirmation Menu
+#   Used for: BUY, SELL listing, ADMIN REMOVE
+#   Placeholders in lore: {item}, {price}, {seller}
+# ------------------------------------
+rows: 3
+# Slot where the item preview is shown (centre of 3-row = 13)
+display-slot: 13
+# Per-type titles
+title:
+  buy: 'ᴄᴏɴғɪʀᴍ ᴘᴜʀᴄʜᴀѕᴇ'
+  sell: 'ᴄᴏɴғɪʀᴍ ʟɪѕᴛɪɴɢ'
+  admin-remove: 'ᴀᴅᴍɪɴ ʀᴇᴍᴏᴠᴇ ʟɪѕᴛɪɴɢ'
+fill-item:
+  material: BLACK_STAINED_GLASS_PANE
+  name: ' '
+  slots: all
+# Lore appended to the centre preview item per confirm type
+# Placeholders: {item}, {price}, {seller}
+preview-lore:
+  buy:
+    - ''
+    - '&ffor: &#FF003E${price}'
+  sell:
+    - ''
+    - '&ffor: &#FF003E${price}'
+  admin-remove:
+    - ''
+    - '&fSeller: &#FF003E{seller}'
+buttons:
+  confirm:
+    slot: 15
+    material: LIME_STAINED_GLASS_PANE
+    name: '&aᴄᴏɴғɪʀᴍ'
+    lore:
+      - '&fClick to confirm!'
+    action: CONFIRM
+  cancel:
+    slot: 11
+    material: RED_STAINED_GLASS_PANE
+    name: '&#FF003Eᴄᴀɴᴄᴇʟ'
+    lore:
+      - '&fClick to go back!'
+    action: CANCEL

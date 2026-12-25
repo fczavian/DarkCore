@@ -1,0 +1,506 @@
+# ###########################################################
+
+# Essentials Messages
+
+# ###########################################################
+
+prefix: '&#8B0000&lᴅ&#A3001A&lᴀ&#BB0033&lʀ&#D4004D&lᴋ&#EC0066&lᴍ&#FF1A80&lᴄ &8» '
+trash-title: '★ Trash'
+
+# ###########################################################
+# Join/quit broadcast format. Placeholders: %player%, %health%, %max_health%, %health_color%
+# %health_color% is picked automatically (green/yellow/red) based on the player's health percent.
+join-format: '&#FF003E+ &7| &#FF003E%player% &fjoined'
+quit-format: '&#FF003E&l- &7| &f%player% &fleft'
+
+# ###########################################################
+
+# General
+
+# ###########################################################
+
+no-permission: '&fYou do not have permission to use this command!'
+player-only: '&fThis command can only be used by players!'
+player-not-found: '&fPlayer &#FF003E%player% &fwas not found!'
+invalid-number: '&fInvalid number: &#FF003E%value%!'
+invalid-usage: '&fUsage: &#FF003E%usage%!'
+cooldown-active: '&fPlease wait &#FF003E%time% &fseconds before using this command
+  again!'
+cannot-punish-self: '&fYou cannot use this punishment command on yourself!'
+cannot-punish-op: '&fYou cannot punish an operator!'
+warn-never-joined: '&fPlayer &#FF003E%player% &fhas never joined this server!'
+tpa-already-sent: '&fYou already have a pending request to &#FF003E%player%&f!'
+
+# ###########################################################
+
+# Teleport Requests
+
+# ###########################################################
+
+tpa-sent: '&fTeleport request sent to &#FF003E%player%!'
+tpa-received: '&#FF003E%player% &fwants to teleport to you! Use &#FF003E/tpaccept
+  &for &#FF003E/tpdeny!'
+tpa-here-sent: '&fTeleport request sent for &#FF003E%player% &fto teleport to you!'
+tpa-here-received: '&#FF003E%player% &fwants you to teleport to them! Use &#FF003E/tpaccept
+  &for &#FF003E/tpdeny!'
+tpa-no-pending: '&fYou have no pending teleport requests!'
+tpa-accepted: '&fTeleport request accepted!'
+tpa-accepted-sender: '&#FF003E%player% &faccepted your teleport request!'
+tpa-denied: '&fTeleport request denied!'
+tpa-denied-sender: '&#FF003E%player% &fdenied your teleport request!'
+tpa-expired: '&fThe teleport request has expired!'
+tpa-self: '&fYou cannot send a teleport request to yourself!'
+# Clickable TPA Chat Notification
+tpa-clickable-header: '&#BAFF58&lTELEPORT'
+tpa-clickable-body: '&f%player% wants to teleport to you.'
+tpahere-clickable-body: '&f%player% wants you to teleport to them.'
+tpa-clickable-accept: '&a[Accept]'
+tpa-clickable-separator: ' &8| '
+tpa-clickable-deny: '&c[Deny]'
+tpa-clickable-accept-hover: Click to accept
+tpa-clickable-deny-hover: Click to deny
+tptoggle-enabled: '&fTeleport requests have been &#FF003Eenabled&f!'
+tptoggle-disabled: '&fTeleport requests have been &#FF003Edisabled&f!'
+teleport-delay: '&fTeleporting in &#FF003E%time% &fseconds! Do not move!'
+teleport-cancelled: '&fTeleportation cancelled!'
+teleport-success: '&fTeleport successful!'
+teleport-failed: '&fTeleport failed! Please try again!'
+
+# ###########################################################
+
+# Back
+
+# ###########################################################
+
+back-success: '&fTeleported to your previous location!'
+back-no-location: '&fNo previous location found!'
+
+# ###########################################################
+
+# Spawn
+
+# ###########################################################
+
+spawn-teleport: '&fTeleporting to spawn!'
+spawn-set: '&fSpawn location successfully set!'
+spawn-not-set: '&fSpawn location has not been set!'
+
+# ###########################################################
+
+# Warps
+
+# ###########################################################
+
+warp-teleport: '&fTeleporting to warp &#FF003E%warp%!'
+warp-not-found: '&fWarp &#FF003E%warp% &fdoes not exist!'
+warp-set: '&fWarp &#FF003E%warp% &fhas been created!'
+warp-deleted: '&fWarp &#FF003E%warp% &fhas been deleted!'
+warp-already-exists: '&fA warp named &#FF003E%warp% &falready exists!'
+warp-list-header: '&fAvailable Warps!'
+warp-list-entry: '&7--¢ &#FF003E%warp%'
+warp-list-empty: '&fThere are currently no warps available!'
+warp-unsafe: '&fWarp &#FF003E%warp% &fis located in an unsafe area and cannot be used!'
+warp-name-invalid: '&fWarp name must be 1-32 characters and only contain letters,
+  numbers, hyphens, or underscores!'
+world-not-found: '&fWorld &#FF003E%world% &fdoes not exist!'
+world-teleport: '&fTeleporting to world &#FF003E%world%!'
+world-teleport-other: '&fTeleported &#FF003E%player% &fto world &#FF003E%world%!'
+world-list-header: '&fAvailable Worlds!'
+world-list-entry: '&7--¢ &#FF003E%world%'
+
+# ###########################################################
+
+# Player Utility
+
+# ###########################################################
+
+hat-success: '&fYou placed the item on your head!'
+hat-fail: '&fYou must hold an item to use this command!'
+enderchest-opened: '&fOpened your ender chest!'
+
+# ###########################################################
+
+# Feed & Heal
+
+# ###########################################################
+
+feed-self: '&fYour hunger has been restored!'
+feed-other: '&fYou restored &#FF003E%player%&f''s hunger!'
+feed-by-other: '&fYour hunger was restored by &#FF003E%player%!'
+heal-self: '&fYour health has been restored!'
+heal-other: '&fYou restored &#FF003E%player%&f''s health!'
+heal-by-other: '&fYour health was restored by &#FF003E%player%!'
+
+# ###########################################################
+
+# TP Commands
+
+# ###########################################################
+
+tp-self: '&fTeleported to &#FF003E%player%!'
+tp-other: '&fTeleported &#FF003E%player% &fto &#FF003E%target%!'
+tp-all: '&fTeleported all players to your location!'
+tp-here: '&fTeleported &#FF003E%player% &fto your location!'
+
+# ###########################################################
+
+# Kick
+
+# ###########################################################
+
+kick-player: '&fYou kicked &#FF003E%player%!'
+kick-reason: '&fYou have been kicked: &#FF003E%reason%'
+kick-default-reason: Kicked by an administrator.
+kick-all: '&fAll players have been kicked!'
+
+# ###########################################################
+
+# Punishments Broadcast
+
+# ###########################################################
+
+punish-broadcast:
+- ''
+- '&#ff0000ℹ &lPUNISHMENT'
+- ''
+- '&#ff0000%player% &fhas been'
+- '%punish_type% from the network!'
+- ''
+- '&#ff0000Reason: &f%reason%'
+- ''
+# ###########################################################
+
+# Staff notify -- sent only to online players with darkcore.essentials.moderation.notify
+# whenever any moderation command runs, so staff can see each other's actions in-game.
+
+# ###########################################################
+
+staff-notify: '&8[&#FF003EStaff&8] &f%staff% &7%action% &#FF003E%player% &7(&f%reason%&7)'
+
+# ###########################################################
+
+# Ban
+
+# ###########################################################
+
+ban-player: '&fYou banned &#FF003E%player%!'
+ban-reason: '&fYou have been banned: &#FF003E%reason%'
+ban-default-reason: Banned by an administrator.
+ban-ip: '&fBanned IP: &#FF003E%value%!'
+ban-ip-invalid: '&fInvalid IP address or player!'
+tempban-player: '&fYou temporarily banned &#FF003E%player% &ffor &#FF003E%time%!'
+tempban-reason: '&fYou have been temporarily banned for &#FF003E%time%&f: &#FF003E%reason%'
+unban-player: '&fYou unbanned &#FF003E%player%!'
+unban-not-banned: '&#FF003E%player% &fis not banned!'
+unbanip-success: '&fUnbanned IP: &#FF003E%value%!'
+banlist-header: '&f--- Ban List ---'
+banlist-entry: '&#FF003E%player% &7▶ &f%reason%'
+banlist-empty: '&fNo players are banned!'
+checkban-banned: '&#FF003E%player% &fis banned: &f%reason% &7(%expires%)'
+checkban-not-banned: '&#FF003E%player% &fis not banned!'
+
+# ###########################################################
+
+# Mute
+
+# ###########################################################
+
+mute-player: '&fYou have muted &#FF003E%player%!'
+mute-reason: '&fYou have been muted for: &#FF003E%reason%'
+mute-default-reason: Muted by an administrator.
+tempmute-player: '&fYou temporarily muted &#FF003E%player% &ffor &#FF003E%time%!'
+tempmute-reason: '&fYou have been temporarily muted for &#FF003E%time%&f: &#FF003E%reason%'
+unmute-player: '&fYou unmuted &#FF003E%player%!'
+unmute-not-muted: '&#FF003E%player% &fis not muted!'
+chat-muted: '&fYou cannot speak because you are muted! Reason: &#FF003E%reason%'
+chat-tempmuted: '&fYou cannot speak because you are muted for &#FF003E%time% &fmore!
+  Reason: &#FF003E%reason%'
+mutelist-header: '&f--- Mute List ---'
+mutelist-entry: '&#FF003E%player% &7▶ &f%reason%'
+mutelist-empty: '&fNo players are muted!'
+checkmute-muted: '&#FF003E%player% &fis muted: &f%reason% &7(%expires%)'
+checkmute-not-muted: '&#FF003E%player% &fis not muted!'
+
+# ###########################################################
+
+# Warn
+
+# ###########################################################
+
+warn-player: '&fYou warned &#FF003E%player%!'
+warn-reason: '&fYou have been warned: &#FF003E%reason%'
+warn-default-reason: Warned by an administrator.
+unwarn-player: '&fRemoved the most recent warning from &#FF003E%player%!'
+unwarn-none: '&#FF003E%player% &fhas no active warnings!'
+warnlist-header: '&f--- Warnings for &#FF003E%player% &f---'
+warnlist-entry: '&7%date% &8- &f%reason% &7(&f%staff%&7)'
+warnlist-empty: '&#FF003E%player% &fhas no warnings!'
+checkwarn-count: '&#FF003E%player% &fhas &#FF003E%count% &fwarning(s)!'
+
+# ###########################################################
+
+# Alts / Dupe-IP
+
+# ###########################################################
+
+alts-header: '&f--- Alt Accounts for &#FF003E%player% &f---'
+alts-entry: '&7--¢ &#FF003E%player%'
+alts-none: '&#FF003E%player% &fhas no known alt accounts!'
+alts-usage: '&fUsage: &#FF003E/alts <player>'
+
+# ###########################################################
+
+# Offline Teleport
+
+# ###########################################################
+
+otp-usage: '&fUsage: &#FF003E/otp <player>'
+otp-success: '&fTeleported to &#FF003E%player%&f''s last known location!'
+otp-never-joined: '&fPlayer &#FF003E%player% &fhas never joined this server!'
+otp-no-location: '&fNo saved location for &#FF003E%player%&f!'
+
+# ###########################################################
+
+# Inventory Commands
+
+# ###########################################################
+
+clearinventory-self: '&fYour inventory has been cleared!'
+clearinventory-other: '&fCleared &#FF003E%player%&f''s inventory!'
+clearinventory-by-other: '&fYour inventory was cleared by &#FF003E%player%!'
+whois-usage: '&fUsage: &#FF003E/whois <player>'
+whois-info:
+- '&8&m--------------------------------------------------'
+- '&fUser: &#FF003E%player%'
+- '&fUUID: &#FF003E%uuid%'
+- '&fIP: &#FF003E%ip%'
+- '&fLocation: &#FF003E%location%'
+- '&fGamemode: &#FF003E%gamemode%'
+- '&fHealth: &#FF003E%health%'
+- '&fFood: &#FF003E%hunger%'
+- '&fFlying: %fly%'
+- '&fGod: %god%'
+- '&fVanished: %vanish%'
+- '&fAlts: %alts%'
+- '&8&m--------------------------------------------------'
+# ###########################################################
+
+# Repair
+
+# ###########################################################
+
+repair-success: '&fItem repaired successfully!'
+repair-no-item: '&fYou must hold an item to repair!'
+repair-not-repairable: '&fThis item cannot be repaired!'
+repair-all-success: '&fAll items repaired!'
+repair-all-none: '&fNo repairable items found!'
+
+# ###########################################################
+
+# Item Command
+
+# ###########################################################
+
+item-no-item: '&fYou must hold an item!'
+item-usage: '&fUsage: &#FF003E/item <subcommand>'
+item-help:
+- '&6&lITEM &7▶ &fAvailable subcommands:'
+- ' &7rename &8| &flore &8| &ftype &8| &famount'
+- ' &7damage &8| &frepair &8| &funbreakable &8| &fglow'
+- ' &7enchant &8| &funenchant &8| &funenchantall'
+- ' &7cmd &8| &fskull &8| &fflags'
+- ' &7hidetooltip &8| &fhideall &8| &fmaxstacksize &8| &fmaxdurability'
+- ' &7armortrim &8| &fpotioneffect &8| &fcustomeffect &8| &fattribute'
+item-rename-set: '&fItem renamed to: &r%name%'
+item-rename-reset: '&fItem name reset!'
+item-rename-usage: '&fUsage: &#FF003E/item rename <name|reset>'
+item-lore-added: '&fLore line added!'
+item-lore-set: '&fLore line &#FF003E%line% &fset!'
+item-lore-removed: '&fLore line &#FF003E%line% &fremoved!'
+item-lore-cleared: '&fItem lore cleared!'
+item-lore-list-header: '&fLore lines:'
+item-lore-list-entry: ' &#FF003E%line%&8: &f%text%'
+item-lore-list-empty: '&fThis item has no lore!'
+item-lore-invalid-line: '&fInvalid line number!'
+item-lore-usage: '&fUsage: &#FF003E/item lore <add|set|remove|reset|clear|list> [...]'
+item-type-set: '&fMaterial changed to &#FF003E%material%!'
+item-type-invalid: '&fInvalid material: &#FF003E%material%!'
+item-type-air: '&fYou cannot change an item to air!'
+item-type-usage: '&fUsage: &#FF003E/item type <material>'
+item-amount-set: '&fStack size set to &#FF003E%amount%!'
+item-amount-invalid: '&fAmount must be between &#FF003E1 &fand the item''s max stack
+  size!'
+item-amount-usage: '&fUsage: &#FF003E/item amount <amount>'
+item-damage-set: '&fDurability damage set to &#FF003E%value%!'
+item-damage-invalid: '&fInvalid damage value!'
+item-damage-not-damageable: '&fThis item does not have durability!'
+item-damage-usage: '&fUsage: &#FF003E/item damage <value>'
+item-repair-success: '&fItem repaired successfully!'
+item-enchant-added: '&fEnchantment &#FF003E%enchant% %level% &fadded!'
+item-enchant-invalid: '&fInvalid enchantment: &#FF003E%value%!'
+item-enchant-removed: '&fEnchantment &#FF003E%enchant% &fremoved!'
+item-enchant-none: '&fThis item has no enchantments to remove!'
+item-enchant-usage: '&fUsage: &#FF003E/item enchant <enchantment> <level>'
+item-enchant-level-invalid: '&fLevel must be between &#FF003E1 &fand &#FF003E%max%!'
+item-unenchant-usage: '&fUsage: &#FF003E/item unenchant <enchantment>'
+item-unenchantall-success: '&fAll enchantments removed!'
+item-glow-enabled: '&fItem glow &#FF003Eenabled!'
+item-glow-disabled: '&fItem glow &#FF003Edisabled!'
+item-unbreakable-enabled: '&fItem set to &#FF003Eunbreakable!'
+item-unbreakable-disabled: '&fItem is now &#FF003Ebreakable!'
+item-cmd-set: '&fCustomModelData set to &#FF003E%value%!'
+item-cmd-reset: '&fCustomModelData removed!'
+item-cmd-invalid: '&fInvalid CustomModelData value!'
+item-cmd-usage: '&fUsage: &#FF003E/item cmd <id|reset>'
+item-skull-set: '&fConverted to &#FF003E%player%&f''s skull!'
+item-skull-not-found: '&fPlayer &#FF003E%player% &fhas never joined this server!'
+item-skull-usage: '&fUsage: &#FF003E/item skull <player>'
+item-flags-added: '&fItem flag &#FF003E%flag% &fadded!'
+item-flags-removed: '&fItem flag &#FF003E%flag% &fremoved!'
+item-flags-invalid: '&fInvalid item flag: &#FF003E%flag%!'
+item-flags-usage: '&fUsage: &#FF003E/item flags <add|remove> <flag>'
+item-hidetooltip-enabled: '&fTooltip is now &#FF003Ehidden&f!'
+item-hidetooltip-disabled: '&fTooltip is now &#FF003Evisible&f!'
+item-hideall-enabled: '&fEvery item flag is now &#FF003Ehidden&f!'
+item-hideall-disabled: '&fEvery item flag is now &#FF003Evisible&f!'
+item-maxstacksize-set: '&fMax stack size set to &#FF003E%amount%!'
+item-maxstacksize-reset: '&fMax stack size reset to the item''s default!'
+item-maxstacksize-invalid: '&fInvalid max stack size! Must be between &#FF003E1 &fand &#FF003E99!'
+item-maxstacksize-usage: '&fUsage: &#FF003E/item maxstacksize <amount|reset>'
+item-maxdurability-set: '&fMax durability set to &#FF003E%amount%!'
+item-maxdurability-reset: '&fMax durability reset to the item''s default!'
+item-maxdurability-invalid: '&fInvalid max durability value!'
+item-maxdurability-not-damageable: '&fThis item does not have durability!'
+item-maxdurability-usage: '&fUsage: &#FF003E/item maxdurability <amount|reset>'
+item-armortrim-set: '&fArmor trim set to &#FF003E%pattern% &f/ &#FF003E%material%!'
+item-armortrim-reset: '&fArmor trim removed!'
+item-armortrim-not-armor: '&fThis item is not a piece of armor!'
+item-armortrim-invalid-pattern: '&fInvalid trim pattern: &#FF003E%value%!'
+item-armortrim-invalid-material: '&fInvalid trim material: &#FF003E%value%!'
+item-armortrim-usage: '&fUsage: &#FF003E/item armortrim <pattern> <material|reset>'
+item-potioneffect-not-potion: '&fThis item must be a potion, tipped arrow or suspicious stew!'
+item-potioneffect-added: '&fAdded &#FF003E%effect% %amplifier% &ffor &#FF003E%duration%s&f!'
+item-potioneffect-removed: '&fRemoved &#FF003E%effect% &ffrom the item!'
+item-potioneffect-cleared: '&fCleared every potion effect on this item!'
+item-potioneffect-invalid-effect: '&fInvalid potion effect: &#FF003E%value%!'
+item-potioneffect-usage: '&fUsage: &#FF003E/item potioneffect <add|remove|clear> [effect] [duration] [amplifier]'
+item-customeffect-added: '&fThis item now grants &#FF003E%effect% %amplifier% &fwhile worn or held!'
+item-customeffect-removed: '&fRemoved the &#FF003E%effect% &fcustom effect from this item!'
+item-customeffect-cleared: '&fCleared every custom effect on this item!'
+item-customeffect-none: '&fThis item has no custom effects!'
+item-customeffect-list-header: '&fCustom effects on this item:'
+item-customeffect-list-entry: ' &8- &#FF003E%effect% %amplifier%'
+item-customeffect-invalid-effect: '&fInvalid potion effect: &#FF003E%value%!'
+item-customeffect-usage: '&fUsage: &#FF003E/item customeffect <add|remove|clear|list> [effect] [amplifier]'
+
+# ###########################################################
+
+# Vanish
+
+# ###########################################################
+
+vanish-enabled: '&fYou are now vanished!'
+vanish-disabled: '&fYou are no longer vanished!'
+
+# ###########################################################
+
+# Fly
+
+# ###########################################################
+
+fly-enabled: '&fFlight mode &#FF003Eenabled!'
+fly-disabled: '&fFlight mode &#FF003Edisabled!'
+fly-enabled-other: '&fFlight mode &#FF003Eenabled &ffor &#FF003E%player%!'
+fly-disabled-other: '&fFlight mode &#FF003Edisabled &ffor &#FF003E%player%!'
+flyspeed-set: '&fFly speed set to &#FF003E%speed%!'
+flyspeed-set-other: '&fFly speed set to &#FF003E%speed% &ffor &#FF003E%player%!'
+flyspeed-invalid: '&fSpeed must be between &#FF003E1 &fand &#FF003E10!'
+
+# ###########################################################
+
+# God
+
+# ###########################################################
+
+god-enabled: '&fGod mode &#FF003Eenabled!'
+god-disabled: '&fGod mode &#FF003Edisabled!'
+god-enabled-other: '&fGod mode &#FF003Eenabled &ffor &#FF003E%player%!'
+god-disabled-other: '&fGod mode &#FF003Edisabled &ffor &#FF003E%player%!'
+
+# ###########################################################
+
+# Gamemode
+
+# ###########################################################
+
+gamemode-set: '&fGamemode set to &#FF003E%mode%!'
+gamemode-set-other: '&fGamemode set to &#FF003E%mode% &ffor &#FF003E%player%!'
+gamemode-invalid: '&fInvalid gamemode: &#FF003E%mode%!'
+# Action Bar
+
+# ###########################################################
+
+actionbar-teleport: '&fTeleporting in &#FF003E%time%s'
+
+# ###########################################################
+
+# Whitelist
+
+# ###########################################################
+
+whitelist-usage: '&fUsage: &#FF003E/whitelist <on|off|add|remove|list|reload> [player]'
+whitelist-added: '&fAdded &#FF003E%player% &fto the whitelist!'
+whitelist-removed: '&fRemoved &#FF003E%player% &ffrom the whitelist!'
+whitelist-on: '&fWhitelist has been &#FF003Eenabled!'
+whitelist-off: '&fWhitelist has been &#FF003Edisabled!'
+whitelist-reloaded: '&fWhitelist has been &#FF003Ereloaded!'
+whitelist-list-info: '&fWhitelisted players &#FF003E(%count%): &f%players%'
+
+# ###########################################################
+
+# Admin
+
+# ###########################################################
+
+reload-success: '&fEssentials configuration reloaded successfully!'
+version-info: '&fEssentials v&#FF003E%version%!'
+command-spam-blocked: '&cYou are sending commands too fast! Please slow down.'
+
+# ###########################################################
+
+# Reset Stats
+
+# ###########################################################
+
+resetstats-usage: '&fUsage: &#FF003E%command% <player> <kills|deaths|blockmined|playtime|all>'
+resetstats-invalid-stat: '&fInvalid stat: &#FF003E%stat%&f! Use &#FF003Ekills&f, &#FF003Edeaths&f,
+  &#FF003Eblockmined&f, &#FF003Eplaytime&f, or &#FF003Eall&f.'
+resetstats-unavailable: '&fThe leaderboard module is not available right now!'
+resetstats-success: '&fReset &#FF003E%stat% &ffor &#FF003E%player%&f!'
+resetstats-success-all: '&fReset all tracked stats for &#FF003E%player%&f!'
+announcement-usage: '&fUsage: &#FF003E/%command% <message>'
+
+# ###########################################################
+# /online  (alias /players)
+# ###########################################################
+# %online% = players shown, %max% = server max players
+online-header: '&fThere are &#FF003E%online% &fplayers online:'
+online-name: '&f%player%'
+online-name-vanished: '&7%player% &8(vanished)'
+online-separator: '&7, '
+
+# ###########################################################
+# /item attribute
+# ###########################################################
+item-attribute-usage: '&fUsage: &#FF003E/item attribute <set|add> <attribute> <amount> [slot] [add|percent|multiply] &7| &#FF003Eremove <attribute> &7| &#FF003Ereset &7| &#FF003Elist'
+item-attribute-set: '&fAttribute &#FF003E%attribute% &fset to &#FF003E%amount% &7(%slot%)'
+item-attribute-added: '&fAdded &#FF003E%amount% %attribute% &7(%slot%)'
+item-attribute-removed: '&fAttribute &#FF003E%attribute% &fremoved from this item!'
+item-attribute-reset: '&fItem attributes reset to default!'
+item-attribute-invalid: '&fUnknown attribute: &#FF003E%value%&f! Try armor, armor_toughness, attack_damage, max_health...'
+item-attribute-invalid-slot: '&fUnknown slot: &#FF003E%value%&f! Use any, mainhand, offhand, hand, head, chest, legs, feet or armor.'
+item-attribute-invalid-operation: '&fUnknown operation: &#FF003E%value%&f! Use add, percent or multiply.'
+item-attribute-failed: '&fCould not apply that attribute to this item.'
+item-attribute-list-header: '&fItem attributes:'
+item-attribute-list-entry: ' &#FF003E%attribute%&8: &f%amount% &7(%operation%, %slot%)'
+item-attribute-list-empty: '&fThis item has no custom attributes (it uses its normal default stats).'

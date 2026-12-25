@@ -1,0 +1,20 @@
+mob-type: EVOKER
+material: SPAWNER
+name: '&#FF003Eᴇᴠᴏᴋᴇʀ ѕᴘᴀᴡɴᴇʀ'
+production:
+  interval: 10
+  max-slots: 45
+drops:
+  emerald:
+    material: EMERALD
+    amount: 1
+    chance: 100
+    sell-price: 5.0
+  totem:
+    material: TOTEM_OF_UNDYING
+    amount: 1
+    chance: 10
+    sell-price: 50.0
+exp:
+  amount: 10
+  max: 400

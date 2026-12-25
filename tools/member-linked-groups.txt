@@ -1,0 +1,22 @@
+lp listgroups
+lp group default setdisplayname "Member"
+lp group default meta setprefix 1 "&7&lMEMBER &r"
+lp creategroup linked
+lp group linked setweight 5
+lp group linked setdisplayname "Linked"
+lp group linked parent add default
+lp group linked meta setprefix 5 "&#35F6F6&lLINKED &r"
+lp group linked permission set darkcore.kits.kit.linked true
+lp creategroup booster
+lp group booster setweight 6
+lp group booster setdisplayname "Booster"
+lp group booster parent add default
+lp group booster meta setprefix 6 "&#E406FB&lBOOSTER &r"
+lp group booster permission set darkcore.kits.kit.booster true
+lp creategroup media
+lp group media setweight 7
+lp group media setdisplayname "Media"
+lp group media parent add default
+lp group media meta setprefix 7 "&#9C60FF&lMEDIA &r"
+lp group media permission set darkcore.kits.kit.media true
+lp listgroups

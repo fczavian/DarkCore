@@ -1,0 +1,44 @@
+lp group default permission set axvaults.vault.1 true
+lp creategroup slayer
+lp group slayer setweight 10
+lp group slayer setdisplayname "Slayer"
+lp group slayer parent add default
+lp group slayer meta setprefix 10 "&#6EC8E6&lSLAYER &r"
+lp group slayer permission set darkcore.kits.kit.slayer true
+lp group slayer permission set darkranks.craft true
+lp group slayer permission set darkcore.essentials.hat true
+lp group slayer permission set darkcore.homes.limit.8 true
+lp group slayer permission set darkcore.auction.limit.8 true
+lp group slayer permission set axvaults.vault.8 true
+lp creategroup badshah
+lp group badshah setweight 20
+lp group badshah setdisplayname "Badshah"
+lp group badshah parent add slayer
+lp group badshah meta setprefix 20 "&#E3BD5D&lBADSHAH &r"
+lp group badshah permission set darkcore.kits.kit.badshah true
+lp group badshah permission set darkcore.essentials.trash true
+lp group badshah permission set darkcore.essentials.enderchest true
+lp group badshah permission set darkranks.stonecutter true
+lp group badshah permission set darkcore.homes.limit.12 true
+lp group badshah permission set darkcore.auction.limit.12 true
+lp group badshah permission set axvaults.vault.12 true
+lp creategroup dominator
+lp group dominator setweight 30
+lp group dominator setdisplayname "Dominator"
+lp group dominator parent add badshah
+lp group dominator meta setprefix 30 "&#B48CFF&lDOMINATOR &r"
+lp group dominator permission set darkcore.kits.kit.dominator true
+lp group dominator permission set darkranks.anvil true
+lp group dominator permission set darkcore.homes.limit.16 true
+lp group dominator permission set darkcore.auction.limit.16 true
+lp group dominator permission set axvaults.vault.16 true
+lp creategroup darkemperor
+lp group darkemperor setweight 40
+lp group darkemperor setdisplayname "Dark Emperor"
+lp group darkemperor parent add dominator
+lp group darkemperor meta setprefix 40 "&#FF0000&lDARK EMPEROR &r"
+lp group darkemperor permission set darkcore.kits.kit.darkemperor true
+lp group darkemperor permission set darkranks.smithingtable true
+lp group darkemperor permission set darkcore.homes.limit.20 true
+lp group darkemperor permission set darkcore.auction.limit.20 true
+lp group darkemperor permission set axvaults.vault.20 true

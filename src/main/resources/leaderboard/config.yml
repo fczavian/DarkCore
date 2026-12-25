@@ -1,0 +1,43 @@
+# ===============================================================
+#   DarkCore Leaderboard Configuration
+# ===============================================================
+# Tracks DarkCore's own stats (kills, deaths, blocks mined, play time) so tab/scoreboards
+# (or a third-party hologram plugin, via PlaceholderAPI) can build top-N boards without a
+# third-party leaderboard plugin. Money/shards/
+# credits leaderboards already come from the economy module -- see the placeholder list in
+# hooks/DarkMCPlaceholderExpansion.java (or ask in chat) for the full %darkcore_top_...%
+# placeholder family.
+
+Stats:
+  Kills:
+    # Counts a player kill (PvP only) every time a player is killed by another player.
+    Enabled: true
+  Deaths:
+    # Counts every player death, regardless of cause.
+    Enabled: true
+  BlockMined:
+    Enabled: true
+    # Whether blocks broken while in creative mode count towards "blockmined".
+    CountCreative: false
+  Playtime:
+    Enabled: true
+    # How often (seconds) an online player's accrued play time is added to their stored total.
+    # Lower values lose less play time on a crash; higher values do fewer database writes.
+    AccrueIntervalSeconds: 60
+
+Leaderboard:
+  # How many entries to keep cached for each stat's top list (also the max usable "rank" in
+  # %darkcore_top_<stat>_name_<rank>%/%darkcore_top_<stat>_value_<rank>%).
+  TopSize: 10
+  # How often (seconds) the top lists are refreshed from the database.
+  RefreshIntervalSeconds: 30
+
+Cache:
+  # Maximum number of (player, stat) value entries held in memory.
+  MaxSize: 2000
+
+Flush:
+  # How often (seconds) dirty stat values are flushed to the database.
+  IntervalSeconds: 5
+  # Maximum number of entries per database transaction during flush.
+  BatchChunkSize: 500

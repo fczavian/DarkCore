@@ -1,0 +1,47 @@
+# ==================================================
+#   DarkCore - Gems
+# ==================================================
+# Give:    /gems give <player> [amount]
+# Reload:  /gems reload
+# Permissions:
+#   darkcore.gems.use             use the Puff Gem (default: everyone)
+#   darkcore.gems.admin           /gems give + reload (default: op)
+#   darkcore.gems.bypasscooldown  no cooldown (default: op)
+
+prefix: '&#00DAFC&lɢᴇᴍꜱ &8»'
+
+puff:
+  material: WHITE_DYE
+  name: '&#00DAFC&lᴘ&#33E3FD&lᴜ&#66EBFD&lꜰ&#99F3FE&lꜰ &#CCF9FE&lɢ&#FFFFFF&lᴇᴍ'
+  glow: true
+  lore:
+    - '&8ɢᴇᴍ'
+    - ''
+    - '&#00DAFCᴀʙɪʟɪᴛʏ: &fᴅᴀꜱʜ'
+    - '&7Right-click to burst upwards'
+    - '&7like a mace wind burst.'
+    - '&7No fall damage from the dash.'
+    - ''
+    - '&#00DAFCᴄᴏᴏʟᴅᴏᴡɴ: &f<cooldown>s'
+  cooldown-seconds: 30
+  # Block the dash while combat tagged.
+  disable-in-combat: false
+  dash:
+    # Upward speed (blocks/tick). 1.35 is roughly 8-9 blocks high.
+    upward-power: 1.35
+    # Extra push in the direction you're looking. 0 = straight up.
+    forward-power: 0.45
+    cancel-fall-damage: true
+
+messages:
+  used: '<prefix> &fWhoosh! &7You dashed upwards.'
+  cooldown: '<prefix> &cYour Puff Gem is on cooldown for &f<time>&c.'
+  in-combat: '<prefix> &cYou can''t dash while in combat.'
+  actionbar-cooldown: '&#00DAFCᴘᴜꜰꜰ ɢᴇᴍ &8» &7Cooldown &f<time>'
+  actionbar-ready: '&#00DAFCᴘᴜꜰꜰ ɢᴇᴍ &8» &aReady!'
+  given: '<prefix> &fGave &#00DAFC<amount>x Puff Gem &fto &#00DAFC<player>&f.'
+  received: '<prefix> &fYou received &#00DAFC<amount>x Puff Gem&f.'
+  player-not-found: '<prefix> &cPlayer &f<player> &cis not online.'
+  no-permission: '<prefix> &cYou don''t have permission.'
+  usage: '<prefix> &7/gems give <player> [amount] &8| &7/gems reload'
+  reloaded: '<prefix> &aGems config reloaded.'

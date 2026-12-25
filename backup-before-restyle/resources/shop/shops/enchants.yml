@@ -1,0 +1,231 @@
+title: '★ Enchants Shop <page>/<page_max>'
+size: 54
+navigation:
+  backButton:
+    slot: 49
+  prevPage:
+    slot: 48
+    material: RED_SHULKER_BOX
+    name: '&#FF0F0Fᴘʀᴇᴠɪᴏᴜs ᴘᴀɢᴇ'
+    lore: '&fClick to go previous page!'
+  nextPage:
+    slot: 50
+    material: LIME_SHULKER_BOX
+    name: '&#AAFB1Fɴᴇxᴛ ᴘᴀɢᴇ'
+    lore: '&fClick to go next page!'
+itemSlots: [10, 11, 12, 13, 14, 15, 16, 19, 20, 21, 22, 23, 24, 25, 28, 29, 30, 31, 32, 33, 34, 37, 38, 39, 40, 41, 42, 43]
+fillItem:
+  material: BLACK_STAINED_GLASS_PANE
+  name: ' '
+  slot: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 17, 18, 26, 27, 35, 36, 44, 45, 46, 47, 48, 49, 50, 51, 52, 53]
+items:
+  '1':
+    material: ENCHANTED_BOOK
+    name: '&fEfficiency V'
+    quantity: 1
+    buyPrice: 30000
+    sellPrice: -1
+    serializedItem: H4sIAAAAAAAEAAF/AID/H4sIAAAAAAAEAE2MsQoCMRAFn4YDyXWHhY0/YmPjN9hK3NvgItmVZC38+4sgeMVUw0wEAsZL8nTl2sQUmM47bGXGoYgy1ZT9xEqPpM7z7W72DBjI3uoANhGRrLxMWb1FHP9Nc6s9+KXl6wP2q2fOQtL1p3+GzgJNlFTUiwAAAELap1h/AAAA
+  '2':
+    material: ENCHANTED_BOOK
+    name: '&fFortune III'
+    quantity: 1
+    buyPrice: 55000
+    sellPrice: -1
+    serializedItem: H4sIAAAAAAAEAAF6AIX/H4sIAAAAAAAEAEXOMQoCMRBA0a9BkFhpZeNFbGw8w7YSs7MYJDOSzN5fF4StPw9+hMDhnjwN0noxhdNtz7aMnGtRyS1NfhXNr6Qu4+Np9g7sss3qwCYSs9WPqaj3yGU13a39wJ/WpQeOa5+s+azCMgBfRraGEIgAAAD44EUhegAAAA==
+  '3':
+    material: ENCHANTED_BOOK
+    name: '&fSilk Touch'
+    quantity: 1
+    buyPrice: 60000
+    sellPrice: -1
+    serializedItem: H4sIAAAAAAAEAAF/AID/H4sIAAAAAAAEAE3MsQqDQBCE4UmOgFy6YJEmL5LGJs9gK+e64mFuV+7W94+CYIqpfr7xgMP9Eyy0nEtUAR5NhWsc8ExRmHIY7c1CUxDjoetVZ4cb6SoG4OLhSdOiwmLF43WaYpo3cNC0d4f6r8fv3JmuNO0/234GWFxhiwAAAF+hyrR/AAAA
+  '4':
+    material: ENCHANTED_BOOK
+    name: '&fUnbreaking III'
+    quantity: 1
+    buyPrice: 45000
+    sellPrice: -1
+    serializedItem: H4sIAAAAAAAEAAF+AIH/H4sIAAAAAAAEAEXOsQrCQBBF0aeLIGsXUtj4IzY2fkNamWxGXcK+kd3J/2tASH05cCMQcLqLy6C1ZSPQ3Y7Y5wnnkqmpytOvyvQWuk6P0WwOOCRb6AB2ETFZ+RiV3iIum2lu9Qf+tKw9oN/6wrGqzJkvrA/AF1PytriLAAAA3Mi/q34AAAA=
+  '5':
+    material: ENCHANTED_BOOK
+    name: '&fMending'
+    quantity: 1
+    buyPrice: 75000
+    sellPrice: -1
+    serializedItem: H4sIAAAAAAAEAAF9AIL/H4sIAAAAAAAEAEWMMQrDMBAE1xaBoFROlSYfSZPGb3AbZOlii6C7IJ3/bxkMKraZYdYCBrfRqZsolygM3N9X9DHgkSKTz+6rL2K/OlYKn1nkZ3DxsrEC6Cysl/QXJtZi8WxNUck1ONN0eIOh+UpC5OU4qdsBqyG7F4gAAACoS08ifQAAAA==
+  '6':
+    material: ENCHANTED_BOOK
+    name: '&fSharpness V'
+    quantity: 1
+    buyPrice: 35000
+    sellPrice: -1
+    serializedItem: H4sIAAAAAAAEAAF+AIH/H4sIAAAAAAAEAE3MsQrCQBCE4YlHQC6dNml8ERsbn8FWNpeVHHK74XZ9fy8gxGKqn28iEDDcyenB1bIKcLodccgzxpKFU6WXX1nSQuI8PyfVd0Cf9CMOoIuIScuqwuIWcdmNudYGfrRsPeD81xeqq7BZu+nbvtZ8sWeKAAAAY+UYTH4AAAA=
+  '7':
+    material: ENCHANTED_BOOK
+    name: '&fSmite V'
+    quantity: 1
+    buyPrice: 40000
+    sellPrice: -1
+    serializedItem: H4sIAAAAAAAEAAF8AIP/H4sIAAAAAAAEAE3MsQoCMRCE4fFCQNZCuMrGF7nG5p7BVnLJHoYju5Ks728E4Sym+vmGAIfTHCzcubasAoy3I4accClZONaw2sQSn0GM02NR3Rx81LcYgAOBopaXCos1wnU3zbR28KPl2x3Of71k437h+z59KfUGhgAAAM6moOx8AAAA
+  '8':
+    material: ENCHANTED_BOOK
+    name: '&fBane Of Arthropods V'
+    quantity: 1
+    buyPrice: 40000
+    sellPrice: -1
+    serializedItem: H4sIAAAAAAAEAAGEAHv/H4sIAAAAAAAEAEXMwQrCMBCE4dFQkHjryYO+iBcvPkOvYZtsaZDslmT7/kYQepjTzzcecLi+yWji2rIKML4uOOeEW8nCsdJiT5a4khinMKt+HIaouxiAk4ePWjYVFmsej8M009rBn5Zfd7gffSbhoEugamvVTVPrf0PfF3JVz3KTAAAAWoVQTYQAAAA=
+  '9':
+    material: ENCHANTED_BOOK
+    name: '&fFire Aspect II'
+    quantity: 1
+    buyPrice: 55000
+    sellPrice: -1
+    serializedItem: H4sIAAAAAAAEAAGAAH//H4sIAAAAAAAEAEXMsQqDQBCE4dEjEM5OCKTJi6RJk2dIK+u64hFuV+427x8FwWKqn28iENC9yekjpSZToH9d0aYJ95xUuNDsT1FeSF2mYTT7BlzYfuoAmojIlldTUa8Rj9NUt7KBg+a9B9zOPqciA9VVeD9qt/0BRqvdWIwAAAAtd+iagAAAAA==
+  '10':
+    material: ENCHANTED_BOOK
+    name: '&fKnockback II'
+    quantity: 1
+    buyPrice: 40000
+    sellPrice: -1
+    serializedItem: H4sIAAAAAAAEAAF+AIH/H4sIAAAAAAAEAEXMsQ7CMAyE4aNRJZRusLDwIiwsPAMrcl0joig2Ssz7N5WQOtz067sIBEwPcnpKbckUON2PGNKCS0kqXOntN1H+kLosr9ksB4xsP3UAh4jIVr6mot4irrtpbrWDPy1bDzjvPatxnolzvxn6VjMIR5KKAAAAXtbAwH4AAAA=
+  '11':
+    material: ENCHANTED_BOOK
+    name: '&fLooting III'
+    quantity: 1
+    buyPrice: 55000
+    sellPrice: -1
+    serializedItem: H4sIAAAAAAAEAAF8AIP/H4sIAAAAAAAEAEXOsQrCMBSF4VODUNJJJ5e+SBcXn6FrielVQ809kty+vxaEzj8f/B5w6G7BwiilJipwvrY4pBmXnFRiCQ8bROMrqMk83cnF4Ri5qgFoPHxk/lBFrXr0u6nG8gN/mrfucNr7m7SkT2wDwBfU5rEviAAAALbX4L98AAAA
+  '12':
+    material: ENCHANTED_BOOK
+    name: '&fSweeping Edge III'
+    quantity: 1
+    buyPrice: 50000
+    sellPrice: -1
+    serializedItem: H4sIAAAAAAAEAAGAAH//H4sIAAAAAAAEAE3OsQrCMBSF4aNBkHTroosv4uLiM7iWmBxrkNxbkiu+fi0Idf754PeAQ3cNFm6sLasA/WWPbU44liyMNTzsTInPIMY03FVfDruobzEAGw8ftUwqFGsep9U00/oFP1qW7nD46x9yyjIOTCOxbAAzVezeuI4AAADI61r/gAAAAA==
+  '13':
+    material: ENCHANTED_BOOK
+    name: '&fDensity V'
+    quantity: 1
+    buyPrice: 45000
+    sellPrice: -1
+    serializedItem: H4sIAAAAAAAEAJPv5mAAARYG1zMbuZoNRFofXmZzfJSiLh6/xHu6XfPqI0/EnE/uVd3JV1utzMGX/utnHyvPru3B5oF6gRIVe6LuJB+YoDT5/LvF/kn7rcK4Pit9Ms3Yk7OGIU/smvcvTuHsjRL6wSFFrOq+7uYv1st1eF+pt818VcZUPPdhB9BWALMCqe1+AAAA
+  '14':
+    material: ENCHANTED_BOOK
+    name: '&fBreach IV'
+    quantity: 1
+    buyPrice: 55000
+    sellPrice: -1
+    serializedItem: H4sIAAAAAAAEAAF9AIL/H4sIAAAAAAAEAEXMsQrCQBCE4dGLIJcmpLLxRWxsfAZb2WxWcsjtyt36/l4gkGKqn28iENA/yOkppSZTYLyfcUwzLjmpcKG330R5IXWZX5PZJ+DE9lMHcIiIbPlrKuo14rqb6lYa2Ghee8Cw96kI8dI+urY/y2zYi4cAAACG8wzQfQAAAA==
+  '15':
+    material: ENCHANTED_BOOK
+    name: '&fWind Burst III'
+    quantity: 1
+    buyPrice: 75000
+    sellPrice: -1
+    serializedItem: H4sIAAAAAAAEAAF+AIH/H4sIAAAAAAAEAEWMsQqEMBAFnxcEid1xxTX+iI3NfcO1R4x7GCS7kqz4+0YQLKYaZixg0H6cui+lHISB59DgESa8Y2Dyyf21J/azY6XpN4osBrWXjRVAZWG9xFWYWLNFdzdZJZXgSuPpDV633wOX3Zby+TGFAxobO4yLAAAAeGtWv34AAAA=
+  '16':
+    material: ENCHANTED_BOOK
+    name: '&fMultishot'
+    quantity: 1
+    buyPrice: 50000
+    sellPrice: -1
+    serializedItem: H4sIAAAAAAAEAJPv5mAAARYG1zOGfM0GAi4XGbk1jWQzM3Z4SEmdc+juiWxx3dP95uk/xUCVrpX77kUcWCA3Z9fEIL5DDpftA9pYc3l87HaGxh+pK16zxWfzibyASstIRhGxa942LZ2m0SXbT2q9ZKqX2n/3QeX3in2mT3zrzK/byfBIHugCWgoAyO8vIH0AAAA=
+  '17':
+    material: ENCHANTED_BOOK
+    name: '&fPiercing IV'
+    quantity: 1
+    buyPrice: 30000
+    sellPrice: -1
+    serializedItem: H4sIAAAAAAAEAAF+AIH/H4sIAAAAAAAEAEXMsQ7CMAyE4SsBCYWtEwsvwsLCM7BWqWuKhWJXiXn/BqlSh5t+fReBgMszeXpxqWIK9I8zDjLhmkWZSnr7nZU+SZ2nYTT7BpzIfuoAuohIlhdTVq8Rt91Ut9LARvO/B/R7X4QLic7t5di2AgaqzzOJAAAA+icwrn4AAAA=
+  '18':
+    material: ENCHANTED_BOOK
+    name: '&fQuick Charge III'
+    quantity: 1
+    buyPrice: 40000
+    sellPrice: -1
+    serializedItem: H4sIAAAAAAAEAAGAAH//H4sIAAAAAAAEAEXOMQqDQBBG4T9ZBNl0KcQmF7GxyRnSymYck0V2RnfH+0chYP344HnA4fYMFl6cS1QB7n2NaxzRpihMOUzWsdA3iPE4vFVnh4p0EwNw8fCkaVFhseLxOE0xzTv403R0h+bs6xZpHvaYP4zjAvgBpN8rFo0AAACrHCPygAAAAA==
+  '19':
+    material: ENCHANTED_BOOK
+    name: '&fProtection IV'
+    quantity: 1
+    buyPrice: 35000
+    sellPrice: -1
+    serializedItem: H4sIAAAAAAAEAAF+AIH/H4sIAAAAAAAEAEXNsQqDQBCE4dEzIJcupLDJi6Sx8RnShsu64hFuV+7W99cEwWKqn4/xgMN1CBZenEtUAW59izqO6FIUphwme7LQHMR4fH9Uvw4X0lUMQOXhSdOiwmLF43GaYpp3cND06w73sy9Zjcn+l2j2bXBTB02LAAAA8Zuj7H4AAAA=
+  '20':
+    material: ENCHANTED_BOOK
+    name: '&fFire Protection IV'
+    quantity: 1
+    buyPrice: 40000
+    sellPrice: -1
+    serializedItem: H4sIAAAAAAAEAAGBAH7/H4sIAAAAAAAEAEXNuwrCQBCF4RM3gqydlRa+iI2Nz5A2rJMJLrIzYXZ8/1wQUpzq5+NEIOD8Sp46tppVgMvzhEMecC1ZmCyN/mChTxLnoX+rfgOOpD9xAE1EJC2TCovXiPtuqqst4E/L2gNuex+zcT+ZOpNvv2iXzSkxR0mQAAAAC2rBI4EAAAA=
+  '21':
+    material: ENCHANTED_BOOK
+    name: '&fBlast Protection IV'
+    quantity: 1
+    buyPrice: 50000
+    sellPrice: -1
+    serializedItem: H4sIAAAAAAAEAAGCAH3/H4sIAAAAAAAEAEXNsQrCQBCE4YmnIGdnJYIvYmOTZ0gbNpsVD73dcLd5/0QRUkz18zERCDi15NRJqckUOD+O2KURl5xUuNDT76L8InUZ+8HsHXBgm9UBNBGRLU+mol4jbpupbmUFf5q/PeC69eFD1fupmAv77xj7dQuVf2SHkQAAALOtq4yCAAAA
+  '22':
+    material: ENCHANTED_BOOK
+    name: '&fProjectile Protection IV'
+    quantity: 1
+    buyPrice: 40000
+    sellPrice: -1
+    serializedItem: H4sIAAAAAAAEAAGEAHv/H4sIAAAAAAAEAEWNQQrCMBBFv41CiTtXbor3cOOmZ3Bb4nSkUTNTkvH+JiB08eHB4/E94HAcg4U75xJVgNOtRxdnnFMUphyedmWhJYjxPD1U3w4H0q8YgJ2HJ02rCosVj2FrimmuwT9NzTtcNr9mfTFZ/PBU0Rq2d+zrfsecTBaWAAAAtxVk5oQAAAA=
+  '23':
+    material: ENCHANTED_BOOK
+    name: '&fThorns III'
+    quantity: 1
+    buyPrice: 60000
+    sellPrice: -1
+    serializedItem: H4sIAAAAAAAEAAF6AIX/H4sIAAAAAAAEAEXNMQoCMRBA0a9BkNiIlY0XsbHxDLaSzY5skMxIMt5fFxa2/jx+hMDhnjw9pPViCqfbnm0ZOdeiklt6+VU0T0ldxudg9g7ssn3VgU0kZqsfU1Hvkctqulv7g4XWuQeOa/fJmnbmP/wArYBqGocAAABo/ykDegAAAA==
+  '24':
+    material: ENCHANTED_BOOK
+    name: '&fRespiration III'
+    quantity: 1
+    buyPrice: 50000
+    sellPrice: -1
+    serializedItem: H4sIAAAAAAAEAAF/AID/H4sIAAAAAAAEAEXOsQrCQBCE4dFDCGcXENL4IjZpfIa0srmseMjthr3N+5tIIPXPx0wEAq5PchrYalYB2r7BOU/oShZORm9/sKQPifP0GlW/AZekiziAU0RMWmYVFq8R98NUV1vBTsvWA25HN65zNvL/5noC+AG3ZK+SjAAAAFL5HUd/AAAA
+  '25':
+    material: ENCHANTED_BOOK
+    name: '&fAqua Affinity'
+    quantity: 1
+    buyPrice: 50000
+    sellPrice: -1
+    serializedItem: H4sIAAAAAAAEAAGCAH3/H4sIAAAAAAAEAEXMsQ7CMAyE4YMICYWtCyy8CAsLz9C1clNHWCg2JO7A29NKSB1u+vVdBAJOD3LquTYxBbr7EXuZcCminCplv7GmJ6nzNIxmr4BDslkdwC4iJitvU1ZvEdfNNLe6gD8taw84b50+Mw2Us6j4d71a9gMAW6nTjgAAAIaWytiCAAAA
+  '26':
+    material: ENCHANTED_BOOK
+    name: '&fFeather Falling IV'
+    quantity: 1
+    buyPrice: 40000
+    sellPrice: -1
+    serializedItem: H4sIAAAAAAAEAJPv5mAAARYG1zOGfIcMBFwuKrJpGsmKisS0qPGmL+gVS/fVeRSbov/9uMfEIJ+vX48x8x23lrTdcWUJ05w2udhZBec8LUS6ypI5jTs/mtiF3udrXxBvyGDNL29SHxKxpirGPNjXm1n77P93BTerUjbNPC2RGTlpz62b+96yf615kDgBaDUAZo2hcoMAAAA=
+  '27':
+    material: ENCHANTED_BOOK
+    name: '&fDepth Strider III'
+    quantity: 1
+    buyPrice: 50000
+    sellPrice: -1
+    serializedItem: H4sIAAAAAAAEAJPv5mAAARYG13OOXM0GAm4P97c5eZbnvVkmXni5N/1FWJJR0oQzJ1L21GtzrJOXt+G3sGlPeOgdtdngQp1cRtGh1SnLViRum2eh19h7yaJzDd93DWvphtnt/UFmiUmr5d6fDhH+2zx52mLrknD/LTeNwi7P8SjMYbDP3fnkcx/QWgA21fwLfwAAAA==
+  '28':
+    material: ENCHANTED_BOOK
+    name: '&fFrost Walker II'
+    quantity: 1
+    buyPrice: 65000
+    sellPrice: -1
+    serializedItem: H4sIAAAAAAAEAAGCAH3/H4sIAAAAAAAEAEXMsQrCQBCE4TGHIGeXQmx8ERsbnyFt2Fw2eMTblb0VX98ThBRT/XwTgYDjnZwGtppVgP52QJdnnEsWTkaLX1nSg8R5HifVNWCf9C0OYBcRk5aXCovXiMtmqqs18Kfl1wNOW19Mq48feq5s7alr+wLs1ozmjQAAAOX4R+WCAAAA
+  '29':
+    material: ENCHANTED_BOOK
+    name: '&fSoul Speed III'
+    quantity: 1
+    buyPrice: 65000
+    sellPrice: -1
+    serializedItem: H4sIAAAAAAAEAAF/AID/H4sIAAAAAAAEAE3OQQqDMBBG4b8GoaQ7ceGmF+mmG8/gNsRkpKHNjCTj/VtBqOvHB88CBrfRq5+o1CQMdM8rmhQx5MQUil/0QRxenpWim0XeBm2QjRXAxcIGyaswsVaL+99UlfIDB817N+hPXbaPqytRxP4AfAEm75SFiwAAAFc6rz1/AAAA
+  '30':
+    material: ENCHANTED_BOOK
+    name: '&fSwift Sneak III'
+    quantity: 1
+    buyPrice: 75000
+    sellPrice: -1
+    serializedItem: H4sIAAAAAAAEAJPv5mAAARYG33OOXM0GAm4P9/OyepY7LZwdt0Ta3LY5WvKxR3OK26SJcfu5mtbJy9vwW9yxT7lSpBfIumI213WLBzMXFZwwuTVbtcazp31d+FyZPEdxQwZxfnmTs1o6YTZx7ZrLKlmtfaPLK+b80u+7Jpo4a4MvQz33ykc3e4DWAgAVbP+OfwAAAA==

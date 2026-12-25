@@ -1,0 +1,58 @@
+title: "ᴄʜᴀᴛ ᴄᴏʟᴏʀѕ"
+size: 45
+filler:
+  material: BLACK_STAINED_GLASS_PANE
+  name: " "
+  slots: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 17, 18, 26, 27, 35, 36, 37, 38, 39, 41, 42, 43, 44]
+color_slots: [10, 11, 12, 13, 14, 15, 16, 20, 21, 22, 23, 24, 29, 30, 31, 32, 33]
+# Clicking a locked colour runs this command for the player (opens the shop). '' = just say "locked".
+locked-click-command: "chatcolorshop"
+lore:
+  preview-text: "Hello there!"
+  locked-lines:
+    - "&7Chat Colors"
+    - ""
+    - "&fStatus: &#FFDE00⚠ Locked!"
+    - ""
+    - "%accent%Description:"
+    - "&fBuy this chat color from &#FFDE00/creditshop"
+    - "&fand stand out from others!"
+    - ""
+    - "&fPreview: %preview%"
+    - ""
+    - "%accent%→ CLICK &fto Buy"
+  unlocked-lines:
+    - "&7Chat Colors"
+    - ""
+    - "&fStatus: &a✔ Unlocked"
+    - ""
+    - "&fPreview: %preview%"
+    - ""
+    - "%accent%→ CLICK &fto Select"
+  equipped-lines:
+    - "&7Chat Colors"
+    - ""
+    - "&fStatus: &a✔ Selected"
+    - ""
+    - "&fPreview: %preview%"
+    - ""
+    - "%accent%→ CLICK &fto Remove"
+  select: "&fClick to select this color"
+  equipped: "&aEquipped!"
+  no-permission: "&cYou don't have permission"
+items:
+  back:
+    slot: 40
+    action: unequip
+    material: BARRIER
+    name: "&fᴜɴᴇǫᴜɪᴘ"
+    lore:
+      - "&7Chat Colors"
+      - ""
+      - "&fRemove your current chat color"
+      - "&fand go back to plain white."
+      - ""
+      - "&f→ CLICK &fto Unequip"
+sounds:
+  open: BLOCK_CHEST_OPEN
+  select: ENTITY_PLAYER_LEVELUP

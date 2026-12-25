@@ -1,0 +1,54 @@
+# How many players /killstreak top shows for best-ever streaks.
+top-size: 10
+
+# Announce to everyone when a streak of at least this many kills ends.
+announce-ended-at: 5
+
+# Logging out ends your streak (so nobody logs off to protect it). Combat logging already counts as a death.
+reset-on-quit: true
+
+# Killing the same player again within this many minutes doesn't add to your streak.
+same-victim-cooldown-minutes: 10
+
+# Kills on a player connecting from the same IP don't count (stops alt-account farming).
+ignore-same-ip: true
+
+# Kills in these worlds don't count, for example a duel or practice arena world.
+disabled-worlds: []
+
+milestone-sound: UI_TOAST_CHALLENGE_COMPLETE
+
+# Rewards at exact streak numbers. money goes to the killer. bounty is added to the killer's head,
+# paid by the server, so a player on a long streak becomes worth hunting. commands run from the
+# console with %player% replaced.
+milestones:
+  3:
+    money: 1000
+    bounty: 0
+    broadcast: true
+    commands: []
+  5:
+    money: 2500
+    bounty: 5000
+    broadcast: true
+    commands: []
+  10:
+    money: 7500
+    bounty: 15000
+    broadcast: true
+    commands: []
+  15:
+    money: 15000
+    bounty: 30000
+    broadcast: true
+    commands: []
+  20:
+    money: 25000
+    bounty: 50000
+    broadcast: true
+    commands: []
+  25:
+    money: 40000
+    bounty: 75000
+    broadcast: true
+    commands: []

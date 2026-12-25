@@ -1,0 +1,67 @@
+main-menu:
+  enabled: true
+
+default-kit-settings:
+  cooldown: 7d
+
+claim:
+  overflow-action: DENY
+  command-execution: AFTER_ITEMS
+  prevent-double-claim: true
+  delivery-queue:
+    max-pending: 4096
+    max-per-tick: 10
+    time-budget-millis: 5
+    max-world-drops-per-tick: 64
+
+first-join:
+  enabled: true
+  kit: 'starter'
+  delay-ticks: 20
+  # Requires the player to hold darkcore.kits.kit.starter at the moment they first
+  # join. That node is not granted by default, so it must be added to the default
+  # group in LuckPerms or no new player will ever receive the kit.
+  require-permission: true
+  apply-cooldown: true
+  readiness-players-per-tick: 20
+
+admin-give:
+  apply-cooldown-by-default: false
+  players-per-tick: 20
+  max-drop-entities: 256
+
+sounds:
+  # Successful GUI claims use gui-click below; this legacy sound stays disabled.
+  claim-success:
+    enabled: false
+    sound: "UI_BUTTON_CLICK"
+    volume: 0.8
+    pitch: 1.0
+
+  claim-failed:
+    enabled: true
+    sound: "ENTITY_VILLAGER_NO"
+    volume: 1.0
+    pitch: 1.0
+
+  gui-click:
+    enabled: true
+    sound: "UI_BUTTON_CLICK"
+    volume: 0.8
+    pitch: 1.0
+
+  preview-open:
+    enabled: true
+    sound: "BLOCK_CHEST_OPEN"
+    volume: 1.0
+    pitch: 1.0
+
+time-format:
+  days: "%value%d"
+  hours: "%value%h"
+  minutes: "%value%m"
+  seconds: "%value%s"
+  available: "Available now"
+  maximum-components: 2
+
+debug: false

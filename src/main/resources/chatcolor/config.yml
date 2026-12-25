@@ -1,0 +1,80 @@
+# Chat colours in /chatcolor. Each needs its permission (darkcore.chatcolor.<id>), sold in /chatcolorshop.
+# Generated from DarkCore Source\tools\chatcolors.txt (rainbow order). "accent" colours the item text in /chatcolor.
+chatcolors:
+  RED:
+    material: RED_DYE
+    displayname: "&#FF3B3BRed Color"
+    permission: "darkcore.chatcolor.red"
+    color: "&#FF3B3B"
+  GOLD:
+    material: ORANGE_DYE
+    displayname: "&#FFA21FOrange Color"
+    permission: "darkcore.chatcolor.gold"
+    color: "&#FFA21F"
+  YELLOW:
+    material: YELLOW_DYE
+    displayname: "&#FFE45CYellow Color"
+    permission: "darkcore.chatcolor.yellow"
+    color: "&#FFE45C"
+  GREEN:
+    material: LIME_DYE
+    displayname: "&#90FB00Lime Color"
+    permission: "darkcore.chatcolor.lime"
+    color: "&#90FB00"
+  AQUA:
+    material: CYAN_DYE
+    displayname: "&#55FFFFAqua Color"
+    permission: "darkcore.chatcolor.aqua"
+    color: "&#55FFFF"
+  BLUE:
+    material: LIGHT_BLUE_DYE
+    displayname: "&#3D8BFFBlue Color"
+    permission: "darkcore.chatcolor.blue"
+    color: "&#3D8BFF"
+  PURPLE:
+    material: PURPLE_DYE
+    displayname: "&#B05CFFPurple Color"
+    permission: "darkcore.chatcolor.purple"
+    color: "&#B05CFF"
+  BLAZE:
+    material: BLAZE_POWDER
+    displayname: "&#FF0000Red Gradient"
+    permission: "darkcore.chatcolor.redgradient"
+    accent: "&#FF0000"
+    gradient:
+      start: "#FF0000"
+      end: "#FF8A8A"
+  SUNSET:
+    material: SUNFLOWER
+    displayname: "&#FFB800Yellow Gradient"
+    permission: "darkcore.chatcolor.sunset"
+    accent: "&#FFB800"
+    gradient:
+      start: "#FFB800"
+      end: "#FFF3A0"
+  OCEAN:
+    material: HEART_OF_THE_SEA
+    displayname: "&#0BE1FBOcean Gradient"
+    permission: "darkcore.chatcolor.ocean"
+    accent: "&#0BE1FB"
+    gradient:
+      start: "#0BE1FB"
+      end: "#1E5BFF"
+  VIOLET:
+    material: AMETHYST_SHARD
+    displayname: "&#8B04FBPurple Gradient"
+    permission: "darkcore.chatcolor.violetgradient"
+    accent: "&#8B04FB"
+    gradient:
+      start: "#8B04FB"
+      end: "#E0A8FF"
+  ROSE:
+    material: PINK_DYE
+    displayname: "&#FF0066Pink Gradient"
+    permission: "darkcore.chatcolor.pink"
+    accent: "&#FF0066"
+    gradient:
+      start: "#FF0066"
+      end: "#FF99CC"
+# Cooldown in seconds between color changes. Set to 0 to disable.
+change-cooldown-seconds: 0

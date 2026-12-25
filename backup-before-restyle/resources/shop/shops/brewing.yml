@@ -1,0 +1,154 @@
+title: '★ Brewing Shop <page>/<page_max>'
+size: 54
+navigation:
+  backButton:
+    slot: 49
+  prevPage:
+    slot: 48
+    material: RED_SHULKER_BOX
+    name: '&#FF0F0Fᴘʀᴇᴠɪᴏᴜs ᴘᴀɢᴇ'
+    lore: '&fClick to go previous page!'
+  nextPage:
+    slot: 50
+    material: LIME_SHULKER_BOX
+    name: '&#AAFB1Fɴᴇxᴛ ᴘᴀɢᴇ'
+    lore: '&fClick to go next page!'
+itemSlots: [10, 11, 12, 13, 14, 15, 16, 19, 20, 21, 22, 23, 24, 25, 28, 29, 30, 31, 32, 33, 34, 37, 38, 39, 40, 41, 42, 43]
+fillItem:
+  material: BLACK_STAINED_GLASS_PANE
+  name: ' '
+  slot: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 17, 18, 26, 27, 35, 36, 44, 45, 46, 47, 48, 49, 50, 51, 52, 53]
+items:
+  '1':
+    material: BREWING_STAND
+    name: '&fBrewing Stand'
+    quantity: 1
+    buyPrice: 5000.0
+    sellPrice: -1
+    serializedItem: H4sIAAAAAAAEAJPv5mAAARaGx0kJCWkPyjx1PHm8dbXOnTmfnCCw6XlCwimfRIHzZ894++p5+Whv9NLy0j1/xrtfX8/zjHdiWoLvOf2z2okJCQkpDAzzmJfaOQDNAgDl2+toVAAAAA==
+  '2':
+    material: CAULDRON
+    name: '&fCauldron'
+    quantity: 1
+    buyPrice: 1000.0
+    sellPrice: -1
+    serializedItem: H4sIAAAAAAAEAJPv5mAAARaGx0kJCWkPyjx1PHm8dbXOnTmfnCCw6XlCwimfRIFTZ894++p5+Whv9PLTOeupeep8clqC7zn9s9qJCQkJKQwMVybuOGkNNAYAlRTRq08AAAA=
+  '3':
+    material: GLASS_BOTTLE
+    name: '&fGlass Bottle'
+    quantity: 1
+    buyPrice: 250.0
+    sellPrice: -1
+    serializedItem: H4sIAAAAAAAEAJPv5mAAARaGx0kJCWkPyjx1PHm8dbXOnTmfnCCw6XlCwimfRIHTZ894++p5+Whv9DrvqaPX539KX/OkZ2pagu85/bPaiQkJCSkMDMYW85vsgUYBAFjC37pTAAAA
+  '4':
+    material: NETHER_WART
+    name: '&fNether Wart'
+    quantity: 1
+    buyPrice: 100.0
+    sellPrice: -1
+    serializedItem: H4sIAAAAAAAEAJPv5mAAARaGx0kJCWkPyjx1PHm8dbXOnTmfnCCw6XlCwimfRIGzZ894++p5+WhvPOWte9JDt0vfX0crMS3B95z+We3EhISEFAaGg/oVknZAkwDhPVZvUgAAAA==
+  '5':
+    material: BLAZE_POWDER
+    name: '&fBlaze Powder'
+    quantity: 1
+    buyPrice: 100.0
+    sellPrice: -1
+    serializedItem: H4sIAAAAAAAEAJPv5mAAARaGx0kJCWkPyjx1PHm8dbXOnTmfnCCw6XlCwimfRIHTZ894++p5+Whv9DrlucarV/+Evr+nblJagu85/bPaiQkJCSkMDHx5sRn2QKMA6RnITFMAAAA=
+  '6':
+    material: FERMENTED_SPIDER_EYE
+    name: '&fFermented Spider Eye'
+    quantity: 1
+    buyPrice: 500.0
+    sellPrice: -1
+    serializedItem: H4sIAAAAAAAEAJPv5mAAARaGx0kJCWkPyjx1PHm8dbXOnTmfnCCw6XlCwimfxAmnz57x9tXz8tHe6OWte8r3rLanb6e+3gkfT90u/7U+qWkJvuf0z2onJiQkpDAwuOkF3HMHGgkAz5Qq41sAAAA=
+  '7':
+    material: REDSTONE
+    name: '&fRedstone'
+    quantity: 1
+    buyPrice: 300.0
+    sellPrice: -1
+    serializedItem: H4sIAAAAAAAEAJPv5mAAARaGx0kJCWkPyjx1PHm8dbXOnTmfnCCw6XlCwimfRIFTZ894++p5+Whv1PLy1dQ7ed47NS3B95z+We3EhISEFAaGpLUvHK2BxgAADl0tpk8AAAA=
+  '8':
+    material: GLOWSTONE_DUST
+    name: '&fGlowstone Dust'
+    quantity: 1
+    buyPrice: 100.0
+    sellPrice: -1
+    serializedItem: H4sIAAAAAAAEAJPv5mAAARaGx0kJCWkPyjx1PHm8dbXOnTmfnCCw6XlCwimfxAknzp7x9tXz8tHe6HX+pL6+3snz3r3+mrp6iWkJvuf0z2onJiQkpDAwCPz8NNcRaBgA8rpm5lUAAAA=
+  '9':
+    material: GUNPOWDER
+    name: '&fGunpowder'
+    quantity: 1
+    buyPrice: 100.0
+    sellPrice: 14.0
+    serializedItem: H4sIAAAAAAAEAJPv5mAAARaGx0kJCWkPyjx1PHm8dbXOnTmfnCCw6XlCwimfRIFzZ894++p5+Whv9NI/q31C399TNyktwfcckJOYkJCQwsDgP+tvvg3QHAB3En0IUAAAAA==
+  '10':
+    material: DRAGON_BREATH
+    name: '&fDragon Breath'
+    quantity: 1
+    buyPrice: 1000.0
+    sellPrice: -1
+    serializedItem: H4sIAAAAAAAEAJPv5mAAARaGx0kJCWkPyjx1PHm8dbXOnTmfnCCw6XlCwimfRIHzZ894++p5+Whv9NL08jl/vttfy8tX52RCWoLvOf2z2okJCQkpDAyrfp/ncACaBQD4YGfnVAAAAA==
+  '11':
+    material: GHAST_TEAR
+    name: '&fGhast Tear'
+    quantity: 1
+    buyPrice: 1000.0
+    sellPrice: -1
+    serializedItem: H4sIAAAAAAAEAJPv5mAAARaGx0kJCWkPyjx1PHm8dbXOnTmfnCCw6XlCwimfRIGTZ894++p5+Whv9DrvoaPXqe/pq5OUluB7Tv+sdmJCQkIKAwP3XudEW6BBADV5PFRRAAAA
+  '12':
+    material: MAGMA_CREAM
+    name: '&fMagma Cream'
+    quantity: 1
+    buyPrice: 100.0
+    sellPrice: 20.0
+    serializedItem: H4sIAAAAAAAEAJPv5mAAARaGx0kJCWkPyjx1PHm8dbXOnTmfnCCw6XlCwimfRIGzZ894++p5+WhvPOXrc963x1/Py/dMalqC7zn9s9qJCQkJKQwM8o5rLtoBTQIAQZsq1FIAAAA=
+  '13':
+    material: PHANTOM_MEMBRANE
+    name: '&fPhantom Membrane'
+    quantity: 1
+    buyPrice: 2500.0
+    sellPrice: -1
+    serializedItem: H4sIAAAAAAAEAJPv5mAAARaGx0kJCWkPyjx1PHm8dbXOnTmfnCCw6XlCwimfxAmnzp7x9tXz8tHeqHXC44z2yfO9533P+mp5nfFOTUvwPad/VjsxISEhhYEhbMnkO85A4wD9ciQFVwAAAA==
+  '14':
+    material: RABBIT_FOOT
+    name: '&fRabbit Foot'
+    quantity: 1
+    buyPrice: 500.0
+    sellPrice: -1
+    serializedItem: H4sIAAAAAAAEAJPv5mAAARaGx0kJCWkPyjx1PHm8dbXOnTmfnCCw6XlCwimfRIGzZ894++p5+Whv1PLy8Tql0+l/+rx+YlqC7zn9s9qJCQkJKQwMWSbtjXZAkwADEu9jUgAAAA==
+  '15':
+    material: SPIDER_EYE
+    name: '&fSpider Eye'
+    quantity: 1
+    buyPrice: 250.0
+    sellPrice: 20.0
+    serializedItem: H4sIAAAAAAAEAJPv5mAAARaGx0kJCWkPyjx1PHm8dbXOnTmfnCCw6XlCwimfRIGTZ894++p5+Whv1NI74eOp2+W/1ic1LcH3nP5Z7cSEhIQUBoaIu5G6tkCDAIScXJNRAAAA
+  '16':
+    material: SUGAR
+    name: '&fSugar'
+    quantity: 1
+    buyPrice: 500.0
+    sellPrice: -1
+    serializedItem: H4sIAAAAAAAEAJPv5mAAARaGx0kJCWkPyjx1PHm8dbXOnTmfnCCw6XlCwimfxAfnz57x9tXz8tHeqKXn66+TlJbge07/rHZiQkJCCgODkD2/rgXQDABta1ayTAAAAA==
+  '17':
+    material: GOLDEN_CARROT
+    name: '&fGolden Carrot'
+    quantity: 1
+    buyPrice: 450.0
+    sellPrice: -1
+    serializedItem: H4sIAAAAAAAEAJPv5mAAARaGx0kJCWkPyjx1PHm8dbXOnTmfnCCw6XlCwimfRIHzZ894++p5+Whv9Dp/3tPzbLe/n47WKf3EtATfc/pntRMTEhJSGBh6JweYOQDNAgBDB6j3VAAAAA==
+  '18':
+    material: GLISTERING_MELON_SLICE
+    name: '&fGlistering Melon Slice'
+    quantity: 1
+    buyPrice: 1000.0
+    sellPrice: -1
+    serializedItem: H4sIAAAAAAAEAJPv5mAAARYG1oMHORsMeFgvrHcV2GvZWFzx8RFPnPfKjSyXWG7t2P9e1+FAlaq/+dZzyw6UnZP4eTAuUnP7l1+BLbuDk3U3TppxTG+OZsKpbyuZJT4wq2xY/tUTaCYAQ8eF41wAAAA=
+  '19':
+    material: PUFFERFISH
+    name: '&fPufferfish'
+    quantity: 1
+    buyPrice: 250.0
+    sellPrice: -1
+    serializedItem: H4sIAAAAAAAEAJPv5mAAARaGx0kJCWkPyjx1PHm8dbXOnTmfnCCw6XlCwimfRIGTZ894++p5+Whv1NLw9fbW9Tqtcy4hLcH3nP5Z7cSEhIQUBoYb0rU7bYEGAQB5NfOFUQAAAA==

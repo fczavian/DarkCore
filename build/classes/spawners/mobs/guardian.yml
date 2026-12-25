@@ -1,0 +1,25 @@
+mob-type: GUARDIAN
+material: SPAWNER
+name: '&#FF003Eɢᴜᴀʀᴅɪᴀɴ ѕᴘᴀᴡɴᴇʀ'
+production:
+  interval: 10
+  max-slots: 45
+drops:
+  prismarine_shard:
+    material: PRISMARINE_SHARD
+    amount: 2
+    chance: 100
+    sell-price: 1.0
+  prismarine_crystals:
+    material: PRISMARINE_CRYSTALS
+    amount: 1
+    chance: 50
+    sell-price: 1.5
+  cod:
+    material: COD
+    amount: 1
+    chance: 50
+    sell-price: 0.5
+exp:
+  amount: 6
+  max: 250

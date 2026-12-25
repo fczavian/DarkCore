@@ -1,0 +1,63 @@
+# ==================================================
+#       DarkCore Coinflip - Configuration
+# ==================================================
+
+settings:
+  # Maximum allowed coinflip amount
+  max-amount: 100000.0
+  # Minimum allowed coinflip amount
+  min-amount: 100.0
+  # Prevents coinflips between players with the same IP
+  same-ip-check: true
+  # Broadcast when a player wins a coinflip
+  broadcast-win: true
+  # Broadcast when a coinflip is created
+  broadcast-create: true
+  # Max active coinflips kept in memory. Protects GUI sorting and abuse bursts.
+  max-active-entries: 500
+  # Cooldown between menu opens in milliseconds.
+  menu-open-cooldown-ms: 250
+  # Disabled by default for 800-1000 player servers to avoid profile/usercache work.
+  use-player-heads: false
+sounds:
+  # Set any sound to '' to disable it
+  # Valid values: https://hub.spigotmc.org/javadocs/bukkit/org/bukkit/Sound.html
+  next-page:
+    sound: 'UI_BUTTON_CLICK'
+    volume: 1.0
+    pitch: 1.0
+  previous-page:
+    sound: 'UI_BUTTON_CLICK'
+    volume: 1.0
+    pitch: 1.0
+  refresh:
+    sound: 'UI_BUTTON_CLICK'
+    volume: 1.0
+    pitch: 1.2
+
+# --------------------------------------------------
+#                     Messages
+# --------------------------------------------------
+messages:
+  # Change this one line to update the prefix on every message
+  prefix: '&#FFFA00&lCOINFLIP &7▶'
+  coinflip-created: '&fCoinflip created for &#FFFA00$<amount>&f.'
+  coinflip-deleted: '&fYour coinflip was deleted and &#FFFA00$<amount>&f refunded.'
+  coinflip-won: '&fYou won the coinflip and received &#FFFA00$<amount>&f!'
+  coinflip-lost: '&fYou lost the coinflip of &#FFFA00$<amount>&f.'
+  broadcast-win: '&#FFFA00<winner>&f won a coinflip of &#FFFA00$<amount>&f against &#FFFA00<loser>&f.'
+  broadcast-create: '&#FFFA00<creator> &fhas created a coinflip for &#FFFA00$<amount>&f.'
+  invalid-amount: '&fAmount must be between &#FFFA00$<min>&f and &#FFFA00$<max>&f.'
+  insufficient-funds: '&fInsufficient funds.'
+  invalid-number: '&fInvalid number provided.'
+  no-coinflip-found: '&fYou do not have an active coinflip.'
+  already-has-active: '&fYou already have an active coinflip.'
+  coinflip-not-found: '&fThat coinflip no longer exists.'
+  coinflip-in-progress: '&#FFFA00<creator>&f coinflip is already in progress.'
+  cannot-join-own: '&fYou cannot join your own coinflip.'
+  same-ip-detected: '&fYou cannot join a coinflip from the same IP address.'
+  no-economy: '&cEconomy plugin not found. Coinflip is disabled.'
+  too-many-active: '&fToo many coinflips are active right now. Try again shortly.'
+  player-only: '&fThis command is for players only.'
+  usage: '&fUsage: /coinflip <create <amount>|cancel|menu>'
+  reload-success: '&aCoinflip reloaded successfully.'

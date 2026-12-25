@@ -1,0 +1,20 @@
+mob-type: DROWNED
+material: SPAWNER
+name: '&#FF003Eᴅʀᴏᴡɴᴇᴅ ѕᴘᴀᴡɴᴇʀ'
+production:
+  interval: 10
+  max-slots: 45
+drops:
+  rotten_flesh:
+    material: ROTTEN_FLESH
+    amount: 2
+    chance: 100
+    sell-price: 0.5
+  copper_ingot:
+    material: COPPER_INGOT
+    amount: 1
+    chance: 20
+    sell-price: 1.0
+exp:
+  amount: 5
+  max: 200

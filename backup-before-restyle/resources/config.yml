@@ -1,0 +1,9 @@
+# ==================================================
+#       DarkCore
+# ==================================================
+# Every feature has its own config in the folders next to this file:
+#   economy/  games/  pvp/  staff/  system/  cosmetics/
+# Player data and databases are in database/.
+#
+# Reload everything:   /darkcore reload
+# Reload one feature:  /darkcore reload <module>

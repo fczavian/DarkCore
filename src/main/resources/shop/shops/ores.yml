@@ -1,0 +1,91 @@
+title: 'ᴏʀᴇѕ ѕʜᴏᴘ <page>/<page_max>'
+size: 36
+navigation:
+  backButton:
+    slot: 31
+  prevPage:
+    slot: 30
+    material: ARROW
+    name: '&#FF0F0Fᴘʀᴇᴠɪᴏᴜs ᴘᴀɢᴇ'
+    lore: '&fClick to go previous page!'
+  nextPage:
+    slot: 32
+    material: ARROW
+    name: '&#AAFB1Fɴᴇxᴛ ᴘᴀɢᴇ'
+    lore: '&fClick to go next page!'
+itemSlots: [10, 11, 12, 13, 14, 15, 16, 21, 22, 23]
+fillItem:
+  material: BLACK_STAINED_GLASS_PANE
+  name: ' '
+  slot: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 17, 18, 19, 20, 24, 25, 26, 27, 28, 29, 33, 34, 35]
+items:
+  '1':
+    material: COAL
+    name: '&fCoal'
+    quantity: 1
+    buyPrice: -1
+    sellPrice: 25
+    serializedItem: H4sIAAAAAAAEAJPv5mAAARaGx0kJCWkPyjx1PHm8dbXOnTmfnCCw6XlCwimfxAenz57x9tXz8tHe6HXO/0xiWoLvOf2z2okJCQkpDAwHSngbzIFGAAAQZY6BSwAAAA==
+  '2':
+    material: COPPER_INGOT
+    name: '&fCopper Ingot'
+    quantity: 1
+    buyPrice: -1
+    sellPrice: 20
+    serializedItem: H4sIAAAAAAAEAJPv5mAAARaGx0kJCWkPyjx1PHm8dbXOnTmfnCCw6XlCwimfRIHTZ894++p5+Whv9Dqnr+Gh23X+jPd5/cS0BN9z+me1ExMSElIYGKwdP823BxoFAJW4JRpTAAAA
+  '3':
+    material: IRON_INGOT
+    name: '&fIron Ingot'
+    quantity: 1
+    buyPrice: -1
+    sellPrice: 15
+    serializedItem: H4sIAAAAAAAEAJPv5mAAARaGx0kJCWkPyjx1PHm8dbXOnTmfnCCw6XlCwimfRIGTZ894++p5+WhvPKVz6nz3+TPe5/UT0xJ8z+mf1U5MSEhIYWDYz8tVaAs0CADGAVWnUQAAAA==
+  '4':
+    material: GOLD_INGOT
+    name: '&fGold Ingot'
+    quantity: 1
+    buyPrice: -1
+    sellPrice: 9
+    serializedItem: H4sIAAAAAAAEAJPv5mAAARaGx0kJCWkPyjx1PHm8dbXOnTmfnCCw6XlCwimfRIGTZ894++p5+Whv9Dp/3rPz/Bnv8/qJaQm+5/TPaicmJCSkMDDsb/V/bQs0CAAWRdeHUQAAAA==
+  '5':
+    material: REDSTONE
+    name: '&fRedstone'
+    quantity: 1
+    buyPrice: -1
+    sellPrice: 20
+    serializedItem: H4sIAAAAAAAEAJPv5mAAARaGx0kJCWkPyjx1PHm8dbXOnTmfnCCw6XlCwimfRIFTZ894++p5+Whv1PLy1dQ7ed47NS3B95z+We3EhISEFAaGpLUvHK2BxgAADl0tpk8AAAA=
+  '6':
+    material: LAPIS_LAZULI
+    name: '&fLapis Lazuli'
+    quantity: 1
+    buyPrice: -1
+    sellPrice: 10
+    serializedItem: H4sIAAAAAAAEAJPv5mAAARaGx0kJCWkPyjx1PHm8dbXOnTmfnCCw6XlCwimfRIHTZ894++p5+WhvPOWpc0Kn77znGq2zJ1PSEnzP6Z/VTkxISEhhYKh9H+1rDzQKAGgylWxTAAAA
+  '7':
+    material: AMETHYST_SHARD
+    name: '&fAmethyst Shard'
+    quantity: 1
+    buyPrice: -1
+    sellPrice: 100
+    serializedItem: H4sIAAAAAAAEAJPv5mAAARaGx0kJCWkPyjx1PHm8dbXOnTmfnCCw6XlCwimfxAknzp7x9tXz8tHe6HXGV/fkCh29Tv1zHjpeiWkJvuf0z2onJiQkpDAwbPY1k3UEGgYArfWuY1UAAAA=
+  '8':
+    material: EMERALD
+    name: '&fEmerald'
+    quantity: 1
+    buyPrice: -1
+    sellPrice: 30
+    serializedItem: H4sIAAAAAAAEAJPv5mAAARaGx0kJCWkPyjx1PHm8dbXOnTmfnCCw6XlCwimfRIEzZ894++p5+Whv9Drrq+t1xjMxLcH3nP5Z7cSEhIQUBoanXEdFrYCmAAAmWcddTgAAAA==
+  '9':
+    material: DIAMOND
+    name: '&fDiamond'
+    quantity: 1
+    buyPrice: 500
+    sellPrice: -1
+    serializedItem: H4sIAAAAAAAEAJPv5mAAARaGx0kJCWkPyjx1PHm8dbXOnTmfnCCw6XlCwimfRIEzZ894++p5+Whv9Drpc+bsee/EtATfc/pntRMTEhJSGBiusm09bQU0BQDyTLb8TgAAAA==
+  '10':
+    material: NETHERITE_INGOT
+    name: '&fNetherite Ingot'
+    quantity: 1
+    buyPrice: -1
+    sellPrice: 10000
+    serializedItem: H4sIAAAAAAAEAJPv5mAAARaGx0kJCWkPyjx1PHm8dbXOnTmfnCCw6XlCwimfxAlnzp7x9tXz8tHeeMpb96SH7ikdz97zZ7zP6yemJfie0z+rnZiQkJDCwNA8/fs7J6BpAOaWZTFWAAAA

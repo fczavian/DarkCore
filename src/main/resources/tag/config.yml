@@ -1,0 +1,126 @@
+# Tags shown in /tag. Each needs its permission (darkcore.tag.<id>).
+# Sold for credits in /tagshop (DeluxeMenus tagshop.yml, made by tools\menus.ps1). "price" is shown in the /tag lore.
+tags:
+  W:
+    material: NAME_TAG
+    displayname: "&#2FFF5A✔ &lW"
+    menu-name: "&#2FFF5AW Tag"
+    permission: "darkcore.tag.w"
+    price: 150
+  L:
+    material: NAME_TAG
+    displayname: "&#FF3B3B✖ &lL"
+    menu-name: "&#FF3B3BL Tag"
+    permission: "darkcore.tag.l"
+    price: 150
+  GG:
+    material: NAME_TAG
+    displayname: "&#3DA5FF★ &lGG"
+    menu-name: "&#3DA5FFGG Tag"
+    permission: "darkcore.tag.gg"
+    price: 150
+  EZZ:
+    material: NAME_TAG
+    displayname: "&#FF4F8B☠ &lEZZ"
+    menu-name: "&#FF4F8BEzz Tag"
+    permission: "darkcore.tag.ezz"
+    price: 200
+  NOOB:
+    material: NAME_TAG
+    displayname: "&#8FD14F☺ &lNOOB"
+    menu-name: "&#8FD14FNoob Tag"
+    permission: "darkcore.tag.noob"
+    price: 150
+  P2W:
+    material: NAME_TAG
+    displayname: "&#FFD21F$ &lP2W"
+    menu-name: "&#FFD21FP2W Tag"
+    permission: "darkcore.tag.p2w"
+    price: 300
+  GOD:
+    material: NAME_TAG
+    displayname: "&#FFE45C☀ &lGOD"
+    menu-name: "&#FFE45CGod Tag"
+    permission: "darkcore.tag.god"
+    price: 500
+  DARK:
+    material: NAME_TAG
+    displayname: "&#7A5CFF☾ &lDARK"
+    menu-name: "&#7A5CFFDark Tag"
+    permission: "darkcore.tag.dark"
+    price: 300
+  SURVIVOR:
+    material: NAME_TAG
+    displayname: "&#49FF82✚ &lSURVIVOR"
+    menu-name: "&#49FF82Survivor Tag"
+    permission: "darkcore.tag.survivor"
+    price: 250
+  MINER:
+    material: NAME_TAG
+    displayname: "&#B8C4CC⛏ &lMINER"
+    menu-name: "&#B8C4CCMiner Tag"
+    permission: "darkcore.tag.miner"
+    price: 200
+  BUILDER:
+    material: NAME_TAG
+    displayname: "&#FFB347⌂ &lBUILDER"
+    menu-name: "&#FFB347Builder Tag"
+    permission: "darkcore.tag.builder"
+    price: 200
+  FARMER:
+    material: NAME_TAG
+    displayname: "&#A8E05F✿ &lFARMER"
+    menu-name: "&#A8E05FFarmer Tag"
+    permission: "darkcore.tag.farmer"
+    price: 200
+  HUNTER:
+    material: NAME_TAG
+    displayname: "&#FF7A3D➶ &lHUNTER"
+    menu-name: "&#FF7A3DHunter Tag"
+    permission: "darkcore.tag.hunter"
+    price: 250
+  WARRIOR:
+    material: NAME_TAG
+    displayname: "&#FF3D3D⚔ &lWARRIOR"
+    menu-name: "&#FF3D3DWarrior Tag"
+    permission: "darkcore.tag.warrior"
+    price: 300
+  EXPLORER:
+    material: NAME_TAG
+    displayname: "&#0BE1FB✈ &lEXPLORER"
+    menu-name: "&#0BE1FBExplorer Tag"
+    permission: "darkcore.tag.explorer"
+    price: 250
+  LUCKY:
+    material: NAME_TAG
+    displayname: "&#3DFF8B☘ &lLUCKY"
+    menu-name: "&#3DFF8BLucky Tag"
+    permission: "darkcore.tag.lucky"
+    price: 250
+  CHILL:
+    material: NAME_TAG
+    displayname: "&#9CF3FD❄ &lCHILL"
+    menu-name: "&#9CF3FDChill Tag"
+    permission: "darkcore.tag.chill"
+    price: 200
+  SAVAGE:
+    material: NAME_TAG
+    displayname: "&#FF2E6E✦ &lSAVAGE"
+    menu-name: "&#FF2E6ESavage Tag"
+    permission: "darkcore.tag.savage"
+    price: 350
+  ELITE:
+    material: NAME_TAG
+    displayname: "&#C77DFF♦ &lELITE"
+    menu-name: "&#C77DFFElite Tag"
+    permission: "darkcore.tag.elite"
+    price: 400
+  IMMORTAL:
+    material: NAME_TAG
+    displayname: "&#FFAA00∞ &lIMMORTAL"
+    menu-name: "&#FFAA00Immortal Tag"
+    permission: "darkcore.tag.immortal"
+    price: 500
+# How the equipped tag is shown next to the player's name in the tab list.
+# %tag% is replaced with the tag's displayname.
+tab-format: " &8[%tag%&8]"

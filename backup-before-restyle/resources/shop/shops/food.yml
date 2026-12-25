@@ -1,0 +1,189 @@
+title: '★ Food Shop <page>/<page_max>'
+size: 54
+navigation:
+  backButton:
+    slot: 49
+  prevPage:
+    slot: 48
+    material: RED_SHULKER_BOX
+    name: '&#FF0F0Fᴘʀᴇᴠɪᴏᴜs ᴘᴀɢᴇ'
+    lore: '&fClick to go previous page!'
+  nextPage:
+    slot: 50
+    material: LIME_SHULKER_BOX
+    name: '&#AAFB1Fɴᴇxᴛ ᴘᴀɢᴇ'
+    lore: '&fClick to go next page!'
+itemSlots: [10, 11, 12, 13, 14, 15, 16, 19, 20, 21, 22, 23, 24, 25, 28, 29, 30, 31, 32, 33, 34, 37, 38, 39, 40, 41, 42, 43]
+fillItem:
+  material: BLACK_STAINED_GLASS_PANE
+  name: ' '
+  slot: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 17, 18, 26, 27, 35, 36, 44, 45, 46, 47, 48, 49, 50, 51, 52, 53]
+items:
+  '1':
+    material: COOKED_CHICKEN
+    name: '&fCooked Chicken'
+    quantity: 1
+    buyPrice: 250.0
+    sellPrice: 40
+    serializedItem: H4sIAAAAAAAEAJPv5mAAARaGx0kJCWkPyjx1PHm8dbXOnTmfnCCw6XlCwimfxAknzp7x9tXz8tHe6HXu/Hk/307/cyd8zvmdTU5L8D2nf1Y7MSEhIYWBwfKP3mxHoGEAvPXfIlUAAAA=
+  '2':
+    material: COOKED_BEEF
+    name: '&fCooked Beef'
+    quantity: 1
+    buyPrice: 240.0
+    sellPrice: 125
+    serializedItem: H4sIAAAAAAAEAJPv5mAAARaGx0kJCWkPyjx1PHm8dbXOnTmfnCCw6XlCwimfRIGzZ894++p5+Whv9Dp3/ryfb6e/l69vclqC7zn9s9qJCQkJKQwMF6Ncau2AJgEAZJYoOFIAAAA=
+  '3':
+    material: COOKED_MUTTON
+    name: '&fCooked Mutton'
+    quantity: 1
+    buyPrice: 350.0
+    sellPrice: 100
+    serializedItem: H4sIAAAAAAAEAJPv5mAAARaGx0kJCWkPyjx1PHm8dbXOnTmfnCCw6XlCwimfRIHzZ894++p5+Whv9Dp3/ryfb+d5XV3Nk+eT0xJ8z+mf1U5MSEhIYWDIvrWLyQFoFgBUE606VAAAAA==
+  '4':
+    material: GOLDEN_CARROT
+    name: '&fGolden Carrot'
+    quantity: 1
+    buyPrice: 450.0
+    sellPrice: 110
+    serializedItem: H4sIAAAAAAAEAJPv5mAAARaGx0kJCWkPyjx1PHm8dbXOnTmfnCCw6XlCwimfRIHzZ894++p5+Whv9Dp/3tPzbLe/n47WKf3EtATfc/pntRMTEhJSGBh6JweYOQDNAgBDB6j3VAAAAA==
+  '5':
+    material: GOLDEN_APPLE
+    name: '&fGolden Apple'
+    quantity: 1
+    buyPrice: 600.0
+    sellPrice: 300
+    serializedItem: H4sIAAAAAAAEAJPv5mAAARaGx0kJCWkPyjx1PHm8dbXOnTmfnCCw6XlCwimfRIHTZ894++p5+Whv9Dp/3tPzbLe/jsYJz9S0BN9z+me1ExMSElIYGG7OcxG2BxoFAD42DoVTAAAA
+  '6':
+    material: COOKIE
+    name: '&fCookie'
+    quantity: 1
+    buyPrice: 150.0
+    sellPrice: 15
+    serializedItem: H4sIAAAAAAAEAJPv5mAAARaGx0kJCWkPyjx1PHm8dbXOnTmfnCCw6XlCwimfRIETZ894++p5+Whv9Dp3/vw5n9S0BN9z+me1ExMSElIYGCJU19+2BBoCAE4ZTtlNAAAA
+  '7':
+    material: CAKE
+    name: '&fCake'
+    quantity: 1
+    buyPrice: 550.0
+    sellPrice: 300
+    serializedItem: H4sIAAAAAAAEAJPv5mAAARaGx0kJCWkPyjx1PHm8dbXOnTmfnCCw6XlCwimfxAenz57x9tXz8tHe6OV3xi81LcH3nP5Z7cSEhIQUBgZbhmuZ5kAjAOAOJv5LAAAA
+  '8':
+    material: COOKED_PORKCHOP
+    name: '&fCooked Porkchop'
+    quantity: 1
+    buyPrice: 350.0
+    sellPrice: 65
+    serializedItem: H4sIAAAAAAAEAJPv5mAAARaGx0kJCWkPyjx1PHm8dbXOnTmfnCCw6XlCwimfxAlnzp7x9tXz8tHe6HXu/Hk/3079E/qn/M6d0E9IS/A9p39WOzEhISGFgcF/vf4KJ6BpAKSX+olWAAAA
+  '9':
+    material: BREAD
+    name: '&fBread'
+    quantity: 1
+    buyPrice: 200.0
+    sellPrice: 50
+    serializedItem: H4sIAAAAAAAEAJPv5mAAARaGx0kJCWkPyjx1PHm8dbXOnTmfnCCw6XlCwimfxAfnz57x9tXz8tHe6KXl5euTmJbge07/rHZiQkJCCgOD5O89Vy2AZgAAyFm/70wAAAA=
+  '10':
+    material: PUMPKIN_PIE
+    name: '&fPumpkin Pie'
+    quantity: 1
+    buyPrice: 150.0
+    sellPrice: 80
+    serializedItem: H4sIAAAAAAAEAJPv5mAAARaGx0kJCWkPyjx1PHm8dbXOnTmfnCCw6XlCwimfRIGzZ894++p5+Whv1NI4q3vi3Jlu/RM+qWkJvuf0z2onJiQkpDAw8Kp822gHNAkAnSPM6VIAAAA=
+  '11':
+    material: COOKED_COD
+    name: '&fCooked Cod'
+    quantity: 1
+    buyPrice: 200.0
+    sellPrice: 80.0
+    serializedItem: H4sIAAAAAAAEAJPv5mAAARaGx0kJCWkPyjx1PHm8dbXOnTmfnCCw6XlCwimfRIGTZ894++p5+Whv9Dp3/ryfb6f/Of/EtATfc/pntRMTEhJSGBgc4m2jbYEGAQBd/0L7UQAAAA==
+  '12':
+    material: COOKED_SALMON
+    name: '&fCooked Salmon'
+    quantity: 1
+    buyPrice: 250.0
+    sellPrice: 100.0
+    serializedItem: H4sIAAAAAAAEAJPv5mAAARaGx0kJCWkPyjx1PHm8dbXOnTmfnCCw6XlCwimfRIHzZ894++p5+Whv9Dp3/ryfb6e+35mTZ88npyX4ntM/q52YkJCQwsDgNWtylgPQLACZMzHaVAAAAA==
+  '13':
+    material: COOKED_RABBIT
+    name: '&fCooked Rabbit'
+    quantity: 1
+    buyPrice: 250.0
+    sellPrice: 100.0
+    serializedItem: H4sIAAAAAAAEAJPv5mAAARaGx0kJCWkPyjx1PHm8dbXOnTmfnCCw6XlCwimfRIHzZ894++p5+Whv9Dp3/ryfb6e+l4/XKZ3EtATfc/pntRMTEhJSGBh2bz/wxAFoFgCX/U4VVAAAAA==
+  '14':
+    material: BAKED_POTATO
+    name: '&fBaked Potato'
+    quantity: 1
+    buyPrice: 150.0
+    sellPrice: 60.0
+    serializedItem: H4sIAAAAAAAEAJPv5mAAARaGx0kJCWkPyjx1PHm8dbXOnTmfnCCw6XlCwimfRIHTZ894++p5+Whv9PI64+fbqX9C31PnZHpagu85/bPaiQkJCSkMDLPSfgbYA40CAGmrue1TAAAA
+  '15':
+    material: APPLE
+    name: '&fApple'
+    quantity: 1
+    buyPrice: 150.0
+    sellPrice: 40.0
+    serializedItem: H4sIAAAAAAAEAJPv5mAAARaGx0kJCWkPyjx1PHm8dbXOnTmfnCCw6XlCwimfxAfnz57x9tXz8tHe6KWjccIzNS3B95z+We3EhISEFAYGv2OVYhZAMwAeCgdvTAAAAA==
+  '16':
+    material: MELON_SLICE
+    name: '&fMelon Slice'
+    quantity: 1
+    buyPrice: 50.0
+    sellPrice: 5.0
+    serializedItem: H4sIAAAAAAAEAJPv5mAAARaGx0kJCWkPyjx1PHm8dbXOnTmfnCCw6XlCwimfRIGzZ894++p5+WhvPOV79uT5bv1zJ338UtMSfM/pn9VOTEhISGFg4Ine3WsHNAkAe5jCylIAAAA=
+  '17':
+    material: DRIED_KELP
+    name: '&fDried Kelp'
+    quantity: 1
+    buyPrice: 50.0
+    sellPrice: 10.0
+    serializedItem: H4sIAAAAAAAEAJPv5mAAARaGx0kJCWkPyjx1PHm8dbXOnTmfnCCw6XlCwimfRIGTZ894++p5+Whv9NI85ePbed7vrGZCWoLvOf2z2okJCQkpDAxFlku22wINAgDmMkJ1UQAAAA==
+  '18':
+    material: MUSHROOM_STEW
+    name: '&fMushroom Stew'
+    quantity: 1
+    buyPrice: 300.0
+    sellPrice: 100.0
+    serializedItem: H4sIAAAAAAAEAJPv5mAAARaGx0kJCWkPyjx1PHm8dbXOnTmfnCCw6XlCwimfRIHzZ894++p5+WhvPKWre07j1Pnzvfp6nrrpaQm+5/TPaicmJCSkMDCUP/8wzQFoFgBkngIqVAAAAA==
+  '19':
+    material: BEETROOT_SOUP
+    name: '&fBeetroot Soup'
+    quantity: 1
+    buyPrice: 300.0
+    sellPrice: 100.0
+    serializedItem: H4sIAAAAAAAEAJPv5mAAARaGx0kJCWkPyjx1PHm8dbXOnTmfnCCw6XlCwimfRIHzZ894++p5+Whv9PLy1dU8dV6/U/+cvm5CWoLvOf2z2okJCQkpDAw5kfPuOgDNAgADDFyLVAAAAA==
+  '20':
+    material: RABBIT_STEW
+    name: '&fRabbit Stew'
+    quantity: 1
+    buyPrice: 500.0
+    sellPrice: 150.0
+    serializedItem: H4sIAAAAAAAEAJPv5mAAARaGx0kJCWkPyjx1PHm8dbXOnTmfnCCw6XlCwimfRIGzZ894++p5+Whv1PLy8Tql06mv56mbnpbge07/rHZiQkJCCgNDKc+ro3ZAkwC/Ceh8UgAAAA==
+  '21':
+    material: HONEY_BOTTLE
+    name: '&fHoney Bottle'
+    quantity: 1
+    buyPrice: 300.0
+    sellPrice: 50.0
+    serializedItem: H4sIAAAAAAAEAJPv5mAAARaGx0kJCWkPyjx1PHm8dbXOnTmfnCCw6XlCwimfRIHTZ894++p5+WhvPHXivPfaHv9T+ponPVPTEnzP6Z/VTkxISEhhYHCzfRViDzQKAGJhmvBTAAAA
+  '22':
+    material: COD
+    name: '&fCod'
+    quantity: 1
+    buyPrice: 150.0
+    sellPrice: 40.0
+    serializedItem: H4sIAAAAAAAEAJPv5mAAARaGx0kJCWkPyjx1PHm8dbXOnTmfnCCw6XlCwimfxAdnz57x9tXz8tHe6HXOPzEtwfec/lntxISEhBQGBlHfDF4zoAkAk2YnB0oAAAA=
+  '23':
+    material: SALMON
+    name: '&fSalmon'
+    quantity: 1
+    buyPrice: 200.0
+    sellPrice: 50.0
+    serializedItem: H4sIAAAAAAAEAJPv5mAAARaGx0kJCWkPyjx1PHm8dbXOnTmfnCCw6XlCwimfRIETZ894++p5+Whv1PI7c/Ls+eS0BN9z+me1ExMSElIYGJZc5NxjCTQEACqbiT5NAAAA
+  '24':
+    material: TROPICAL_FISH
+    name: '&fTropical Fish'
+    quantity: 1
+    buyPrice: 150.0
+    sellPrice: 30.0
+    serializedItem: H4sIAAAAAAAEAJPv5mAAARaGx0kJCWkPyjx1PHm8dbXOnTmfnCCw6XlCwimfRIHzZ894++p5+Whv1NI8pX/Cx+9Mp/9pnXMJaQm+5/TPaicmJCSkMDDckJvD7wA0CwBVpkz6VAAAAA==

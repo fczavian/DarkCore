@@ -1,0 +1,23 @@
+# Currency display name.
+Name: Money
+# Currency command aliases.
+Command_Aliases:
+  - money
+  - bal
+  - balance
+# Currency display format.
+Format: "%amount%"
+# Permission required to use it? (false = everyone can use it)
+Permission_Required: false
+# Allow decimals.
+Decimal: true
+# Starting value.
+Start_Value: 0.0
+# Max balance.
+Max_Value: -1.0
+# Allow transfers.
+Transfer_Allowed: true
+# Minimum transfer amount.
+Transfer_Min_Amount: 1.0
+Leaderboard:
+  Enabled: true

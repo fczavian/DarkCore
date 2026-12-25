@@ -1,0 +1,57 @@
+# RTP Configuration
+
+# Database Settings
+# Set to true to save cooldowns to SQLite database (database/rtp/rtp.db) across restarts
+# Set to false to only store cooldowns in memory (cleared on restart)
+database:
+  enabled: false
+# General Settings
+settings:
+  cooldown: 60 # Cooldown in seconds before a player can use /rtp again
+  delay: 5 # Time in seconds the player must stand still before teleporting
+  max-attempts: 80 # Maximum number of random locations to check before giving up
+  max-concurrent-searches: 6 # Global RTP searches allowed at the same time
+  parallel-workers: 4 # Candidate chunk loads issued in parallel per search (1-16; 4 is a good default)
+  allow-chunk-generation: true # Generate missing chunks asynchronously instead of requiring pregeneration
+  # The worlds where RTP is allowed
+  allowed-worlds:
+    - "world"
+  # The bounds for the random location generation
+  # The plugin will pick a random X and Z between min and max radius (positive and negative)
+  radius:
+    min: 500
+    max: 2000
+  # Missing chunks can be generated asynchronously when allow-chunk-generation is true.
+  # For very large competitive servers, pregenerate with Chunky and set it false after pregen.
+# Blocks that a player cannot land on or be inside of
+blocked-blocks:
+  - LAVA
+  - WATER
+  - CACTUS
+  - MAGMA_BLOCK
+  - FIRE
+  - CAMPFIRE
+  - SWEET_BERRY_BUSH
+  - WITHER_ROSE
+# Biomes that the player cannot land in (optional)
+blocked-biomes:
+  - OCEAN
+  - RIVER
+  - DEEP_OCEAN
+# Chat and Actionbar Messages
+prefix: '&#49FF82&lTELEPORT &7▶'
+messages:
+  no-permission: "&fYou do not have permission to use this command!"
+  only-players: "&fOnly players can use this command!"
+  world-not-found: "&fThe RTP world could not be found!"
+  world-disabled: "&fRtp is not allowed in this world!"
+  already-in-progress: "&fYou already have an RTP in progress."
+  too-many-searches: "&fToo many RTP searches are running. Please try again in a moment."
+  cooldown: "&fYou must wait &#49FF82%time%s &fbefore using rtp again!"
+  teleporting: "&fSearching for a safe location. Please wait!"
+  delay-started: "&fTeleporting in &#49FF82%time%s &7(&fdo not move!&7)"
+  moved: "&fTeleportation cancelled because you moved!"
+  success: "&fYou have been randomly teleported!"
+  failed: "&fCould not find a safe location after &#49FF82%attempts%&f attempts. Please try again later!"
+  reloaded: "&fRtp configuration reloaded!"
+  combat: "&fYou cannot use rtp while in combat!"

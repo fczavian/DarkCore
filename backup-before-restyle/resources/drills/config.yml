@@ -1,0 +1,39 @@
+prefix: '&#FF003E&lDRILLS &7▶ '
+blacklisted-blocks:
+- BEDROCK
+- OBSIDIAN
+- BARRIER
+- COMMAND_BLOCK
+- END_PORTAL_FRAME
+- SPAWNER
+performance:
+  max-blocks-per-break: 81
+  blocks-per-tick-budget: 500
+  max-queued-blocks: 10000
+drill_types:
+  3x3:
+    type: NETHERITE_PICKAXE
+    display_name: '&#FF003EDrill &7(&#FF003E3x3&7)'
+    lore:
+    - '&8Description'
+    - ''
+    - '&#FF003EInformation:'
+    - '&fMines a 3×3 area'
+    - '&fwith every block broken.'
+    enchantments:
+    - UNBREAKING:5
+    - EFFICIENCY:5
+    - FORTUNE:3
+    - MENDING:1
+    default_time: 0S
+    range: 3x3
+messages:
+  player-not-found: '&fPlayer not found or offline!'
+  invalid-amount: '&fInvalid amount!'
+  invalid-drill: '&fInvalid drill type!'
+  drill-received: '&fYou received &#FF003E{amount} &fdrills!'
+  drill-given: '&fGave &#FF003E{amount} &fdrills to {player}!'
+  blacklisted-region: '&fDrills are not allowed here!'
+  blacklisted-block: '&fThat block cannot be broken with a drill!'
+  drill-expired: '&fYour drill has expired!'
+  drill-storage-restricted: '&fDrills can only be kept in your inventory or ender chest!'

@@ -1,0 +1,3 @@
+lp group darkemperor meta removeprefix 40
+lp group darkemperor meta setprefix 40 "&#FF0000&lDARK EMPEROR &r"
+lp group darkemperor meta info

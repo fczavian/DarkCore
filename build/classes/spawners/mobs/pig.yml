@@ -1,0 +1,15 @@
+mob-type: PIG
+material: SPAWNER
+name: '&#FF003Eᴘɪɢ ѕᴘᴀᴡɴᴇʀ'
+production:
+  interval: 10
+  max-slots: 45
+drops:
+  porkchop:
+    material: PORKCHOP
+    amount: 2
+    chance: 100
+    sell-price: 2.0
+exp:
+  amount: 3
+  max: 150

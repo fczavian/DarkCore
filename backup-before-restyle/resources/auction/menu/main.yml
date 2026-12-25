@@ -1,0 +1,83 @@
+# ------------------------------------
+#   Main Auction House Menu
+#   Placeholders: {page}, {max_page}
+# ------------------------------------
+title: '★ Auction ({page}/{max_page})'
+rows: 6
+page-size: 28
+# Slots where auction listings will be placed
+item-slots:
+  - 10
+  - 11
+  - 12
+  - 13
+  - 14
+  - 15
+  - 16
+  - 19
+  - 20
+  - 21
+  - 22
+  - 23
+  - 24
+  - 25
+  - 28
+  - 29
+  - 30
+  - 31
+  - 32
+  - 33
+  - 34
+  - 37
+  - 38
+  - 39
+  - 40
+  - 41
+  - 42
+  - 43
+fill-item:
+  material: BLACK_STAINED_GLASS_PANE
+  name: ' '
+  slots: border
+buttons:
+  refresh:
+    slot: 4
+    material: BELL
+    name: '&#FF003Eʀᴇғʀᴇsʜ'
+    lore:
+      - '&fClick to refresh listings!'
+    action: REFRESH
+  my-items:
+    slot: 49
+    material: ENDER_CHEST
+    name: '&b&lMY ITEMS'
+    lore:
+      - '&8Auction'
+      - ''
+      - '&fView your active listings,'
+      - '&fexpired items, and removed items.'
+      - ''
+      - '&e▶ &l&nCLICK&e to view'
+    action: OPEN_MY_ITEMS
+  previous-page:
+    slot: 48
+    material: RED_SHULKER_BOX
+    name: '&#FF0F0Fᴘʀᴇᴠɪᴏᴜs ᴘᴀɢᴇ'
+    lore:
+      - '&fClick to go previous page!'
+    action: PREV_PAGE
+  next-page:
+    slot: 50
+    material: LIME_SHULKER_BOX
+    name: '&#AAFB1Fɴᴇxᴛ ᴘᴀɢᴇ'
+    lore:
+      - '&fClick to go next page!'
+    action: NEXT_PAGE
+# ----- Listing Item Lore -----
+# Placeholders: {seller} {price} {expires}
+listing-lore:
+  seller: '&fSeller: &#FF003E{seller}'
+  price: '&fPrice: &#FF003E${price}'
+  expires: '&fExpires: &#FF003E{expires}'
+  buy-hint: '&e▶ &l&nCLICK&e to purchase'
+  preview-hint: '&e▶ &l&nRIGHT CLICK&e to preview'

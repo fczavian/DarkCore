@@ -1,0 +1,15 @@
+mob-type: MAGMA_CUBE
+material: SPAWNER
+name: '&#FF003Eᴍᴀɢᴍᴀ ᴄᴜʙᴇ ѕᴘᴀᴡɴᴇʀ'
+production:
+  interval: 10
+  max-slots: 45
+drops:
+  magma_cream:
+    material: MAGMA_CREAM
+    amount: 1
+    chance: 100
+    sell-price: 2.0
+exp:
+  amount: 4
+  max: 150

@@ -1,0 +1,48 @@
+title: "★ Homes | Main Menu"
+size: 36
+max-pages: 4
+items:
+  previous-page:
+    slot: 27
+    material: RED_SHULKER_BOX
+    name: "&#FF0F0Fᴘʀᴇᴠɪᴏᴜs ᴘᴀɢᴇ"
+    lore:
+      - "&fClick to go previous page!"
+  next-page:
+    slot: 35
+    material: LIME_SHULKER_BOX
+    name: "&#AAFB1Fɴᴇxᴛ ᴘᴀɢᴇ"
+    lore:
+      - "&fClick to go next page!"
+  home-not-set:
+    material: LIGHT_GRAY_BED
+    name: "&7&lNO HOME"
+    lore:
+      - "&fClick to set home here"
+  home-set:
+    material: PINK_BED
+    name: "&#FF8DB7&lHOME &#FF8DB7#{slot}"
+    lore:
+      - "&fClick to teleport"
+  home-limit:
+    material: RED_BED
+    name: "&#FF003E&lLOCKED HOME"
+    lore:
+      - "&fLimit reached"
+  dye-home-set:
+    material: PINK_DYE
+    name: "&#FF8DB7&lDELETE HOME &#FF8DB7#{slot}"
+    lore:
+      - "&fClick to delete this home"
+  dye-home-not-set:
+    material: LIGHT_GRAY_DYE
+    name: "&7&lNO HOME"
+    lore:
+      - "&fNo home set"
+  dye-home-limit:
+    material: RED_DYE
+    name: "&#FF003E&lLOCKED HOME"
+    lore:
+      - "&fLimit reached"
+blacklist-words:
+  - worldz

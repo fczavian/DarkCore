@@ -1,0 +1,20 @@
+mob-type: CHICKEN
+material: SPAWNER
+name: '&#FF003Eᴄʜɪᴄᴋᴇɴ ѕᴘᴀᴡɴᴇʀ'
+production:
+  interval: 10
+  max-slots: 45
+drops:
+  chicken:
+    material: CHICKEN
+    amount: 1
+    chance: 100
+    sell-price: 2.0
+  feather:
+    material: FEATHER
+    amount: 2
+    chance: 100
+    sell-price: 0.5
+exp:
+  amount: 3
+  max: 150

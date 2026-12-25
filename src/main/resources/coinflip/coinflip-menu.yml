@@ -1,0 +1,53 @@
+# ==================================================
+#       DarkCore - Coinflip Main Menu
+# ==================================================
+
+gui:
+  size: 54
+  title: "ᴄᴏɪɴғʟɪᴘ ᴍᴇɴᴜ <page>/<page_max>"
+  filler:
+    material: "BLACK_STAINED_GLASS_PANE"
+    display-name: "&f"
+    lore: []
+    slots: "[0-9, 17-18, 26-27, 35-36, 44-49, 51-53]"
+  decorations: []
+  # You can use any placeholder from stats item here but make sure to use like <creator_wins>
+  coinflip-item:
+    display-name: "&#FF003E<creator>'s Bet"
+    lore:
+      - "&8ᴄᴏɪɴꜰʟɪᴘ"
+      - ""
+      - "&fAmount: &#49FF82<amount>"
+      - ""
+      - "&e▶ &l&nCLICK&e to play ◀"
+    slots: "[10-16, 19-25, 28-34, 37-43]"
+  stats-item:
+    material: "GLOBE_BANNER_PATTERN"
+    display-name: "&#FF003E&lSTATISTICS"
+    lore:
+      - "&8ᴄᴏɪɴꜰʟɪᴘ"
+      - ""
+      - "&#49FF82+ &fWins: &#49FF82<wins> &7(+<total_profit>)"
+      - "&#FF003E- &fLosses: &#FF003E<losses> &7(-<total_loss>)"
+      - ""
+      - "&e▶ &l&nCLICK&e to refresh ◀"
+    slot: 49
+  navigation:
+    next-page:
+      material: "ARROW"
+      display-name: "&#AAFB1Fɴᴇxᴛ ᴘᴀɢᴇ"
+      lore:
+        - "&fClick to go next page!"
+      slots: "50"
+    previous-page:
+      material: "ARROW"
+      display-name: "&#FF0F0Fᴘʀᴇᴠɪᴏᴜs ᴘᴀɢᴇ"
+      lore:
+        - "&fClick to go previous page!"
+      slots: "48"
+    refresh:
+      material: "BELL"
+      display-name: "&#FF003Eʀᴇꜰʀᴇѕʜ"
+      lore:
+        - '&fClick to refresh the page'
+      slots: "4"

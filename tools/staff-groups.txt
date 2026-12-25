@@ -1,0 +1,56 @@
+lp creategroup helper
+lp group helper setweight 50
+lp group helper setdisplayname "Helper"
+lp group helper meta setprefix 50 "&#55FF55&lHELPER &r"
+lp group helper permission set darkcore.chats.staffchat true
+lp group helper permission set darkcore.chats.cooldown.bypass true
+lp group helper permission set darkcore.chats.mutechat.bypass true
+lp group helper permission set darkcore.essentials.moderation.notify true
+lp group helper permission set darkcore.teleport.bypass true
+lp group helper permission set darkcore.punishment.mute true
+lp group helper permission set darkcore.punishment.tempmute true
+lp group helper permission set darkcore.punishment.unmute true
+lp group helper permission set darkcore.punishment.mutelist true
+lp group helper permission set darkcore.punishment.checkmute true
+lp group helper permission set darkcore.punishment.warn true
+lp group helper permission set darkcore.punishment.warnlist true
+lp group helper permission set darkcore.punishment.checkwarn true
+lp group helper permission set darkcore.punishment.kick true
+lp creategroup mod
+lp group mod setweight 60
+lp group mod setdisplayname "Mod"
+lp group mod parent add helper
+lp group mod meta setprefix 60 "&#FFAA00&lMOD &r"
+lp group mod permission set darkcore.punishment.tempban true
+lp group mod permission set darkcore.punishment.checkban true
+lp group mod permission set darkcore.punishment.banlist true
+lp group mod permission set darkcore.punishment.unwarn true
+lp group mod permission set darkcore.punishment.alts true
+lp group mod permission set darkcore.chats.mutechat true
+lp group mod permission set darkcore.chats.msg.bypass true
+lp group mod permission set darkcore.essentials.tp true
+lp group mod permission set darkcore.essentials.vanish true
+lp group mod permission set darkcore.essentials.gamemode true
+lp group mod permission set darkcore.essentials.gamemode.spectator true
+lp group mod permission set darkcore.essentials.gamemode.survival true
+lp group mod permission set invseeplus.* true
+lp creategroup admin
+lp group admin setweight 70
+lp group admin setdisplayname "Admin"
+lp group admin parent add mod
+lp group admin meta setprefix 70 "&#FF3B3B&lADMIN &r"
+lp group admin permission set darkcore.* true
+lp group admin permission set griefprevention.* true
+lp group admin permission set worldguard.* true
+lp group admin permission set worldedit.* true
+lp group admin permission set fancyholograms.* true
+lp group admin permission set fancynpcs.* true
+lp group admin permission set deluxemenus.* true
+lp creategroup owner
+lp group owner setweight 100
+lp group owner setdisplayname "Owner"
+lp group owner parent add admin
+lp group owner meta setprefix 100 "&#0BE1FB&lOWNER &r"
+lp group owner permission set * true
+lp listgroups
+lp group owner meta info

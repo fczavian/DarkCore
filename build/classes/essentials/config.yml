@@ -1,0 +1,82 @@
+# Essentials Configuration
+
+# Teleport settings
+teleport:
+  delay: 5          # seconds before teleport completes
+  tpa-timeout: 120  # seconds before TPA request expires
+  spawn-on-join: false
+  spawn-on-new-join: true
+  spawn-on-death: true       # respawn players at /setspawn location on death
+# Join/Quit messages
+# Set to false to disable the vanilla join/quit messages
+join-quit-messages:
+  disable-join-message: false
+  disable-quit-message: false
+# Cooldowns (in seconds, 0 = disabled)
+cooldowns:
+  heal: 60
+  feed: 30
+  tpa: 5
+  back: 5
+  spawn: 5
+  warp: 5
+# Fly settings
+fly:
+  max-speed: 10
+# Anti-command spam (rate limiting)
+# Players who exceed the limit get blocked temporarily.
+# Players with uressentials.bypass.commandspam permission are exempt.
+anti-spam:
+  max-commands: 8        # max commands allowed within the window
+  window-ms: 3000        # time window in milliseconds (3 seconds)
+# Vanish
+vanish:
+  hide-join-message: true
+  hide-quit-message: true
+  # Maximum players to process per tick when vanishing/unvanishing.
+  # Increase for large servers (1000+ players), decrease if TPS drops during vanish.
+  batch-size: 50
+# /item -- edits the item currently held in your main hand
+item:
+  # /item enchant lets you go past an enchantment's vanilla max level, up to this cap.
+  max-enchant-level: 255
+  # "/item customeffect add <effect> [amplifier]" grants a potion effect to whoever is
+  # wearing/holding the item (any equipment slot, not just potions). Implemented by re-applying a
+  # short-lived effect on a timer instead of a per-tick check, so it stays cheap either way.
+  custom-effect:
+    # How often (in ticks) each online player's held/worn items are re-checked.
+    check-interval-ticks: 40
+    # Extra ticks on top of check-interval-ticks so the effect never visibly flickers between checks.
+    duration-buffer-ticks: 60
+
+# /announcement -- big on-screen title + sound for every online player.
+# Change anything below, then run /essentialsreload to apply it.
+announcement:
+  # Heading shown in big letters (colors allowed, e.g. &#FF003E&l).
+  title: '&#FF003E&lANNOUNCEMENT'
+  # Message color: a color code (&f), a hex color (&#FFAA00 or #FFAA00) or a name (gold, red, aqua...).
+  message-color: '&f'
+  # Any of: bold, italic, underline, strikethrough
+  message-style: []
+  # Minecraft fonts: default, uniform, alt (enchanting table), illageralt -- or a resource-pack font key.
+  message-font: default
+  title-font: default
+  # Also post the announcement in chat.
+  chat: true
+  # Bukkit sound name (e.g. UI_TOAST_CHALLENGE_COMPLETE, ENTITY_PLAYER_LEVELUP, BLOCK_NOTE_BLOCK_PLING)
+  sound: UI_TOAST_CHALLENGE_COMPLETE
+  volume: 1.0
+  pitch: 1.0
+  # Letters per line (colors not counted) before the message wraps onto a second line.
+  max-line-length: 40
+  # How many seconds the announcement stays on screen.
+  stay-seconds: 5
+
+# The spawn world (DarkCore loads it itself; this replaces what Multiverse used to set).
+spawn-world:
+  pvp: false
+  hunger: false
+  mob-spawning: false
+  x: 0.5
+  y: 61.0
+  z: 0.5

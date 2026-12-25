@@ -1,0 +1,105 @@
+# ==================================================
+#       DarkCore - Kits Menu
+# ==================================================
+# /kits opens the main menu: one button per category. Each category opens its own menu of kits
+# with a Back button. Left-click a kit to claim it, right-click to preview it.
+#
+# Kit lore is built from "kit-lore" below:
+#   %info%      -> the kit's own "info" lines (one lore line each)
+#   %color%     -> the kit's colour (also used to dye leather armour)
+#   %cooldown%  -> the kit's cooldown from kit.yml, e.g. "7 Days"
+#   %status%    -> one of the "status" lines, depending on the viewer
+# Operators (and darkcore.kits.cooldown.bypass) always see "available" and have no cooldown.
+
+title: "★ Kits | Main Menu"
+size: 27
+
+filler:
+  enabled: true
+  mat: GRAY_STAINED_GLASS_PANE
+  name: " "
+
+kit-lore:
+  - '&8Description'
+  - ''
+  - '&#FFB800Information:'
+  - '&f%info%'
+  - ''
+  - '%color%◆ &fCooldown: %color%%cooldown%'
+  - ''
+  - '%status%'
+  - '&7Right-Click to Preview'
+
+status:
+  available: '&e➥ &e&l&nCLICK&e To Claim'
+  cooldown: '&#FF9B00⌚ &fAvailable in: &#FF9B00%time%'
+  no-permission: '&#FF4D4D✘ Insufficient Permissions'
+  missing: '&cThis kit isn''t set up yet.'
+
+cooldown-none: 'None'
+
+back:
+  slot: 22
+  mat: BARRIER
+  name: '&#FF003E&lBACK'
+  lore:
+    - '&8Description'
+    - ''
+    - '&#FFB800Information:'
+    - '&fClick here to go back'
+    - '&fto the main kits menu!'
+    - ''
+    - '&e➥ &e&l&nCLICK&e To Continue'
+
+categories:
+  free:
+    slot: 13
+    mat: DIAMOND_HELMET
+    name: '&#35F6F6&lFREE KITS'
+    lore:
+      - '&8Description'
+      - ''
+      - '&#FFB800Information:'
+      - '&fKits every player can earn'
+      - '&fby playing, linking or boosting!'
+      - ''
+      - '&e➥ &e&l&nCLICK&e To Open'
+    title: "★ Kits | Free Kits"
+    size: 27
+    kits:
+      starter:
+        kit: starter
+        slot: 11
+        mat: LEATHER_CHESTPLATE
+        color: '#FFFFFF'
+        name: '&f&lSTARTER KIT'
+        info:
+          - 'Click here to redeem your'
+          - 'starter kit!'
+      linked:
+        kit: linked
+        slot: 12
+        mat: LEATHER_CHESTPLATE
+        color: '#35F6F6'
+        name: '&#35F6F6&lLINKED KIT'
+        info:
+          - 'Link your Discord account'
+          - 'to unlock this kit!'
+      booster:
+        kit: booster
+        slot: 14
+        mat: LEATHER_CHESTPLATE
+        color: '#E406FB'
+        name: '&#E406FB&lBOOSTER KIT'
+        info:
+          - 'Boost our Discord server'
+          - 'to unlock this kit!'
+      media:
+        kit: media
+        slot: 15
+        mat: LEATHER_CHESTPLATE
+        color: '#9C60FF'
+        name: '&#9C60FF&lMEDIA KIT'
+        info:
+          - 'An exclusive kit for our'
+          - 'media creators!'

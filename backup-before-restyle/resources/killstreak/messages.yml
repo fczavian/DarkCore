@@ -1,0 +1,18 @@
+prefix: '&#FF003E&lSTREAK &7▶ '
+
+players-only: '{prefix}&cOnly players can do this.'
+not-online: '{prefix}&c%player% isn''t online.'
+check: '{prefix}&#FF003E%player% &fis on a &#FF003E%streak% &fkill streak. &7(best: %best%)'
+
+top-best-header: '&#FF003E&lTOP KILL STREAKS &7(best ever)'
+top-current-header: '&#FF003E&lON A STREAK NOW'
+top-line: '&#FF003E#%rank% &f%player% &8- &#AAFB1F%streak% &fkills'
+top-you: '&7You: &#AAFB1F%streak% &7now, best &#AAFB1F%best%'
+top-empty: '&7Nobody has a kill streak yet.'
+
+milestone: '{prefix}&#FF003E%player% &fis on a &#FF003E%streak% kill streak&f!'
+milestone-bounty: '{prefix}&#FF003E%player% &fis on a &#FF003E%streak% kill streak&f! &#4FFB27$%bounty% &fadded to their bounty (now &#4FFB27$%bounty_total%&f).'
+reward: '{prefix}&fYou earned &#4FFB27$%money% &ffor your &#FF003E%streak% &fkill streak.'
+ended-by: '{prefix}&#FF003E%killer% &fended &#FF003E%victim%&f''s &#FF003E%streak% &fkill streak!'
+ended: '{prefix}&#FF003E%victim%&f''s &#FF003E%streak% &fkill streak has ended.'
+nobody: 'nobody'

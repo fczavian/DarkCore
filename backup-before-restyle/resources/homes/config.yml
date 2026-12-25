@@ -1,0 +1,29 @@
+# Everyone starts with this many homes. Grant more per-player through LuckPerms by adding a
+# "darkcore.homes.limit.<n>" permission -- e.g.
+#   /lp user <player> permission set darkcore.homes.limit.10 true
+# gives that player 10 homes. The highest matching node wins, and it's always capped to what
+# the homes menu can display (max-pages * 7, see homes/menus/home.yml).
+default-max-homes: 1
+home-teleport-countdown: 5
+home-teleport-message-type: "ACTIONBAR" # Can be CHAT or ACTIONBAR
+home-sounds:
+  error:
+    sound: ENTITY_VILLAGER_NO
+    volume: 1.0
+    pitch: 1.0
+  ui-open:
+    sound: BLOCK_NOTE_BLOCK_PLING
+    volume: 1.0
+    pitch: 1.0
+  ui-click:
+    sound: UI_BUTTON_CLICK
+    volume: 1.0
+    pitch: 1.0
+  teleported:
+    sound: BLOCK_NOTE_BLOCK_PLING
+    volume: 1.0
+    pitch: 1.0
+  timer:
+    sound: BLOCK_NOTE_BLOCK_PLING
+    volume: 1.0
+    pitch: 2.0

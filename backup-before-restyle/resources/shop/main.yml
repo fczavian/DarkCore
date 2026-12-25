@@ -1,0 +1,196 @@
+# +-----------------------------------------+
+
+# |        Main Shop Menu Configuration    |
+
+# +-----------------------------------------+
+
+#
+
+# title        - The title displayed at the top of the GUI (supports & and &#RRGGBB hex codes)
+
+# shopMenuSize - Inventory size. Valid values: 9, 18, 27, 36, 45, 54
+
+#
+
+# shopMenuFillItem:
+
+#   material   - The material used for filler slots
+
+#   name       - Display name of the filler item
+
+#   slot       - List of slot indexes to fill (0-indexed)
+
+#
+
+# shopMenuItems:
+
+#   <id>:
+
+#     item:
+
+#       material - Item material
+
+#       quantity - Stack size
+
+#       name     - Display name (supports & and &#RRGGBB hex codes)
+
+#       lore     - List of lore lines
+
+#     shop       - Internal shop identifier (used for click handling and future sub-menus)
+
+#     slot       - Slot index this item occupies in the GUI
+title: "★ Shop | Main Menu"
+shopMenuSize: 36
+shopMenuFillItem:
+  material: BLACK_STAINED_GLASS_PANE
+  name: " "
+  slot: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 17, 18, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35]
+sounds:
+  MAIN_MENU_OPEN: UI_BUTTON_CLICK
+  SHOP_OPEN:      UI_BUTTON_CLICK
+  SHOP_SELECT_ITEM:  UI_BUTTON_CLICK
+  SHOP_SWITCH_PAGE:  ITEM_BOOK_PAGE_TURN
+  SELL_ITEM:         ENTITY_EXPERIENCE_ORB_PICKUP
+  SELL_ALL_ITEM:     ENTITY_EXPERIENCE_ORB_PICKUP
+  BUY_ITEM:          ENTITY_EXPERIENCE_ORB_PICKUP
+shopMenuItems:
+  1:
+    item:
+      material: GRASS_BLOCK
+      quantity: 1
+      name: "&#49FF82&lBLOCK SHOP"
+      lore:
+        - "&8ѕʜᴏᴘ"
+        - ""
+        - "&fPurchase blocks for"
+        - "&fyour next masterpiece!"
+        - ""
+        - '&e▶ &l&nCLICK&e to shop ◀'
+    shop: blocks
+    slot: 11
+  2:
+    item:
+      material: COOKED_BEEF
+      quantity: 1
+      name: "&#FD9B59&lFOOD SHOP"
+      lore:
+        - "&8ѕʜᴏᴘ"
+        - ""
+        - "&fStock up on food and"
+        - "&fnever go hungry!"
+        - ""
+        - '&e▶ &l&nCLICK&e to shop ◀'
+    shop: food
+    slot: 12
+  3:
+    item:
+      material: TOTEM_OF_UNDYING
+      quantity: 1
+      name: "&#F8D643&lGEAR SHOP"
+      lore:
+        - "&8ѕʜᴏᴘ"
+        - ""
+        - "&fGet the equipment you"
+        - "&fneed to survive and fight!"
+        - ""
+        - '&e▶ &l&nCLICK&e to shop ◀'
+    shop: gear
+    slot: 13
+  4:
+    item:
+      material: REDSTONE
+      quantity: 1
+      name: "&#FF4545&lREDSTONE SHOP"
+      lore:
+        - "&8ѕʜᴏᴘ"
+        - ""
+        - "&fEverything you need for"
+        - "&fredstone creations!"
+        - ""
+        - '&e▶ &l&nCLICK&e to shop ◀'
+    shop: redstone
+    slot: 14
+  5:
+    item:
+      material: HONEYCOMB
+      quantity: 1
+      name: "&6&lFARM SHOP"
+      lore:
+        - "&8ѕʜᴏᴘ"
+        - ""
+        - "&fEverything you need to"
+        - "&fgrow and harvest crops!"
+        - ""
+        - '&e▶ &l&nCLICK&e to shop ◀'
+    shop: farm
+    slot: 15
+  6:
+    item:
+      material: BONE
+      quantity: 1
+      name: "&#9F6EFF&lMOB DROPS SHOP"
+      lore:
+        - "&8ѕʜᴏᴘ"
+        - ""
+        - "&fBuy or sell all of"
+        - "&fyour mob drops here!"
+        - ""
+        - '&e▶ &l&nCLICK&e to shop ◀'
+    shop: spawner
+    slot: 21
+  7:
+    item:
+      material: IRON_INGOT
+      quantity: 1
+      name: "&#62FFE6&lORE SHOP"
+      lore:
+        - "&8ѕʜᴏᴘ"
+        - ""
+        - "&fBuy and sell ores at"
+        - "&fthe best prices!"
+        - ""
+        - '&e▶ &l&nCLICK&e to shop ◀'
+    shop: ores
+    slot: 22
+  8:
+    item:
+      material: ENCHANTED_BOOK
+      quantity: 1
+      name: "&#FF62A8&lENCHANTS SHOP"
+      lore:
+        - "&8ѕʜᴏᴘ"
+        - ""
+        - "&fEnhance your weapons and"
+        - "&farmor for battle!"
+        - ""
+        - '&e▶ &l&nCLICK&e to shop ◀'
+    shop: enchants
+    slot: 23
+  9:
+    item:
+      material: BREWING_STAND
+      quantity: 1
+      name: "&#C77DFF&lBREWING SHOP"
+      lore:
+        - "&8ѕʜᴏᴘ"
+        - ""
+        - "&fEverything you need to"
+        - "&fbrew your potions!"
+        - ""
+        - '&e▶ &l&nCLICK&e to shop ◀'
+    shop: brewing
+    slot: 24
+  10:
+    item:
+      material: SILENCE_ARMOR_TRIM_SMITHING_TEMPLATE
+      quantity: 1
+      name: "&#5BE3FF&lTRIMS SHOP"
+      lore:
+        - "&8ѕʜᴏᴘ"
+        - ""
+        - "&fArmor trims and the"
+        - "&fnetherite upgrade!"
+        - ""
+        - '&e▶ &l&nCLICK&e to shop ◀'
+    shop: trims
+    slot: 20

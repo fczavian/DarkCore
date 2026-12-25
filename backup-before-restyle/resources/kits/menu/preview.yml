@@ -1,0 +1,10 @@
+title: "★ Rank Kits | Preview Menu"
+size: 45
+
+back:
+  enabled: true
+  slot: 44
+  material: BARRIER
+  name: "&#FF003Eʙᴀᴄᴋ"
+  lore:
+    - "&fClick to go back"

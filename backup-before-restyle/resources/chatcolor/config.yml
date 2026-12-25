@@ -1,0 +1,45 @@
+chatcolors:
+  RED:
+    material: RED_DYE
+    displayname: "&c&lRED"
+    permission: "darkcore.chatcolor.red"
+    color: "&c"
+  GOLD:
+    material: ORANGE_DYE
+    displayname: "&6&lGOLD"
+    permission: "darkcore.chatcolor.gold"
+    color: "&6"
+  YELLOW:
+    material: YELLOW_DYE
+    displayname: "&e&lYELLOW"
+    permission: "darkcore.chatcolor.yellow"
+    color: "&e"
+  GREEN:
+    material: LIME_DYE
+    displayname: "&a&lLIME"
+    permission: "darkcore.chatcolor.lime"
+    color: "&a"
+  AQUA:
+    material: CYAN_DYE
+    displayname: "&b&lAQUA"
+    permission: "darkcore.chatcolor.aqua"
+    color: "&b"
+  ROSE:
+    material: PINK_DYE
+    displayname: "&#FF0066&lPINK"
+    permission: "darkcore.chatcolor.pink"
+    gradient:
+      start: "#FF0066"
+      end: "#FF99CC"
+  PURPLE:
+    material: PURPLE_DYE
+    displayname: "&#980AFB&lPURPLE"
+    permission: "darkcore.chatcolor.purple"
+    color: "&#980AFB"
+  WHITE:
+    material: WHITE_DYE
+    displayname: "&f&lWHITE"
+    permission: "darkcore.chatcolor.white"
+    color: "&f"
+# Cooldown in seconds between color changes. Set to 0 to disable.
+change-cooldown-seconds: 0

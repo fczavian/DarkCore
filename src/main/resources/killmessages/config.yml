@@ -1,0 +1,45 @@
+# ========================================
+#       Custom Death Messages
+# ========================================
+# Replaces vanilla death messages with custom ones.
+# Use & for color codes and &#RRGGBB for hex colors.
+# Placeholders: %victim%, %attacker% (player killer, or the mob/shooter for mob deaths)
+# KILLED is used whenever another player gets the kill; other lines are named after the
+# damage cause. Missing causes use CUSTOM. Set a line to '' to hide that death message.
+# Reload with: /darkcore reload killmessages
+enabled: true
+death-messages:
+  KILLED: '&#FF003E☠ %victim% &fwas slain by &#33FF9C🗡 %attacker%'
+  FALL: '&#FF003E☠ %victim% &ffell from a high place'
+  VOID: '&#FF003E☠ %victim% &ffell into the void'
+  LAVA: '&#FF003E☠ %victim% &ftried to swim in lava'
+  DROWNING: '&#FF003E☠ %victim% &fdrowned'
+  KILL: '&#FF003E☠ %victim% &fdied'
+  WORLD_BORDER: '&#FF003E☠ %victim% &fhit the world border'
+  CONTACT: '&#FF003E☠ %victim% &fwas pricked to death'
+  ENTITY_ATTACK: '&#FF003E☠ %victim% &fwas killed by a mob'
+  ENTITY_SWEEP_ATTACK: '&#FF003E☠ %victim% &fwas slain by a mob'
+  PROJECTILE: '&#FF003E☠ %victim% &fwas shot'
+  SUFFOCATION: '&#FF003E☠ %victim% &fsuffocated'
+  FIRE: '&#FF003E☠ %victim% &fburned'
+  FIRE_TICK: '&#FF003E☠ %victim% &fburned to death'
+  MELTING: '&#FF003E☠ %victim% &fmelted'
+  BLOCK_EXPLOSION: '&#FF003E☠ %victim% &fblew up'
+  ENTITY_EXPLOSION: '&#FF003E☠ %victim% &fblew up'
+  LIGHTNING: '&#FF003E☠ %victim% &fwas struck by lightning'
+  SUICIDE: '&#FF003E☠ %victim% &ftook their own life'
+  STARVATION: '&#FF003E☠ %victim% &fstarved to death'
+  POISON: '&#FF003E☠ %victim% &fwas poisoned'
+  MAGIC: '&#FF003E☠ %victim% &fwas killed by magic'
+  WITHER: '&#FF003E☠ %victim% &fwithered away'
+  FALLING_BLOCK: '&#FF003E☠ %victim% &fwas crushed'
+  THORNS: '&#FF003E☠ %victim% &fwas killed by thorns'
+  DRAGON_BREATH: '&#FF003E☠ %victim% &fwas roasted by dragon breath'
+  FLY_INTO_WALL: '&#FF003E☠ %victim% &fflew into a wall'
+  HOT_FLOOR: '&#FF003E☠ %victim% &fwalked on something hot'
+  CAMPFIRE: '&#FF003E☠ %victim% &fburned on a campfire'
+  CRAMMING: '&#FF003E☠ %victim% &fwas squished'
+  DRYOUT: '&#FF003E☠ %victim% &fdried out'
+  FREEZE: '&#FF003E☠ %victim% &ffroze to death'
+  SONIC_BOOM: '&#FF003E☠ %victim% &fwas obliterated'
+  CUSTOM: '&#FF003E☠ %victim% &fdied'

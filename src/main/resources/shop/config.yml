@@ -1,0 +1,129 @@
+# +-------------------------------------------------------------+
+
+# |              Shop -- Global GUI Configuration                |
+
+# +-------------------------------------------------------------+
+
+gui:
+  # Filler item placed in all empty slots
+  fillItem:
+    material: GRAY_STAINED_GLASS_PANE
+    name: " "
+  # Back button shown in every category shop
+  # slot: -1 = auto-center in nav row (navRowStart + 4). Set a specific slot to override.
+  backButton:
+    enabled: true
+    material: BARRIER
+    name: "&#FF003Eʙᴀᴄᴋ"
+    lore:
+      - "&fClick to go back"
+    slot: -1
+  # Sounds -- use Bukkit Sound enum names
+  sounds:
+    MAIN_MENU_OPEN:   UI_BUTTON_CLICK
+    SHOP_OPEN:        UI_BUTTON_CLICK
+    SHOP_SELECT_ITEM: UI_BUTTON_CLICK
+    BUY_ITEM:         UI_BUTTON_CLICK
+  # Lore auto-appended below each item's custom lore
+  # Placeholders: %buy_price%  %sell_price%  %quantity%
+  buyLoreFormat:
+    - "&fBuy: &a%buy_price%"
+    - "&fSell: &a%sell_price%"
+  # -- Single-buy confirmation popup ---------------------------
+  # A quantity stepper: -64/-10/-1 buttons on the left, the item preview in the middle
+  # (showing the current stack count and running total), +1/+10/+64 buttons on the right.
+  # "amount" on each step button is in STACKS (same unit as the old bulk-buy picker) --
+  # each stack buys item.quantity actual items, at item.buyPrice per stack.
+  confirmGui:
+    size: 27
+    title: "ѕʜᴏᴘ | ᴄᴏɴғɪʀᴍ ᴘᴜʀᴄʜᴀѕᴇ"
+    fillItem:
+      material: BLACK_STAINED_GLASS_PANE
+      name: " "
+    itemSlot: 13
+    # Highest TOTAL ITEMS (not raw stacks) a player can dial up with the +/- buttons in one
+    # purchase -- 64 = one full vanilla stack's worth of items, however many stacks that takes
+    # for a given item's own quantity-per-stack.
+    maxTotalItems: 64
+    # Appended to the item preview's lore every time the stack count changes.
+    # Placeholders: %stacks%  %total_items%  %total_price%
+    quantityLoreFormat:
+      - ""
+      - "&7Total Price: &a%total_price%"
+    confirmButton:
+      material: LIME_STAINED_GLASS_PANE
+      name: "&aᴄᴏɴꜰɪʀᴍ"
+      lore:
+        - "&fClick to confirm purchase"
+      slot: 22
+    cancelButton:
+      material: BARRIER
+      name: "&#FF003Eʙᴀᴄᴋ"
+      lore:
+        - "&fClick to go back"
+      slot: 18
+    decreaseButtons:
+      - amount: 1
+        slot: 12
+        material: RED_STAINED_GLASS_PANE
+        name: "&c-1"
+        lore:
+          - "&fClick to remove 1"
+      - amount: 10
+        slot: 11
+        material: RED_STAINED_GLASS_PANE
+        name: "&c-10"
+        lore:
+          - "&fClick to remove 10"
+      - amount: 64
+        slot: 10
+        material: RED_STAINED_GLASS_PANE
+        name: "&c-64"
+        lore:
+          - "&fClick to remove 64"
+    increaseButtons:
+      - amount: 1
+        slot: 14
+        material: LIME_STAINED_GLASS_PANE
+        name: "&a+1"
+        lore:
+          - "&fClick to add 1"
+      - amount: 10
+        slot: 15
+        material: LIME_STAINED_GLASS_PANE
+        name: "&a+10"
+        lore:
+          - "&fClick to add 10"
+      - amount: 64
+        slot: 16
+        material: LIME_STAINED_GLASS_PANE
+        name: "&a+64"
+        lore:
+          - "&fClick to add 64"
+  # -- Sell GUI -------------------------------------------------
+  sellGui:
+    enabled: true
+    size: 54
+    title: "ѕʜᴏᴘ | ѕᴇʟʟ"
+    # Maximum total items a player can sell in a single sell GUI session.
+    # 0 = unlimited. Example: 1728 = 27 stacks.
+    max-sell-per-transaction: 0
+    # Price used for any item that has no sellPrice configured in a shop category
+    # (shop/shops/*.yml). If the item IS configured there, that price is always used instead.
+    default-sell-price: 1.0
+    # -- Shulker box selling --------------------------------------
+    shulker:
+      # If true, putting a FILLED shulker box in the sell GUI also sells everything inside it
+      # (each item at its own price -- shop-configured price if set, otherwise default-sell-price).
+      unpack-contents: true
+      # If true, the emptied shulker box shell is sold too (after its contents are unpacked).
+      # If false, the empty shell is returned to the player instead of being sold.
+      sell-shell: false
+      # Price for the empty shulker shell itself.
+      # -1 = use the price configured for that shulker's material in a shop category (if any),
+      # otherwise fall back to default-sell-price above.
+      shell-price: -1
+    sounds:
+      open:    BLOCK_CHEST_OPEN
+      success: ENTITY_VILLAGER_CELEBRATE
+      failed:  ENTITY_VILLAGER_HURT

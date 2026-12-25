@@ -1,0 +1,12 @@
+﻿RED|red|Red Color|&#FF3B3B|RED_DYE|300|with a crimson red color
+GOLD|gold|Orange Color|&#FFA21F|ORANGE_DYE|300|with a warm orange color
+YELLOW|yellow|Yellow Color|&#FFE45C|YELLOW_DYE|300|with a bright yellow color
+GREEN|lime|Lime Color|&#90FB00|LIME_DYE|300|with a fresh lime color
+AQUA|aqua|Aqua Color|&#55FFFF|CYAN_DYE|300|with a cool aqua color
+BLUE|blue|Blue Color|&#3D8BFF|LIGHT_BLUE_DYE|300|with a deep blue color
+PURPLE|purple|Purple Color|&#B05CFF|PURPLE_DYE|400|with a royal purple color
+BLAZE|redgradient|Red Gradient|#FF0000>#FF8A8A|BLAZE_POWDER|600|with a fiery red gradient
+SUNSET|sunset|Yellow Gradient|#FFB800>#FFF3A0|SUNFLOWER|600|with a smooth golden yellow gradient
+OCEAN|ocean|Ocean Gradient|#0BE1FB>#1E5BFF|HEART_OF_THE_SEA|600|with a DarkMC blue gradient
+VIOLET|violetgradient|Purple Gradient|#8B04FB>#E0A8FF|AMETHYST_SHARD|600|with a royal purple gradient
+ROSE|pink|Pink Gradient|#FF0066>#FF99CC|PINK_DYE|600|with a soft pink gradient

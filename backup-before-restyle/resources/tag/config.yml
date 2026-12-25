@@ -1,0 +1,146 @@
+# Tags shown in /tag. Each needs its permission; buyable tags are sold in /creditshop -> Tags
+# (DeluxeMenus gemshop-tags.yml). "price" is only shown in the /tag lore.
+tags:
+  W:
+    material: NAME_TAG
+    displayname: "&#2FFF5A✔ &lW"
+    permission: "darkcore.tag.w"
+    price: 450
+  L:
+    material: NAME_TAG
+    displayname: "&#FF2E2E✖ &lL"
+    permission: "darkcore.tag.l"
+    price: 450
+  GOD:
+    material: NAME_TAG
+    displayname: "&#FFD21F☀ &lGOD"
+    permission: "darkcore.tag.god"
+    price: 450
+  GG:
+    material: NAME_TAG
+    displayname: "&#3DA5FF★ &lGG"
+    permission: "darkcore.tag.gg"
+    price: 450
+  EZ:
+    material: NAME_TAG
+    displayname: "&#FF2E6E☠ &lEZ"
+    permission: "darkcore.tag.ez"
+    price: 450
+  P2W:
+    material: NAME_TAG
+    displayname: "&#2FFF5A$ &lP2W"
+    permission: "darkcore.tag.p2w"
+    price: 450
+  GRINDER:
+    material: NAME_TAG
+    displayname: "&#FF8A1F⛏ &lGRINDER"
+    permission: "darkcore.tag.grinder"
+    price: 450
+  TOXIC:
+    material: NAME_TAG
+    displayname: "&#7CFF2E☢ &lTOXIC"
+    permission: "darkcore.tag.toxic"
+    price: 450
+  MOMMY:
+    material: NAME_TAG
+    displayname: "&#FF4FD8♥ &lMOMMY"
+    permission: "darkcore.tag.mommy"
+    price: 450
+  RICH:
+    material: NAME_TAG
+    displayname: "&#2FFF5A♦ &lRICH"
+    permission: "darkcore.tag.rich"
+    price: 450
+  PRO:
+    material: NAME_TAG
+    displayname: "&#FF2E2E⚔ &lPRO"
+    permission: "darkcore.tag.pro"
+    price: 450
+  SHEESH:
+    material: NAME_TAG
+    displayname: "&#3DE8FF✦ &lSHEESH"
+    permission: "darkcore.tag.sheesh"
+    price: 450
+  SLAY:
+    material: NAME_TAG
+    displayname: "&#FF3D9A✿ &lSLAY"
+    permission: "darkcore.tag.slay"
+    price: 450
+  RIZZ:
+    material: NAME_TAG
+    displayname: "&#3DA5FF✧ &lRIZZ"
+    permission: "darkcore.tag.rizz"
+    price: 450
+  SWEAT:
+    material: NAME_TAG
+    displayname: "&#3DE8FF☂ &lSWEAT"
+    permission: "darkcore.tag.sweat"
+    price: 450
+  CLUTCH:
+    material: NAME_TAG
+    displayname: "&#FFB21F⚡ &lCLUTCH"
+    permission: "darkcore.tag.clutch"
+    price: 450
+  KING:
+    material: NAME_TAG
+    displayname: "&#FFD21F♚ &lKING"
+    permission: "darkcore.tag.king"
+    price: 450
+  QUEEN:
+    material: NAME_TAG
+    displayname: "&#FF7AD9♛ &lQUEEN"
+    permission: "darkcore.tag.queen"
+    price: 450
+  GOAT:
+    material: NAME_TAG
+    displayname: "&#E8E8E8✪ &lGOAT"
+    permission: "darkcore.tag.goat"
+    price: 450
+  NOOB:
+    material: NAME_TAG
+    displayname: "&#8FD14F☺ &lNOOB"
+    permission: "darkcore.tag.noob"
+    price: 450
+  DEMON:
+    material: NAME_TAG
+    displayname: "&#C41E1E♆ &lDEMON"
+    permission: "darkcore.tag.demon"
+    price: 450
+  ANGEL:
+    material: NAME_TAG
+    displayname: "&#FFF6A8☁ &lANGEL"
+    permission: "darkcore.tag.angel"
+    price: 450
+  LEGEND:
+    material: NAME_TAG
+    displayname: "&#B44BFF⚜ &lLEGEND"
+    permission: "darkcore.tag.legend"
+    price: 450
+  SIGMA:
+    material: NAME_TAG
+    displayname: "&#A0A0A0Σ &lSIGMA"
+    permission: "darkcore.tag.sigma"
+    price: 450
+  TRYHARD:
+    material: NAME_TAG
+    displayname: "&#FF5E1F⚒ &lTRYHARD"
+    permission: "darkcore.tag.tryhard"
+    price: 450
+  CHAD:
+    material: NAME_TAG
+    displayname: "&#3DA5FF☯ &lCHAD"
+    permission: "darkcore.tag.chad"
+    price: 450
+  BASED:
+    material: NAME_TAG
+    displayname: "&#2FD6C4☘ &lBASED"
+    permission: "darkcore.tag.based"
+    price: 450
+  OG:
+    material: NAME_TAG
+    displayname: "&#FFB21F∞ &lOG"
+    permission: "darkcore.tag.og"
+    price: 450
+# How the equipped tag is shown next to the player's name in the tab list.
+# %tag% is replaced with the tag's displayname.
+tab-format: " &8[%tag%&8]"

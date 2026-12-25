@@ -1,0 +1,18 @@
+mob-type: ENDERMAN
+material: SPAWNER
+name: '&#FF003Eᴇɴᴅᴇʀᴍᴀɴ ѕᴘᴀᴡɴᴇʀ'
+lore:
+  - '&7Place this to spawn Endermen virtually!'
+  - '&7Right-click to open its GUI.'
+production:
+  interval: 10
+  max-slots: 45
+drops:
+  ender_pearl:
+    material: ENDER_PEARL
+    amount: 1
+    chance: 100
+    sell-price: 10.0
+exp:
+  amount: 10
+  max: 300

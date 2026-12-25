@@ -1,0 +1,8 @@
+prefix: "&#FF003E&lCOSMETICS &7▶ &f"
+color-selected: "%prefix%Chat color set to: %color%"
+color-cleared: "%prefix%Your chat color has been cleared."
+no-permission: "%prefix%&cYou don't have permission for this color!"
+reload-success: "%prefix%&aConfiguration reloaded successfully."
+player-only: "%prefix%&cThis command can only be used by players."
+change-cooldown: "%prefix%&cWait &e%time%s &cbefore changing your color again."
+no-color-equipped: "%prefix%You don't have a chat color equipped."

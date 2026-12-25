@@ -1,0 +1,24 @@
+# prefix is prepended to entered/left messages only
+prefix: '&#814BFF&lAFKZONE &7▶ '
+messages:
+  entered: '&fYou have entered the &eafkzone&f!'
+  left: '&fYou have left the &eafkzone&f!'
+# set any of the lines to "" if you want to disable one of them
+in-zone:
+  title: ''
+  subtitle: ''
+  actionbar: '&#814BFF&lAFKZONE &7▶ &fNext Shard In &#814BFF%time%'
+# how often should a reward be rolled? (in seconds)
+reward-time-seconds: 60
+performance:
+  batch-size: 50
+  reward-commands-per-tick: 50
+  max-queued-reward-commands: 5000
+  actionbar-interval-seconds: 1
+  title-interval-seconds: 3
+# you can add as many rewards as you would like
+rewards:
+  commands:
+  - shards give %player% 1
+# world guard region for afkzone
+region: afkzone

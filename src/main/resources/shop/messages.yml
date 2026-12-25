@@ -1,0 +1,37 @@
+# +-----------------------------------------------------+
+# |              Shop -- Messages Configuration          |
+# |  Supports & color codes and &#RRGGBB hex colors.   |
+# |  Prefix is automatically prepended to every msg.   |
+# +-----------------------------------------------------+
+
+prefix: "&#08FB33&lSHOP &7▶ "
+general:
+  no-permission: "&fYou don't have permission to do that!"
+  players-only: "&fOnly players can use this command!"
+commands:
+  reload-success: "&fConfiguration reloaded successfully!"
+  additem:
+    usage: "&fUsage: &a/shop additem <shop> <sell_price> <buy_price>"
+    no-item: "&fHold an item in your main hand!"
+    unknown-shop: "&fShop &a%shop% &fdoes not exist!"
+    success: "&aAdded &f%item% &ato shop &f%shop%&a."
+    save-error: "&fFailed to save -- check console."
+    invalid-price: "&fInvalid price! Use numbers only &7(e.g. 100.0)&f."
+  removeitem:
+    usage: "&fUsage: &a/shop removeitem <shop> <number> &7(see /shop items <shop>)"
+    invalid-number: "&a%number% &fis not a number!"
+    no-item: "&fShop &a%shop% &fhas no item &a%number%&f."
+    success: "&aRemoved item &f#%number% &7(%item%) &afrom &f%shop%&a. Items after it moved up one number."
+  items:
+    usage: "&fUsage: &a/shop items <shop>"
+    header: "&fItems in &a%shop%&f:"
+    entry: " &8#&f%number% &7%item% x%quantity% &8| &aBuy &f%buy% &8| &cSell &f%sell%"
+shop:
+  not-enough-money: "&fNot enough money! You need &a%price%&f."
+  purchase-success: "&fYou bought &a%amount%x %item% &ffor &a%price%&f."
+  inventory-full: "&fYour inventory is full -- some items were dropped."
+  items-sold: "&a&lSHOP &7▶ &fYou sold &a%list%&f for &a%earning%&f!"
+  nothing-to-sell: "&a&lSHOP &7▶ &fNone of those items are sellable!"
+  sell-failed: "&c&lSHOP &7▶ &fSale failed -- your items were returned."
+  sell-limit-exceeded: "&a&lSHOP &7▶ &fSell limit is &a%limit%&f items per transaction! Extra items returned."
+  no-category-permission: "&fYou don't have permission to access this shop!"

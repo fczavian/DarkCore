@@ -1,0 +1,33 @@
+mob-type: ZOMBIE
+# Mob head texture -- paste the full textures.minecraft.net URL here.
+
+# Get textures from https://minecraft-heads.com (use the "Value" field decoded, then find "url" inside)
+
+# Or paste the direct skin URL directly from textures.minecraft.net
+material: SPAWNER
+# Display name for the spawner item
+name: '&#FF003Eᴢᴏᴍʙɪᴇ ѕᴘᴀᴡɴᴇʀ'
+# Production settings
+production:
+  # How often it produces drops (in seconds)
+  interval: 10
+  # Max slots in the GUI
+  max-slots: 45
+# Drops configuration
+drops:
+  rotten_flesh:
+    material: ROTTEN_FLESH
+    amount: 2
+    chance: 100
+    # Custom sell price. If set to -1, it will fallback to ShopGUI+ (if enabled)
+    sell-price: 0.5
+  iron_ingot:
+    material: IRON_INGOT
+    amount: 1
+    chance: 5
+    sell-price: 5.0
+# EXP configuration
+exp:
+  amount: 3
+  # Maximum EXP that can be stored
+  max: 150

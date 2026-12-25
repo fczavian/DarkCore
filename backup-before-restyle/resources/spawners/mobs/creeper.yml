@@ -1,0 +1,15 @@
+mob-type: CREEPER
+material: SPAWNER
+name: '&#FF003Eᴄʀᴇᴇᴘᴇʀ ѕᴘᴀᴡɴᴇʀ'
+production:
+  interval: 10
+  max-slots: 45
+drops:
+  gunpowder:
+    material: GUNPOWDER
+    amount: 2
+    chance: 100
+    sell-price: 1.0
+exp:
+  amount: 5
+  max: 200

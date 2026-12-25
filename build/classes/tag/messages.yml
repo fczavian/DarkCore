@@ -1,0 +1,6 @@
+prefix: "&#FF003E&lCOSMETICS &7▶ &f"
+tag-selected: "%prefix%Tag set to: %tag%"
+tag-cleared: "%prefix%Your tag has been cleared."
+no-permission: "%prefix%&cYou don't own this tag! Buy it in &e/tagshop&c."
+reload-success: "%prefix%&aConfiguration reloaded successfully."
+player-only: "%prefix%&cThis command can only be used by players."

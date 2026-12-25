@@ -1,0 +1,63 @@
+messages:
+  creative-block: "&a&lCREATIVE &7▶ &finventory is protected!"
+  creative-place-blocked: "&a&lCREATIVE &7▶ &fYou cannot place blocks in creative!"
+  mace-disabled: "&#FF2323&lMACE &7▶ &fis disabled in this region!"
+  elytra-disabled: "&c&lELYTRA &7▶ &fis disabled in this region!"
+  wind-charge-cooldown: "&b&lCOOLDOWN &7▶ &f%time%s"
+  wind-charge-disabled: "&c&lWIND CHARGE &7▶ &fis disabled in this region!"
+  spear-disabled: "&#FF2323&lSPEAR &7▶ &fis disabled in this region!"
+# Regions where creative players are blocked from placing/dropping blocks & items.
+# Only these WorldGuard regions are protected -- everywhere else is unaffected. Leave empty
+# to disable this protection entirely.
+creative-blacklist:
+  region: []
+mace-blacklist:
+  region: [spawn-arena]
+elytra-blacklist:
+  region: [spawn-arena]
+wind-charge-blacklist:
+  region: [spawn-arena]
+wind-charge:
+  cooldown-seconds: 1
+spear-blacklist:
+  region: [spawn-arena]
+spear:
+  materials:
+    - WOODEN_SPEAR
+    - STONE_SPEAR
+    - COPPER_SPEAR
+    - IRON_SPEAR
+    - GOLDEN_SPEAR
+    - DIAMOND_SPEAR
+    - NETHERITE_SPEAR
+first-join:
+  enabled: true
+  messages:
+    - "&#FF003E&l⚑ &fWelcome &#FF003E%player_name% &fto &#FF003E&lDARKMC &7[&#FF003E#%uniquejoins%&7]"
+# Shows a title/subtitle + action-bar message whenever a player crosses in or out of ONE
+# WorldGuard region -- e.g. entering "safe-spawn" shows the "enter" title below, and leaving it
+# (stepping back out into the surrounding danger area) shows the "leave" title. Checked on block
+# transitions using the exact saved WorldGuard shape. Repeated alerts are rate limited.
+zone-alerts:
+  enabled: true
+  region: safe-spawn
+  fade-in: 0
+  notification-cooldown-ms: 2000
+  max-alerts-per-window: 2
+  burst-window-ms: 10000
+  stay: 40
+  fade-out: 10
+  enter:
+    title: "&#21FF0A&l⚑ &nSPAWN&#21FF0A&l ⚑"
+    subtitle: "&fYou have entered the &#21FF0A&nSafe Zone"
+    actionbar: ""
+    sound: ENTITY_PLAYER_LEVELUP
+    sound-volume: 1.0
+    sound-pitch: 1.0
+  leave:
+    title: "&#FB0000🏹 &n&lARENA&#FF0000 🏹"
+    subtitle: "&fYou have entered the &#FB0000&nDanger Zone"
+    actionbar: ""
+    sound: ENTITY_ENDERMAN_TELEPORT
+    sound-volume: 1.0
+    sound-pitch: 1.0

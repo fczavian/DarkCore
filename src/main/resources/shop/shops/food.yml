@@ -1,0 +1,70 @@
+title: 'ꜰᴏᴏᴅ ѕʜᴏᴘ <page>/<page_max>'
+size: 36
+navigation:
+  backButton:
+    slot: 31
+  prevPage:
+    slot: 30
+    material: ARROW
+    name: '&#FF0F0Fᴘʀᴇᴠɪᴏᴜs ᴘᴀɢᴇ'
+    lore: '&fClick to go previous page!'
+  nextPage:
+    slot: 32
+    material: ARROW
+    name: '&#AAFB1Fɴᴇxᴛ ᴘᴀɢᴇ'
+    lore: '&fClick to go next page!'
+itemSlots: [10, 11, 12, 13, 14, 15, 16]
+fillItem:
+  material: BLACK_STAINED_GLASS_PANE
+  name: ' '
+  slot: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 33, 34, 35]
+items:
+  '1':
+    material: COOKED_BEEF
+    name: '&fCooked Beef'
+    quantity: 1
+    buyPrice: 240.0
+    sellPrice: 125
+    serializedItem: H4sIAAAAAAAEAJPv5mAAARaGx0kJCWkPyjx1PHm8dbXOnTmfnCCw6XlCwimfRIGzZ894++p5+Whv9Dp3/ryfb6e/l69vclqC7zn9s9qJCQkJKQwMF6Ncau2AJgEAZJYoOFIAAAA=
+  '2':
+    material: APPLE
+    name: '&fApple'
+    quantity: 1
+    buyPrice: 150.0
+    sellPrice: 40.0
+    serializedItem: H4sIAAAAAAAEAJPv5mAAARaGx0kJCWkPyjx1PHm8dbXOnTmfnCCw6XlCwimfxAfnz57x9tXz8tHe6KWjccIzNS3B95z+We3EhISEFAYGv2OVYhZAMwAeCgdvTAAAAA==
+  '3':
+    material: GOLDEN_CARROT
+    name: '&fGolden Carrot'
+    quantity: 1
+    buyPrice: 450.0
+    sellPrice: 110
+    serializedItem: H4sIAAAAAAAEAJPv5mAAARaGx0kJCWkPyjx1PHm8dbXOnTmfnCCw6XlCwimfRIHzZ894++p5+Whv9Dp/3tPzbLe/n47WKf3EtATfc/pntRMTEhJSGBh6JweYOQDNAgBDB6j3VAAAAA==
+  '4':
+    material: COOKED_CHICKEN
+    name: '&fCooked Chicken'
+    quantity: 1
+    buyPrice: 250.0
+    sellPrice: 40
+    serializedItem: H4sIAAAAAAAEAJPv5mAAARaGx0kJCWkPyjx1PHm8dbXOnTmfnCCw6XlCwimfxAknzp7x9tXz8tHe6HXu/Hk/307/cyd8zvmdTU5L8D2nf1Y7MSEhIYWBwfKP3mxHoGEAvPXfIlUAAAA=
+  '5':
+    material: BAKED_POTATO
+    name: '&fBaked Potato'
+    quantity: 1
+    buyPrice: 150.0
+    sellPrice: 60.0
+    serializedItem: H4sIAAAAAAAEAJPv5mAAARaGx0kJCWkPyjx1PHm8dbXOnTmfnCCw6XlCwimfRIHTZ894++p5+Whv9PI64+fbqX9C31PnZHpagu85/bPaiQkJCSkMDLPSfgbYA40CAGmrue1TAAAA
+  '6':
+    material: BREAD
+    name: '&fBread'
+    quantity: 1
+    buyPrice: 200.0
+    sellPrice: 50
+    serializedItem: H4sIAAAAAAAEAJPv5mAAARaGx0kJCWkPyjx1PHm8dbXOnTmfnCCw6XlCwimfxAfnz57x9tXz8tHe6KXl5euTmJbge07/rHZiQkJCCgOD5O89Vy2AZgAAyFm/70wAAAA=
+  '7':
+    material: COOKED_PORKCHOP
+    name: '&fCooked Porkchop'
+    quantity: 1
+    buyPrice: 350.0
+    sellPrice: 65
+    serializedItem: H4sIAAAAAAAEAJPv5mAAARaGx0kJCWkPyjx1PHm8dbXOnTmfnCCw6XlCwimfxAlnzp7x9tXz8tHe6HXu/Hk/3079E/qn/M6d0E9IS/A9p39WOzEhISGFgcF/vf4KJ6BpAKSX+olWAAAA

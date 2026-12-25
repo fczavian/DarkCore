@@ -1,0 +1,21 @@
+# Crate keys. Create crates and keys in-game with /crate (see /crate list).
+# Format:
+#   <key-id>:
+#     display: <name>
+#     physical: false
+{}
+dark:
+  display: '&#FB0606&lDark Key'
+  physical: false
+rift:
+  display: '&#B78AFF&lRift Key'
+  physical: false
+nova:
+  display: '&#0FF3FF&lNova Key'
+  physical: false
+spawner:
+  display: '&#ECFB1D&lSpawner Key'
+  physical: false
+vote:
+  display: '&#55FF00&lVote Key'
+  physical: false

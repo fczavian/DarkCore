@@ -1,0 +1,196 @@
+title: '★ Farm Shop <page>/<page_max>'
+size: 54
+navigation:
+  backButton:
+    slot: 49
+  prevPage:
+    slot: 48
+    material: RED_SHULKER_BOX
+    name: '&#FF0F0Fᴘʀᴇᴠɪᴏᴜs ᴘᴀɢᴇ'
+    lore: '&fClick to go previous page!'
+  nextPage:
+    slot: 50
+    material: LIME_SHULKER_BOX
+    name: '&#AAFB1Fɴᴇxᴛ ᴘᴀɢᴇ'
+    lore: '&fClick to go next page!'
+itemSlots: [10, 11, 12, 13, 14, 15, 16, 19, 20, 21, 22, 23, 24, 25, 28, 29, 30, 31, 32, 33, 34, 37, 38, 39, 40, 41, 42, 43]
+fillItem:
+  material: BLACK_STAINED_GLASS_PANE
+  name: ' '
+  slot: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 17, 18, 26, 27, 35, 36, 44, 45, 46, 47, 48, 49, 50, 51, 52, 53]
+items:
+  '1':
+    material: GLOW_BERRIES
+    name: '&fGlow Berries'
+    quantity: 1
+    buyPrice: 350.0
+    sellPrice: 25.0
+    serializedItem: H4sIAAAAAAAEAJPv5mAAARaGx0kJCWkPyjx1PHm8dbXOnTmfnCCw6XlCwimfRIHTZ894++p5+Whv9Dp/Ur/f30tX65SPblpagu85/bPaiQkJCSkMDNZ/Ol7YA40CAHOhSU5TAAAA
+  '2':
+    material: SWEET_BERRIES
+    name: '&fSweet Berries'
+    quantity: 1
+    buyPrice: 350.0
+    sellPrice: 25.0
+    serializedItem: H4sIAAAAAAAEAJPv5mAAARaGx0kJCWkPyjx1PHm8dbXOnTmfnCCw6XlCwimfRIHzZ894++p5+Whv1NLz99Xt9PfS1Trlo5uWluB7Tv+sdmJCQkIKA0N3WUiMA9AsAE2nbPpUAAAA
+  '3':
+    material: MELON
+    name: '&fMelon'
+    quantity: 1
+    buyPrice: 450.0
+    sellPrice: 40.0
+    serializedItem: H4sIAAAAAAAEAJPv5mAAARaGx0kJCWkPyjx1PHm8dbXOnTmfnCCw6XlCwimfxAfnz57x9tXz8tHeeMr37MnzyWkJvuf0z2onJiQkpDAwlJfZf7MAmgEAqiGb70wAAAA=
+  '4':
+    material: PUMPKIN
+    name: '&fPumpkin'
+    quantity: 1
+    buyPrice: 450.0
+    sellPrice: 40.0
+    serializedItem: H4sIAAAAAAAEAJPv5mAAARaGx0kJCWkPyjx1PHm8dbXOnTmfnCCw6XlCwimfRIEzZ894++p5+Whv1NI4q3vi3JnktATfc/pntRMTEhJSGBiWb2cRsgKaAgATPxHaTgAAAA==
+  '5':
+    material: BAMBOO_BLOCK
+    name: '&fBamboo Block'
+    quantity: 1
+    buyPrice: -1
+    sellPrice: 130.0
+    serializedItem: H4sIAAAAAAAEAJPv5mAAARaGx0kJCWkPyjx1PHm8dbXOnTmfnCCw6XlCwimfRIHTZ894++p5+Whv9PI643vqfL//qZP+59LSEnzP6Z/VTkxISEhhYNDxavhrDzQKAM7IOJNTAAAA
+  '6':
+    material: DRIED_KELP_BLOCK
+    name: '&fDried Kelp Block'
+    quantity: 1
+    buyPrice: -1
+    sellPrice: 140.0
+    serializedItem: H4sIAAAAAAAEAJPv5mAAARaGx0kJCWkPyjx1PHm8dbXOnTmfnCCw6XlCwimfxAmnzp7x9tXz8tHe6KV5yse387zfWc0O/1Mn/c+lpSX4ntM/q52YkJCQwsAwo+78amegcQDgJoqFVwAAAA==
+  '7':
+    material: POTATO
+    name: '&fPotato'
+    quantity: 1
+    buyPrice: 150.0
+    sellPrice: 45.0
+    serializedItem: H4sIAAAAAAAEAJPv5mAAARaGx0kJCWkPyjx1PHm8dbXOnTmfnCCw6XlCwimfRIETZ894++p5+Whv1Dqh76lzMj0twfec/lntxISEhBQGhowZHeGWQEMAzodXRU0AAAA=
+  '8':
+    material: WHEAT
+    name: '&fWheat'
+    quantity: 1
+    buyPrice: 150.0
+    sellPrice: 45.0
+    serializedItem: H4sIAAAAAAAEAJPv5mAAARaGx0kJCWkPyjx1PHm8dbXOnTmfnCCw6XlCwimfxAfnz57x9tXz8tHeqHXew1cnMS3B95z+We3EhISEFAaGdXu0YiyAZgAArJzY3EwAAAA=
+  '9':
+    material: SUGAR_CANE
+    name: '&fSugar Cane'
+    quantity: 1
+    buyPrice: 240.0
+    sellPrice: 90.0
+    serializedItem: H4sIAAAAAAAEAJPv5mAAARaGx0kJCWkPyjx1PHm8dbXOnTmfnCCw6XlCwimfRIGTZ894++p5+Whv1NLz9dfp8vc7452aluB7Tv+sdmJCQkIKA8NKvT3nbIEGAQCImLqEUQAAAA==
+  '10':
+    material: CACTUS
+    name: '&fCactus'
+    quantity: 1
+    buyPrice: 220.0
+    sellPrice: 80.0
+    serializedItem: H4sIAAAAAAAEAJPv5mAAARaGx0kJCWkPyjx1PHm8dbXOnTmfnCCw6XlCwimfRIETZ894++p5+Whv9PLz0dPUTUtL8D2nf1Y7MSEhIYWBIdR9wwJLoCEAAjrYbE0AAAA=
+  '11':
+    material: BAMBOO
+    name: '&fBamboo'
+    quantity: 1
+    buyPrice: 160.0
+    sellPrice: 45.0
+    serializedItem: H4sIAAAAAAAEAJPv5mAAARaGx0kJCWkPyjx1PHm8dbXOnTmfnCCw6XlCwimfRIETZ894++p5+Whv9PI643vqfHpagu85/bPaiQkJCSkMDD/VX72xBBoCADMBHE9NAAAA
+  '12':
+    material: KELP
+    name: '&fKelp'
+    quantity: 1
+    buyPrice: 120.0
+    sellPrice: 50.0
+    serializedItem: H4sIAAAAAAAEAJPv5mAAARaGx0kJCWkPyjx1PHm8dbXOnTmfnCCw6XlCwimfxAenz57x9tXz8tHeeMrvrGZCWoLvOf2z2okJCQkpDAz2cc+VzIFGAAC9nmxmSwAAAA==
+  '13':
+    material: CARROT
+    name: '&fCarrot'
+    quantity: 1
+    buyPrice: 150.0
+    sellPrice: 45.0
+    serializedItem: H4sIAAAAAAAEAJPv5mAAARaGx0kJCWkPyjx1PHm8dbXOnTmfnCCw6XlCwimfRIETZ894++p5+Whv9PLT0Tqln5iW4HtO/6x2YkJCQgoDg5hJmaol0BAA9JploE0AAAA=
+  '14':
+    material: BEETROOT
+    name: '&fBeetroot'
+    quantity: 1
+    buyPrice: 100.0
+    sellPrice: 20.0
+    serializedItem: H4sIAAAAAAAEAJPv5mAAARaGx0kJCWkPyjx1PHm8dbXOnTmfnCCw6XlCwimfRIFTZ894++p5+Whv9PLy1dU8dV4/MS3B95z+We3EhISEFAYGj5ZNN62BxgAANVhMR08AAAA=
+  '15':
+    material: WHEAT_SEEDS
+    name: '&fWheat Seeds'
+    quantity: 1
+    buyPrice: 50.0
+    sellPrice: 5.0
+    serializedItem: H4sIAAAAAAAEAJPv5mAAARaGx0kJCWkPyjx1PHm8dbXOnTmfnCCw6XlCwimfRIGzZ894++p5+Whv1Drv4avTqe/n66uZlpbge07/rHZiQkJCCgND/LZH2XZAkwDXpm8YUgAAAA==
+  '16':
+    material: BEETROOT_SEEDS
+    name: '&fBeetroot Seeds'
+    quantity: 1
+    buyPrice: 50.0
+    sellPrice: 5.0
+    serializedItem: H4sIAAAAAAAEAJPv5mAAARaGx0kJCWkPyjx1PHm8dbXOnTmfnCCw6XlCwimfxAknzp7x9tXz8tHe6OXlq6t56rx+p76fr69mWlqC7zn9s9qJCQkJKQwM2mnhwo5AwwDMXEYEVQAAAA==
+  '17':
+    material: MELON_SEEDS
+    name: '&fMelon Seeds'
+    quantity: 1
+    buyPrice: 100.0
+    sellPrice: 10.0
+    serializedItem: H4sIAAAAAAAEAJPv5mAAARaGx0kJCWkPyjx1PHm8dbXOnTmfnCCw6XlCwimfRIGzZ894++p5+WhvPOV79uT5bn0/X1/NtLQE33P6Z7UTExISUhgYbpbE+dkBTQIAdSXtiVIAAAA=
+  '18':
+    material: PUMPKIN_SEEDS
+    name: '&fPumpkin Seeds'
+    quantity: 1
+    buyPrice: 100.0
+    sellPrice: 10.0
+    serializedItem: H4sIAAAAAAAEAJPv5mAAARaGx0kJCWkPyjx1PHm8dbXOnTmfnCCw6XlCwimfRIHzZ894++p5+Whv1NI4q3vi3JlufT9fX820tATfc/pntRMTEhJSGBjkZJ6UOADNAgDGR3QmVAAAAA==
+  '19':
+    material: BROWN_MUSHROOM
+    name: '&fBrown Mushroom'
+    quantity: 1
+    buyPrice: 100.0
+    sellPrice: 10.0
+    serializedItem: H4sIAAAAAAAEAJPv5mAAARaGx0kJCWkPyjx1PHm8dbXOnTmfnCCw6XlCwimfxAknzp7x9tXz8tHe6KV1Sv9893ld3XMap86fT01L8D2nf1Y7MSEhIYWB4RdrbaMj0DAA6Z+GKlUAAAA=
+  '20':
+    material: RED_MUSHROOM
+    name: '&fRed Mushroom'
+    quantity: 1
+    buyPrice: 100.0
+    sellPrice: 10.0
+    serializedItem: H4sIAAAAAAAEAJPv5mAAARaGx0kJCWkPyjx1PHm8dbXOnTmfnCCw6XlCwimfRIHTZ894++p5+Whv1PLy7Tyvq3tO49T586lpCb7n9M9qJyYkJKQwMPRVprywBxoFAOBZZUpTAAAA
+  '21':
+    material: HAY_BLOCK
+    name: '&fHay Block'
+    quantity: 1
+    buyPrice: 1350.0
+    sellPrice: 400.0
+    serializedItem: H4sIAAAAAAAEAJPv5mAAARaGx0kJCWkPyjx1PHm8dbXOnTmfnCCw6XlCwimfRIFzZ894++p5+WhvPOWxpsf/1En/c2lpCb7n9M9qJyYkJKQwMNxmD8u3AZoDAGGycQJQAAAA
+  '24':
+    material: OAK_SAPLING
+    name: '&fOak Sapling'
+    quantity: 1
+    buyPrice: 100.0
+    sellPrice: -1
+    serializedItem: H4sIAAAAAAAEAJPv5mAAARaGx0kJCWkPyjx1PHm8dbXOnTmfnCCw6XlCwimfRIGzZ894++p5+WhvPOV/pk/fT+fEyTPe6WkJvuf0z2onJiQkpDAwqC96/NYOaBIAjjt/LFIAAAA=
+  '25':
+    material: SPRUCE_SAPLING
+    name: '&fSpruce Sapling'
+    quantity: 1
+    buyPrice: 100.0
+    sellPrice: -1
+    serializedItem: H4sIAAAAAAAEAJPv5mAAARaGx0kJCWkPyjx1PHm8dbXOnTmfnCCw6XlCwimfxAknzp7x9tXz8tHeqKWnoeXr16vvp3Pi5Bnv9LQE33P6Z7UTExISUhgYzvFd+eYINAwATLynAVUAAAA=
+  '30':
+    material: CHERRY_SAPLING
+    name: '&fCherry Sapling'
+    quantity: 1
+    buyPrice: 100.0
+    sellPrice: -1
+    serializedItem: H4sIAAAAAAAEAJPv5mAAARaGx0kJCWkPyjx1PHm8dbXOnTmfnCCw6XlCwimfxAknzp7x9tXz8tHe6HXOQ1drVY++n86Jk2e809MSfM/pn9VOTEhISGFgMF8zQc0RaBgAY/3OkVUAAAA=
+  '31':
+    material: PALE_OAK_SAPLING
+    name: '&fPale Oak Sapling'
+    quantity: 1
+    buyPrice: 100.0
+    sellPrice: -1
+    serializedItem: H4sIAAAAAAAEAJPv5mAAARaGx0kJCWkPyjx1PHm8dbXOnTmfnCCw6XlCwimfxAmnzp7x9tXz8tHeqOVxxrP3vP+ZPn0/nRMnz3inpyX4ntM/q52YkJCQwsCgxfHc1hloHAA8JM6xVwAAAA==

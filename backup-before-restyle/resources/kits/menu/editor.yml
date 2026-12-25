@@ -1,0 +1,31 @@
+title: "★ Editing %kit%"
+size: 54
+
+items:
+  background:
+    mat: GRAY_STAINED_GLASS_PANE
+    name: "&f"
+    slots: "45,46,47,48,50,51,52,53"
+
+  save-button:
+    mat: LIME_DYE
+    name: "&a&lSave Changes"
+    slot: 49
+    lore:
+      - "&7Click here to save this kit."
+    action: "SAVE"
+
+  cancel-button:
+    mat: RED_DYE
+    name: "&c&lCancel"
+    slot: 53
+    lore:
+      - "&7Click here to close without saving."
+    action: "CANCEL"
+
+  armor-slots:
+    helmet: 36
+    chestplate: 37
+    leggings: 38
+    boots: 39
+    offhand: 40

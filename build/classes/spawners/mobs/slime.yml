@@ -1,0 +1,15 @@
+mob-type: SLIME
+material: SPAWNER
+name: '&#FF003Eѕʟɪᴍᴇ ѕᴘᴀᴡɴᴇʀ'
+production:
+  interval: 10
+  max-slots: 45
+drops:
+  slime_ball:
+    material: SLIME_BALL
+    amount: 2
+    chance: 100
+    sell-price: 1.0
+exp:
+  amount: 4
+  max: 150

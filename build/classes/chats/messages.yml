@@ -1,0 +1,39 @@
+# DarkCore Chats - Messages
+# Colours: & codes and &#RRGGBB hex. Prefix is prepended automatically to the
+# messages below that use it -- do NOT write it into the string yourself.
+prefix: "&b&lCHAT &7▶"
+general:
+  players-only: "&fThis command can only be used by players!"
+cooldown:
+  blocked: "&fPlease wait &b{remaining}s &fbefore chatting again!"
+flood-detection:
+  blocked: "&fYou are sending messages too fast. Please slow down!"
+filter:
+  blocked: "&fYour message contains a blocked word!"
+anti-ad:
+  blocked: "&fAdvertising is not allowed on this server!"
+staffchat:
+  toggled-on: "&b&lSTAFF CHAT &aenabled&r"
+  toggled-off: "&b&lSTAFF CHAT &cdisabled&r"
+  no-permission: "&fYou don't have permission to use staff chat!"
+msg:
+  no-target: "&fUsage: /msg <player> <message>"
+  player-not-found: "&fPlayer &b{player}&f is not online!"
+  self-msg: "&fYou cannot send a message to yourself!"
+  msg-toggled: "&b{player} &fhas their private messages toggled off!"
+  reply-usage: "&fUsage: /reply <message>"
+  reply-no-sender: "&fYou have no one to reply to!"
+  reply-offline: "&b{player} &fis no longer online!"
+  pm-cooldown: "&fPlease wait &b{remaining}s &fbefore sending another message!"
+# 'on'/'off' must stay in quotes: unquoted, YAML reads them as true/false.
+togglemsg:
+  'on': "&fPrivate messages &benabled&f. You will now receive /msg."
+  'off': "&fPrivate messages &bdisabled&f. Use /togglemsg to re-enable."
+togglechat:
+  'on': "&fPublic chat is now &bvisible!"
+  'off': "&fPublic chat &bhidden!"
+mutechat:
+  muted: "&fPublic chat has been &bmuted &fby &b{player}"
+  unmuted: "&fPublic chat has been &bunmuted &fby &b{player}"
+  blocked: "&fPublic chat is currently muted by an admin!"
+  no-permission: "&fYou don't have permission to mute/unmute chat!"

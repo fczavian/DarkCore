@@ -1,0 +1,23 @@
+mob-type: SPIDER
+material: SPAWNER
+name: '&#FF003Eѕᴘɪᴅᴇʀ ѕᴘᴀᴡɴᴇʀ'
+lore:
+  - '&7Place this to spawn Spiders virtually!'
+  - '&7Right-click to open its GUI.'
+production:
+  interval: 10
+  max-slots: 45
+drops:
+  string:
+    material: STRING
+    amount: 2
+    chance: 100
+    sell-price: 0.5
+  spider_eye:
+    material: SPIDER_EYE
+    amount: 1
+    chance: 20
+    sell-price: 1.0
+exp:
+  amount: 3
+  max: 150

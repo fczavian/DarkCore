@@ -1,0 +1,201 @@
+# +-------------------------------------------------------------+
+
+# |                     Gear Shop                               |
+
+# |  title   -- GUI title                                        |
+
+# |  size    -- 9 / 18 / 27 / 36 / 45 / 54                      |
+
+# |  The last row is always the navigation row.                 |
+
+# |  Items fill from slot 0 and paginate automatically.         |
+
+# +-------------------------------------------------------------+
+
+# Optional permission required to open this shop category.
+# Leave empty (or remove) to allow everyone access.
+# Example: permission: "darkcore.shop.gear"
+permission: ''
+title: '★ Gear Shop <page>/<page_max>'
+size: 36
+navigation:
+  backButton:
+    slot: 31
+  prevPage:
+    slot: 48
+    material: RED_SHULKER_BOX
+    name: '&#FF0F0Fᴘʀᴇᴠɪᴏᴜs ᴘᴀɢᴇ'
+    lore: '&fClick to go previous page!'
+  nextPage:
+    slot: 50
+    material: LIME_SHULKER_BOX
+    name: '&#AAFB1Fɴᴇxᴛ ᴘᴀɢᴇ'
+    lore: '&fClick to go next page!'
+# Defines which slots items are placed into, in order.
+
+# When all slots are occupied a new page is created automatically.
+
+# Remove or comment out to use all content slots (0 to size-10).
+itemSlots:
+- 10
+- 11
+- 12
+- 13
+- 14
+- 15
+- 16
+- 19
+- 20
+- 21
+- 22
+- 23
+- 24
+- 25
+# Optional fill item -- uncomment to add a glass-pane background.
+
+# Supports slot: [list] to fill only specific slots (border style).
+
+# Leave commented out for a clean empty-slot look.
+fillItem:
+  material: BLACK_STAINED_GLASS_PANE
+  name: ' '
+  slot:
+  - 0
+  - 1
+  - 2
+  - 3
+  - 4
+  - 5
+  - 6
+  - 7
+  - 8
+  - 9
+  - 17
+  - 18
+  - 26
+  - 27
+  - 35
+  - 36
+  - 24
+  - 25
+  - 28
+  - 29
+  - 30
+  - 31
+  - 32
+  - 33
+  - 34
+# -- Items ------------------------------------------------------
+
+# buyPrice    -- cost per purchase unit
+
+# sellPrice   -- 0 to disable selling
+
+# quantity    -- items given per single purchase
+
+# potionType  -- SPEED / STRENGTH / HEALING / FIRE_RESISTANCE / NIGHT_VISION ...
+
+#               (only for POTION / SPLASH_POTION materials)
+
+# potionLevel   -- 1 = level I (default), 2 = level II, 3 = level III ...
+
+# enchantments  -- [SHARPNESS:5, FIRE_ASPECT:2]  (any Minecraft enchantment)
+items:
+  '1':
+    material: Enchanting_table
+    name: '&fEnchanting Table'
+    quantity: 1
+    buyPrice: 5000.0
+    sellPrice: 1000
+    serializedItem: H4sIAAAAAAAEAJPv5mAAARaGx0kJCWkPyjx1PHm8dbXOnTmfnCCw6XlCwimfxAmnzp7x9tXz8tHe6HXW+5zHGe2TZ7z79T19TnmmpiX4ntM/q52YkJCQwsAQc2vqJWegcQB/8e6fVwAAAA==
+  '2':
+    material: BOOKSHELF
+    name: '&fBookshelf'
+    quantity: 1
+    buyPrice: 500.0
+    sellPrice: 50.0
+    serializedItem: H4sIAAAAAAAA/5Pv5mAAg/+PkxIS0h6Ueep48njrap07cz45QWDT84SEUz6JAufOnvH21fPy0d7oder8eb1zHmc9k9MSfM/pn9VOTEhISGFgsA77aWYDNAYAs8v1F1AAAAA=
+  '3':
+    material: firework_rocket
+    name: '&fFirework Rocket'
+    quantity: 1
+    buyPrice: 500.0
+    sellPrice: 100
+    serializedItem: H4sIAAAAAAAEAJPv5mAAARaGx0kJCWkPyjx1PHm8dbXOnTmfnCCw6XlCwimfxAlnzp7x9tXz8tHe6HVax0v3vP6pPv1T/uf8dBPTEnzP6Z/VTkxISEhhYPhpPa/eCWgaADCZHJ5WAAAA
+  '4':
+    material: ENDER_CHEST
+    name: '&fEnder Chest'
+    quantity: 1
+    buyPrice: 2500.0
+    sellPrice: 500
+    serializedItem: H4sIAAAAAAAEAJPv5mAAARaGx0kJCWkPyjx1PHm8dbXOnTmfnCCw6XlCwimfRIGzZ894++p5+Whv9Drr7anb5X/OQ1cvMS3B95z+We3EhISEFAYGNX9LdTugSQBPowggUgAAAA==
+  '5':
+    material: TOTEM_OF_UNDYING
+    name: '&fTotem Of Undying'
+    quantity: 1
+    buyPrice: 1500.0
+    sellPrice: 100
+    serializedItem: H4sIAAAAAAAEAJPv5mAAARaGx0kJCWkPyjx1PHm8dbXOnTmfnCCw6XlCwimfxAmnzp7x9tXz8tHeqHVS3/Ns73n/bv2z3ivPnPFOT0vwPad/VjsxISEhhYHBSate0hloHAAZ9q6aVwAAAA==
+  '6':
+    material: ENDER_PEARL
+    name: '&fEnder Pearl'
+    quantity: 1
+    buyPrice: 300.0
+    sellPrice: 25
+    serializedItem: H4sIAAAAAAAEAJPv5mAAARaGx0kJCWkPyjx1PHm8dbXOnTmfnCCw6XlCwimfRIGzZ894++p5+Whv9Drr7anbpe/hq3MqMS3B95z+We3EhISEFAaG6hvNJ+2AJgEAtmLpBVIAAAA=
+  '7':
+    material: WIND_CHARGE
+    name: '&fWind Charge'
+    quantity: 1
+    buyPrice: 850.0
+    sellPrice: 85
+    serializedItem: H4sIAAAAAAAEAJPv5mAAARaGx0kJCWkPyjx1PHm8dbXOnTmfnCCw6XlCwimfRIGzZ894++p5+Whv1Dp/xrvT/5yHjpd/alqC7zn9s9qJCQkJKQwMoqLLTeyAJgEAqy3+2VIAAAA=
+  '8':
+    material: EXPERIENCE_BOTTLE
+    name: '&fExperience Bottle'
+    quantity: 1
+    buyPrice: 250.0
+    sellPrice: 100
+    serializedItem: H4sIAAAAAAAEAJPv5mAAARaGx0kJCWkPyjx1PHm8dbXOnTmfnCCw6XlCwimfxAnnzp7x9tXz8tHe6LVWw0P3lM9Zb79e/1P6mic9U9MSfM/pn9VOTEhISGFg2Kg58bsL0DwAo1xgFVgAAAA=
+  '9':
+    material: RESPAWN_ANCHOR
+    name: '&fRespawn Anchor'
+    quantity: 1
+    buyPrice: 600.0
+    sellPrice: 100
+    serializedItem: H4sIAAAAAAAEAJPv5mAAARaGx0kJCWkPyjx1PHm8dbXOnTmfnCCw6XlCwimfxAknzp7x9tXz8tHeqOWlq+ehc77b/4z3uRP6SWkJvuf0z2onJiQkpDAwTPu5IswRaBgABnrQglUAAAA=
+  '10':
+    material: GLOWSTONE
+    name: '&fGlowstone'
+    quantity: 1
+    buyPrice: 300.0
+    sellPrice: 25
+    serializedItem: H4sIAAAAAAAEAJPv5mAAARaGx0kJCWkPyjx1PHm8dbXOnTmfnCCw6XlCwimfRIFzZ894++p5+Whv9Dp/Ul9f7+R579S0BN9z+me1ExMSElIYGOyv/wi3AZoDAJxK+65QAAAA
+  '11':
+    material: OBSIDIAN
+    name: '&fObsidian'
+    quantity: 1
+    buyPrice: 450.0
+    sellPrice: 50
+    serializedItem: H4sIAAAAAAAEAJPv5mAAARaGx0kJCWkPyjx1PHm8dbXOnTmfnCCw6XlCwimfRIFTZ894++p5+WhvPOWvdc7npM+Z5LQE33P6Z7UTExISUhgYCrdtrrQGGgMAJtxhAE8AAAA=
+  '12':
+    material: END_CRYSTAL
+    name: '&fEnd Crystal'
+    quantity: 1
+    buyPrice: 650.0
+    sellPrice: 50
+    serializedItem: H4sIAAAAAAAEAJPv5mAAARaGx0kJCWkPyjx1PHm8dbXOnTmfnCCw6XlCwimfRIGzZ894++p5+Whv9Drr3emvt0pHz/NMYlqC7zn9s9qJCQkJKQwMWhsnHLQDmgQA+teiNVIAAAA=
+  '13':
+    material: SHULKER_BOX
+    name: '&fShulker Box'
+    quantity: 1
+    buyPrice: 15000.0
+    sellPrice: -1
+    serializedItem: H4sIAAAAAAAEAJPv5mAAARaGx0kJCWkPyjx1PHm8dbXOnTmfnCCw6XlCwimfRIGzZ894++p5+Whv1Dqncfakn26X/6n1CWkJvuf0z2onJiQkpDAwqB77GG8HNAkA0GxsK1IAAAA=
+  '14':
+    material: water_bucket
+    name: '&fWater'
+    quantity: 1
+    buyPrice: 500.0
+    sellPrice: 100
+    serializedItem: H4sIAAAAAAAEAJPv5mAAARaGx0kJCWkPyjx1PHm8dbXOnTmfnCCw6XlCwimfRIHTZ894++p5+Whv1PLX8dTt8tfyPeenm5iW4HtO/6x2YkJCQgoDw/7MAxfsgUYBAObtPSFTAAAA

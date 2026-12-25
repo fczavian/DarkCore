@@ -1,0 +1,142 @@
+# ==================================================
+#       DarkCore - Kits Menu
+# ==================================================
+# /kits opens the category hub (Free Kits / Donator Kits). Left-click a kit to claim it,
+# right-click to preview it. The close button (back) closes the menu.
+#
+# Kit lore is built from "kit-lore" below:
+#   %info%      -> the kit's own "info" lines (one lore line each)
+#   %color%     -> the kit's colour (also used to dye leather armour)
+#   %cooldown%  -> the kit's cooldown from kit.yml, e.g. "7 Days"
+#   %status%    -> one of the "status" lines, depending on the viewer
+# Operators (and darkcore.kits.cooldown.bypass) always see "available" and have no cooldown.
+
+title: "ᴋɪᴛѕ"
+size: 27
+open-category: ""
+
+filler:
+  enabled: true
+  mat: BLACK_STAINED_GLASS_PANE
+  name: " "
+
+kit-lore:
+  - '&7Description'
+  - ''
+  - '%color%Information:'
+  - '&f%info%'
+  - ''
+  - '%color%⌚ &fCooldown: %color%%status%'
+  - ''
+  - '&#FFDE00★ Click &fto Claim'
+  - '&#FFDE00★ Right Click &fto Preview'
+
+status:
+  available: 'Ready!'
+  cooldown: '&#FF9B00%time%'
+  no-permission: '&#FF4D4DNo Access'
+  missing: '&cNot set up yet'
+
+cooldown-none: 'None'
+
+back:
+  slot: 22
+  mat: BARRIER
+  name: '&#FF003Eʙᴀᴄᴋ'
+  lore:
+    - '&fClick to go back'
+
+categories:
+  free:
+    slot: 11
+    mat: DIAMOND_HELMET
+    name: '&#35F6F6Free Kits'
+    lore:
+      - '&7Description'
+      - ''
+      - '&#35F6F6Information:'
+      - '&fKits every player can earn'
+      - '&fby playing or boosting!'
+      - ''
+      - '&#FFDE00★ Click &fto Open'
+    title: "ғʀᴇᴇ ᴋɪᴛѕ"
+    size: 27
+    kits:
+      starter:
+        kit: starter
+        slot: 12
+        mat: LEATHER_CHESTPLATE
+        color: '#FFFFFF'
+        name: '&f&lSTARTER KIT'
+        info:
+          - 'A kit to get you started'
+          - 'on DarkMC Survival'
+      booster:
+        kit: booster
+        slot: 13
+        mat: LEATHER_CHESTPLATE
+        color: '#E406FB'
+        name: '&#E406FB&lBOOSTER KIT'
+        info:
+          - 'Boost our Discord server'
+          - 'to unlock this kit'
+      media:
+        kit: media
+        slot: 14
+        mat: LEATHER_CHESTPLATE
+        color: '#9C60FF'
+        name: '&#9C60FF&lMEDIA KIT'
+        info:
+          - 'An exclusive kit for our'
+          - 'media creators'
+  donator:
+    slot: 15
+    mat: NETHERITE_HELMET
+    name: '&#FF3B3BDonator Kits'
+    lore:
+      - '&7Description'
+      - ''
+      - '&#FF3B3BInformation:'
+      - '&fSpear and mace kits for'
+      - '&fstore ranks, see /ranks'
+      - ''
+      - '&#FFDE00★ Click &fto Open'
+    title: "ᴅᴏɴᴀᴛᴏʀ ᴋɪᴛѕ"
+    size: 27
+    kits:
+      slayer:
+        kit: slayer
+        slot: 11
+        mat: CHAINMAIL_CHESTPLATE
+        color: '#6EC8E6'
+        name: '&#6EC8E6&lSLAYER KIT'
+        info:
+          - 'A spear and mace kit for'
+          - 'players with the Slayer rank'
+      badshah:
+        kit: badshah
+        slot: 12
+        mat: IRON_CHESTPLATE
+        color: '#E3BD5D'
+        name: '&#E3BD5D&lBADSHAH KIT'
+        info:
+          - 'A spear and mace kit for'
+          - 'players with the Badshah rank'
+      dominator:
+        kit: dominator
+        slot: 14
+        mat: DIAMOND_CHESTPLATE
+        color: '#B48CFF'
+        name: '&#B48CFF&lDOMINATOR KIT'
+        info:
+          - 'A spear and mace kit for'
+          - 'players with the Dominator rank'
+      darkemperor:
+        kit: darkemperor
+        slot: 15
+        mat: NETHERITE_CHESTPLATE
+        color: '#FF0000'
+        name: '&#FF0000&lDARK EMPEROR KIT'
+        info:
+          - 'The ultimate kit for players'
+          - 'with the Dark Emperor rank'

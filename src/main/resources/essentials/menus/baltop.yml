@@ -1,0 +1,72 @@
+# +-------------------------------------------------------------+
+# |                  /baltop -- Money Leaderboard GUI            |
+# +-------------------------------------------------------------+
+# Shows the top players by "money" balance, one player-head per entry (using their real skin).
+# Placeholders available in title / entryName / entryLore / button name+lore:
+#   %page%  %pages%  %rank%  %player%  %balance%
+
+size: 54
+title: "ᴛᴏᴘ ʙᴀʟᴀɴᴄᴇ (%page%/%pages%)"
+
+fillItem:
+  material: BLACK_STAINED_GLASS_PANE
+  name: " "
+
+# Slots where the ranked player heads are placed, top-to-bottom left-to-right. How many fit
+# here decides entries-per-page -- 28 slots below x 100 max leaderboard size = 4 pages.
+itemSlots:
+  - 10
+  - 11
+  - 12
+  - 13
+  - 14
+  - 15
+  - 16
+  - 19
+  - 20
+  - 21
+  - 22
+  - 23
+  - 24
+  - 25
+  - 28
+  - 29
+  - 30
+  - 31
+  - 32
+  - 33
+  - 34
+  - 37
+  - 38
+  - 39
+  - 40
+  - 41
+  - 42
+  - 43
+
+entryName: "&e#%rank% &f%player%"
+entryLore:
+  - "&7Balance: &a%balance%"
+
+previousButton:
+  slot: 48
+  material: ARROW
+  name: "&#FF0F0Fᴘʀᴇᴠɪᴏᴜs ᴘᴀɢᴇ"
+  lore:
+    - "&fClick to go previous page!"
+
+# The middle button is your own player head, showing your own rank/position and balance.
+pageButton:
+  slot: 49
+  material: PLAYER_HEAD
+  name: "&#FF003E%viewer%"
+  lore:
+    - "&fYour Position: &e#%viewerRank%"
+    - "&fYour Balance: &a%viewerBalance%"
+
+nextButton:
+  slot: 50
+  material: ARROW
+  name: "&#AAFB1Fɴᴇxᴛ ᴘᴀɢᴇ"
+  lore:
+    - "&fClick to go next page!"

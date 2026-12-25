@@ -1,0 +1,52 @@
+# ------------------------------------
+#   DarkCore AutoFarm
+#
+#   Inside the WorldGuard region(s) below:
+#     - wheat and potatoes are harvested straight into the player's inventory and replant
+#       themselves, and grow much faster than normal
+#     - melons give slices straight to the inventory and grow back after "regrow-seconds"
+#
+#   Set it up: make a WorldGuard region called "autofarm" around your farm
+#   (//wand, select, /rg define autofarm), plant the crops / place the melons, done.
+# ------------------------------------
+enabled: true
+
+regions:
+  - "autofarm"
+
+harvest:
+  give-directly-to-inventory: true
+  auto-replant: true
+
+growth:
+  # Every 30 ticks (1.5s) each crop grows one stage: wheat/potatoes are fully grown in ~10s.
+  interval-ticks: 30
+  amount-per-cycle: 1
+
+crops:
+  WHEAT:
+    item: WHEAT
+    min: 1
+    max-extra: 0
+    bonus-item: WHEAT_SEEDS
+    bonus-chance: 0.5
+    bonus-amount: 1
+  POTATOES:
+    item: POTATO
+    min: 1
+    max-extra: 2
+    bonus-item: POISONOUS_POTATO
+    bonus-chance: 0.02
+    bonus-amount: 1
+  MELON:
+    item: MELON_SLICE
+    min: 3
+    max-extra: 4
+    # melons have no growth stages: the block comes back this many seconds after harvest
+    regrow-seconds: 5
+
+messages:
+  prefix: "&#90FB00&lAUTOFARM &7▶ "
+  no-permission: "&#90FB00&lAUTOFARM &8» &fYou don't have permission to do that."
+  reloaded: "&#90FB00&lAUTOFARM &8» &fAutoFarm config reloaded."
+  usage: "&#90FB00&lAUTOFARM &8» &fUsage: &#9BF6A0/autofarm reload"

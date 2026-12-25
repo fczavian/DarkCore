@@ -1,0 +1,810 @@
+name: DarkCore
+version: 1.0.0
+main: me.better.darkcore.DarkCore
+api-version: '1.21.11'
+folia-supported: true
+author: betterspider
+loadbefore:
+- DeluxeMenus
+- BetterTeams
+- SuperbVote
+- AxKoth
+- TAB
+softdepend:
+- Vault
+- GriefPrevention
+- WorldGuard
+- PlaceholderAPI
+commands:
+  darkcore:
+    description: Main DarkCore command.
+    usage: /darkcore reload [module]
+    permission: darkcore.reload
+    aliases:
+    - dc
+  auctionhouse:
+    description: Open the auction house.
+    usage: /ah [sell|myitems|search|claimall]
+    aliases:
+    - ah
+    - auction
+  clearlag:
+    description: Manage the entity clear-lag task.
+    usage: /clearlag [clear|reload]
+    permission: clearlag.admin
+  discord:
+    description: Get the Discord invite link.
+    usage: /discord
+  store:
+    description: Get the store link.
+    usage: /store
+  ip:
+    description: Get the server IP.
+    usage: /ip
+    aliases:
+    - serverip
+  msg:
+    description: Send a private message.
+    usage: /msg <player> <message>
+    aliases:
+    - tell
+    - w
+    - pm
+  reply:
+    description: Reply to the last player who messaged you.
+    usage: /reply <message>
+    aliases:
+    - r
+  togglemsg:
+    description: Toggle whether you receive private messages.
+    usage: /togglemsg
+  togglechat:
+    description: Toggle whether you see public chat.
+    usage: /togglechat
+  staffchat:
+    description: Toggle persistent staff chat mode.
+    usage: /staffchat
+    permission: darkcore.chats.staffchat
+    aliases:
+    - sc
+  mutechat:
+    description: Mute or unmute public chat.
+    usage: /mutechat
+    permission: darkcore.chats.mutechat
+  chatcolor:
+    description: Open the chat color cosmetic selector.
+    usage: /chatcolor
+  tag:
+    description: Open the tag cosmetic selector.
+    usage: /tag
+  crate:
+    description: Manage crates.
+    usage: /crate <create|delete|setlocation|removelocation|additem|removeitem|setkey|removekey|setpreview|removepreview|preview|open|list|reload>
+      ...
+    permission: darkcore.crate.admin
+  key:
+    description: Check your crate keys.
+    usage: /key balance
+  coinflip:
+    description: Coinflip against other players.
+    usage: /coinflip <create <amount>|cancel|menu>
+    aliases:
+    - cf
+  tpa:
+    description: Request to teleport to a player.
+    usage: /tpa <player>
+    permission: darkcore.essentials.tpa
+  tpahere:
+    description: Request a player teleport to you.
+    usage: /tpahere <player>
+    permission: darkcore.essentials.tpa
+  tpaccept:
+    description: Accept a pending teleport request.
+    usage: /tpaccept
+    permission: darkcore.essentials.tpa
+  tpdeny:
+    description: Deny a pending teleport request.
+    usage: /tpdeny
+    permission: darkcore.essentials.tpa
+  tptoggle:
+    description: Toggle whether you accept teleport requests.
+    usage: /tptoggle
+    permission: darkcore.essentials.tptoggle
+  tp:
+    description: Teleport to a player, or one player to another.
+    usage: /tp <player> [target]
+    permission: darkcore.essentials.tp
+  tphere:
+    description: Teleport a player to you.
+    usage: /tphere <player>
+    permission: darkcore.essentials.tp
+  tpall:
+    description: Teleport all online players to you.
+    usage: /tpall
+    permission: darkcore.essentials.tp
+  back:
+    description: Teleport to your previous location.
+    usage: /back
+    permission: darkcore.essentials.back
+  spawn:
+    description: Teleport to spawn.
+    usage: /spawn
+    permission: darkcore.essentials.spawn
+  setspawn:
+    description: Set the server spawn location.
+    usage: /setspawn
+    permission: darkcore.essentials.setspawn
+  otp:
+    description: Teleport to a player's last known (offline) location.
+    usage: /otp <player>
+    permission: darkcore.essentials.otp
+  world:
+    description: Teleport to another world's spawn (optionally for another player).
+    usage: /world <world> [player]
+    permission: darkcore.essentials.world
+  worlds:
+    description: List, teleport to and create worlds.
+    usage: /worlds [list | tp <world> [player] | create <name> <normal|flat|void|nether|end|amplified> [seed] | load <name> [type] | unload <name> | delete <name> confirm | paste <world> <schematic> [x y z] [center]]
+    permission: darkcore.essentials.world
+  warp:
+    description: Teleport to a warp.
+    usage: /warp <name>
+    permission: darkcore.essentials.warp
+  setwarp:
+    description: Create a warp at your location.
+    usage: /setwarp <name>
+    permission: darkcore.essentials.setwarp
+  delwarp:
+    description: Delete a warp.
+    usage: /delwarp <name>
+    permission: darkcore.essentials.setwarp
+  ban:
+    description: Permanently ban a player.
+    usage: /ban <player> [reason]
+    permission: darkcore.punishment.ban
+  tempban:
+    description: Temporarily ban a player.
+    usage: /tempban <player> <duration> [reason]
+    permission: darkcore.punishment.tempban
+  unban:
+    description: Unban a player.
+    usage: /unban <player>
+    permission: darkcore.punishment.unban
+  banip:
+    description: Ban an IP address.
+    usage: /banip <ip|player> [reason]
+    permission: darkcore.punishment.banip
+  unbanip:
+    description: Unban an IP address.
+    usage: /unbanip <ip|player>
+    permission: darkcore.punishment.unbanip
+  banlist:
+    description: List all banned players.
+    usage: /banlist
+    permission: darkcore.punishment.banlist
+  checkban:
+    description: Check a player's ban status.
+    usage: /checkban <player>
+    permission: darkcore.punishment.checkban
+  mute:
+    description: Permanently mute a player.
+    usage: /mute <player> [reason]
+    permission: darkcore.punishment.mute
+  tempmute:
+    description: Temporarily mute a player.
+    usage: /tempmute <player> <duration> [reason]
+    permission: darkcore.punishment.tempmute
+  unmute:
+    description: Unmute a player.
+    usage: /unmute <player>
+    permission: darkcore.punishment.unmute
+  mutelist:
+    description: List all muted players.
+    usage: /mutelist
+    permission: darkcore.punishment.mutelist
+  checkmute:
+    description: Check a player's mute status.
+    usage: /checkmute <player>
+    permission: darkcore.punishment.checkmute
+  warn:
+    description: Warn a player.
+    usage: /warn <player> [reason]
+    permission: darkcore.punishment.warn
+  unwarn:
+    description: Remove a player's most recent warning.
+    usage: /unwarn <player>
+    permission: darkcore.punishment.unwarn
+  warnlist:
+    description: List a player's warnings.
+    usage: /warnlist <player>
+    permission: darkcore.punishment.warnlist
+  checkwarn:
+    description: Check a player's warning count.
+    usage: /checkwarn <player>
+    permission: darkcore.punishment.checkwarn
+  kick:
+    description: Kick a player.
+    usage: /kick <player> [reason]
+    permission: darkcore.punishment.kick
+  kickall:
+    description: Kick all online players.
+    usage: /kickall [reason]
+    permission: darkcore.punishment.kickall
+  alts:
+    description: List a player's known alt accounts (shared IP).
+    usage: /alts <player>
+    permission: darkcore.punishment.alts
+    aliases:
+    - dupeip
+  online:
+    description: Show how many players are online and who they are.
+    usage: /online
+    aliases:
+    - players
+    permission: darkcore.essentials.online
+  hat:
+    description: Wear the item in your hand.
+    usage: /hat
+    permission: darkcore.essentials.hat
+  enderchest:
+    description: Open your ender chest.
+    usage: /enderchest
+    aliases:
+    - endchest
+    - ec
+    permission: darkcore.essentials.enderchest
+  feed:
+    description: Restore hunger.
+    usage: /feed [player]
+    permission: darkcore.essentials.utility
+  heal:
+    description: Restore health.
+    usage: /heal [player]
+    permission: darkcore.essentials.utility
+  clearinventory:
+    description: Clear an inventory.
+    usage: /clearinventory [player]
+    aliases:
+    - ci
+    - clearinv
+    permission: darkcore.essentials.utility
+  whois:
+    description: View detailed information about a player.
+    usage: /whois <player>
+    permission: darkcore.essentials.utility
+  repair:
+    description: Repair the item in your hand.
+    usage: /repair
+    permission: darkcore.essentials.utility
+  repairall:
+    description: Repair every repairable item in your inventory.
+    usage: /repairall
+    permission: darkcore.essentials.utility
+  gamemode:
+    description: Change gamemode.
+    usage: /gamemode <mode> [player]
+    aliases:
+    - gm
+    permission: darkcore.essentials.gamemode.survival;darkcore.essentials.gamemode.creative;darkcore.essentials.gamemode.adventure;darkcore.essentials.gamemode.spectator
+  gmc:
+    description: Switch to creative mode.
+    usage: /gmc [player]
+    permission: darkcore.essentials.gamemode.creative
+  gms:
+    description: Switch to survival mode.
+    usage: /gms [player]
+    permission: darkcore.essentials.gamemode.survival
+  gmsp:
+    description: Switch to spectator mode.
+    usage: /gmsp [player]
+    permission: darkcore.essentials.gamemode.spectator
+  god:
+    description: Toggle god mode.
+    usage: /god [player]
+    permission: darkcore.essentials.god
+    aliases:
+    - godmode
+  fly:
+    description: Toggle flight.
+    usage: /fly [player]
+    permission: darkcore.essentials.fly
+  flyspeed:
+    description: Set flight speed.
+    usage: /flyspeed <1-10> [player]
+    permission: darkcore.essentials.fly
+  vanish:
+    description: Toggle vanish.
+    usage: /vanish
+    permission: darkcore.essentials.vanish
+  whitelist:
+    description: Manage the server whitelist.
+    usage: /whitelist <on|off|add|remove|list|reload> [player]
+    permission: darkcore.essentials.admin
+  essentialsreload:
+    description: Reload the essentials module.
+    usage: /essentialsreload
+    permission: darkcore.essentials.admin
+  essentialsversion:
+    description: Show the essentials module version.
+    usage: /essentialsversion
+    permission: darkcore.essentials.admin
+  item:
+    description: Edit the item in your hand.
+    usage: /item <subcommand>
+    permission: darkcore.essentials.item
+  baltop:
+    description: View the top money balances.
+    usage: /baltop
+    aliases:
+    - balancetop
+    - moneytop
+    permission: darkcore.essentials.baltop
+  resetstats:
+    description: Reset a player's tracked leaderboard stats.
+    usage: /resetstats <player> <kills|deaths|blockmined|playtime|all>
+    aliases:
+    - statsreset
+    permission: darkcore.essentials.resetstats
+  announcement:
+    description: Show every player an on-screen announcement with a sound.
+    usage: /announcement <message>
+    aliases:
+    - announce
+    - annoucement
+    permission: darkcore.essentials.announcement
+  kits:
+    description: Open the kits menu or claim a kit.
+    usage: /kits [<kit>|preview <kit>]
+    aliases:
+    - kit
+  home:
+    description: Open the homes menu or teleport to a home.
+    usage: /home [number]
+  sethome:
+    description: Set a home at your current location.
+    usage: /sethome [number]
+  delhome:
+    description: Delete one of your homes.
+    usage: /delhome <number>
+  rtp:
+    description: Randomly teleport to a safe location.
+    usage: /rtp [world]
+  rtpqueue:
+    description: Join or leave the RTP PvP matchmaking queue.
+    usage: /rtpqueue
+  shop:
+    description: Open the shop.
+    usage: /shop [sell|sellall|items <shop>|additem <shop> <sell> <buy>|removeitem <shop> <number>|reload]
+  sellgui:
+    description: Open the shop's sell GUI directly.
+    usage: /sellgui
+  sellall:
+    description: Sell every shop-priced item in your inventory at once.
+    usage: /sellall
+  gems:
+    description: Give the Puff Gem or reload the gems config (admin).
+    usage: /gems <give <player> [amount]|reload>
+  drill:
+    description: Give a drill to a player (admin).
+    usage: /drill give <player> [amount] [type]
+    permission: darkcore.drills.admin
+  autofarm:
+    description: Reload the AutoFarm module.
+    usage: /autofarm reload
+    permission: darkcore.autofarm.admin
+  afkzone:
+    description: Reload the afkzone configuration (admin).
+    usage: /afkzone reload
+    permission: darkcore.afkzone.admin
+  combat:
+    description: Manage combat tags, status and configuration (admin).
+    usage: /combat <reload|status <player>|tag <player> [seconds]>
+    permission: darkcore.combat.admin
+  spawners:
+    description: Give a mob spawner to a player, or reload the spawner module (admin).
+    usage: /spawners <give <player> <mob_type> [amount]|reload>
+    permission: darkcore.spawner.admin
+  killstreak:
+    description: Check your own or another player's current kill streak.
+    usage: /killstreak [player]
+    aliases:
+    - ks
+    - streak
+  trash:
+    description: Open a menu that deletes anything you put in it.
+    usage: /trash
+    aliases:
+    - disposal
+    - bin
+    permission: darkcore.essentials.trash
+  nick:
+    description: Set or remove your nickname.
+    usage: /nick <name|off>
+    aliases:
+    - nickname
+  craft:
+    description: Open a portable craft workstation
+    permission: darkranks.craft
+  recipe:
+    description: Open a portable recipe workstation
+    permission: darkranks.craft
+  smithingtable:
+    description: Open a portable smithingtable workstation
+    permission: darkranks.smithingtable
+  anvil:
+    description: Open a portable anvil workstation
+    permission: darkranks.anvil
+  stonecutter:
+    description: Open a portable stonecutter workstation
+    permission: darkranks.stonecutter
+  jail:
+    description: Send a player to jail.
+    usage: /jail <player> [time] [reason]
+    permission: darkcore.jail
+  unjail:
+    description: Release a player from jail.
+    usage: /unjail <player>
+    permission: darkcore.jail
+  setjail:
+    description: Set the jail location to where you stand.
+    usage: /setjail
+    permission: darkcore.jail.set
+  deljail:
+    description: Delete the jail location.
+    usage: /deljail
+    permission: darkcore.jail.set
+  jaillist:
+    description: List jailed players.
+    usage: /jaillist
+    permission: darkcore.jail
+permissions:
+  darkcore.jail:
+    description: Allows /jail, /unjail and /jaillist.
+    default: op
+  darkcore.jail.set:
+    description: Allows /setjail and /deljail.
+    default: op
+  darkcore.jail.exempt:
+    description: Can't be jailed by other players.
+    default: op
+  darkcore.teleport.bypass:
+    description: Skips the 5s teleport warmup (homes, rtp, spawn, warps, tpa, back).
+    default: op
+  darkcore.autofarm.admin:
+    description: Allows reloading the AutoFarm module.
+    default: op
+  darkcore.essentials.enderchest.others:
+    description: Open another player's ender chest.
+    default: op
+  darkcore.worlds.admin:
+    description: Manage worlds.
+    default: op
+  darkcore.essentials.trash:
+    description: Allows /trash. Sold in /creditshop.
+    default: false
+  darkcore.essentials.nick:
+    description: Allows /nick for yourself.
+    default: op
+  darkcore.essentials.nick.color:
+    description: Allows color codes in nicknames.
+    default: op
+  darkcore.essentials.nick.others:
+    description: Allows changing other players' nicknames.
+    default: op
+  darkcore.kits.cooldown.bypass:
+    description: Claim kits with no cooldown (operators have it by default).
+    default: op
+  darkcore.reload:
+    description: Allows reloading DarkCore and its modules.
+    default: op
+  darkcore.kits.admin:
+    description: Allows managing kits (create/delete/rename/give/reset/setinv/setcooldown/enable/disable/cmd).
+    default: op
+  darkcore.homes.use:
+    description: Allows using /home, /sethome and /delhome.
+    default: true
+  darkcore.homes.admin:
+    description: Allows /home reload and /home viewhome <player>.
+    default: op
+  darkcore.rtp.use:
+    description: Allows using /rtp.
+    default: true
+  darkcore.rtp.bypasscooldown:
+    description: Bypasses the /rtp cooldown.
+    default: op
+  darkcore.rtp.admin:
+    description: Allows /rtp reload and /rtpqueue reload.
+    default: op
+  darkcore.rtp.queue.use:
+    description: Allows using /rtpqueue.
+    default: true
+  darkcore.shop.use:
+    description: Allows using the shop and its sell GUI.
+    default: true
+  darkcore.shop.admin:
+    description: Allows /shop reload and /shop additem.
+    default: op
+  darkcore.gems.use:
+    description: Allows using the Puff Gem dash.
+    default: true
+  darkcore.gems.admin:
+    description: Allows /gems give and /gems reload.
+    default: op
+  darkcore.gems.bypasscooldown:
+    description: No Puff Gem cooldown.
+    default: op
+  darkcore.drills.admin:
+    description: Allows /drill give.
+    default: op
+  darkcore.afkzone.admin:
+    description: Allows /afkzone reload.
+    default: op
+  darkcore.combat.admin:
+    description: Allows /combat reload and /combat status.
+    default: op
+  darkcore.auction.use:
+    description: Allows using the auction house.
+    default: true
+  darkcore.auction.admin:
+    description: Allows admin auction commands (remove listings).
+    default: op
+  clearlag.admin:
+    description: Allows managing the clear-lag task.
+    default: op
+  darkcore.chats.cooldown.bypass:
+    description: Bypasses the chat cooldown and flood detection.
+    default: op
+  darkcore.chats.staffchat:
+    description: Allows using and seeing staff chat.
+    default: op
+  darkcore.chats.mutechat:
+    description: Allows muting/unmuting public chat.
+    default: op
+  darkcore.chats.mutechat.bypass:
+    description: Allows chatting while public chat is muted.
+    default: op
+  darkcore.chats.msg.bypass:
+    description: Allows messaging players who have toggled off private messages.
+    default: op
+  darkcore.chats.msg.cooldown.bypass:
+    description: Bypasses the /msg and /reply cooldown.
+    default: op
+  darkcore.chatcolor.red:
+    description: Unlocks the RED chat color.
+    default: op
+  darkcore.chatcolor.gold:
+    description: Unlocks the GOLD chat color.
+    default: op
+  darkcore.chatcolor.yellow:
+    description: Unlocks the YELLOW chat color.
+    default: op
+  darkcore.chatcolor.lime:
+    description: Unlocks the LIME chat color.
+    default: op
+  darkcore.chatcolor.aqua:
+    description: Unlocks the AQUA chat color.
+    default: op
+  darkcore.chatcolor.pink:
+    description: Unlocks the PINK gradient chat color.
+    default: op
+  darkcore.chatcolor.purple:
+    description: Unlocks the PURPLE chat color.
+    default: op
+  darkcore.chatcolor.white:
+    description: Unlocks the WHITE chat color.
+    default: true
+  darkcore.tag.rich:
+    description: Unlocks the RICH tag.
+    default: op
+  darkcore.crate.admin:
+    description: Allows managing crates and keys.
+    default: op
+  darkcore.economy.admin:
+    description: Allows admin economy commands (give/take/set/reset/reload) for any
+      currency.
+    default: op
+  darkcore.economy.pay:
+    description: Allows using the standalone /pay <player> <amount> command.
+    default: true
+  darkcore.coinflip.admin:
+    description: Allows reloading the coinflip module.
+    default: op
+  darkcore.essentials.tpa:
+    description: Allows sending teleport requests.
+    default: true
+  darkcore.essentials.tptoggle:
+    description: Allows toggling teleport requests.
+    default: true
+  darkcore.essentials.back:
+    description: Allows using /back.
+    default: true
+  darkcore.essentials.spawn:
+    description: Allows using /spawn.
+    default: true
+  darkcore.essentials.warp:
+    description: Allows using /warp and /warps.
+    default: true
+  darkcore.essentials.hat:
+    description: Allows using /hat. Sold in /creditshop.
+    default: false
+  darkcore.essentials.online:
+    description: Allows using /online.
+    default: true
+  darkcore.essentials.enderchest:
+    description: Allows opening your own ender chest. Sold in /creditshop.
+    default: false
+  darkcore.essentials.tp:
+    description: Allows using basic teleport commands (/tp, /tphere, /tpall).
+    default: op
+  darkcore.essentials.world:
+    description: Allows using /world and /worlds to teleport between worlds.
+    default: op
+  darkcore.essentials.setspawn:
+    description: Allows setting the server spawn.
+    default: op
+  darkcore.essentials.setwarp:
+    description: Allows creating/deleting warps.
+    default: op
+  darkcore.essentials.otp:
+    description: Allows teleporting to a player's last known offline location.
+    default: op
+  darkcore.punishment.ban:
+    description: Allows /ban (permanent ban).
+    default: op
+  darkcore.punishment.tempban:
+    description: Allows /tempban.
+    default: op
+  darkcore.punishment.unban:
+    description: Allows /unban.
+    default: op
+  darkcore.punishment.banip:
+    description: Allows /banip.
+    default: op
+  darkcore.punishment.unbanip:
+    description: Allows /unbanip.
+    default: op
+  darkcore.punishment.banlist:
+    description: Allows /banlist.
+    default: op
+  darkcore.punishment.checkban:
+    description: Allows /checkban.
+    default: op
+  darkcore.punishment.mute:
+    description: Allows /mute (permanent mute).
+    default: op
+  darkcore.punishment.tempmute:
+    description: Allows /tempmute.
+    default: op
+  darkcore.punishment.unmute:
+    description: Allows /unmute.
+    default: op
+  darkcore.punishment.mutelist:
+    description: Allows /mutelist.
+    default: op
+  darkcore.punishment.checkmute:
+    description: Allows /checkmute.
+    default: op
+  darkcore.punishment.warn:
+    description: Allows /warn.
+    default: op
+  darkcore.punishment.unwarn:
+    description: Allows /unwarn.
+    default: op
+  darkcore.punishment.warnlist:
+    description: Allows /warnlist.
+    default: op
+  darkcore.punishment.checkwarn:
+    description: Allows /checkwarn.
+    default: op
+  darkcore.punishment.kick:
+    description: Allows /kick.
+    default: op
+  darkcore.punishment.kickall:
+    description: Allows /kickall.
+    default: op
+  darkcore.punishment.alts:
+    description: Allows /alts and /dupeip (alt account lookup).
+    default: op
+  darkcore.punishment.*:
+    description: Every punishment command at once (give to senior staff).
+    default: op
+    children:
+      darkcore.punishment.ban: true
+      darkcore.punishment.tempban: true
+      darkcore.punishment.unban: true
+      darkcore.punishment.banip: true
+      darkcore.punishment.unbanip: true
+      darkcore.punishment.banlist: true
+      darkcore.punishment.checkban: true
+      darkcore.punishment.mute: true
+      darkcore.punishment.tempmute: true
+      darkcore.punishment.unmute: true
+      darkcore.punishment.mutelist: true
+      darkcore.punishment.checkmute: true
+      darkcore.punishment.warn: true
+      darkcore.punishment.unwarn: true
+      darkcore.punishment.warnlist: true
+      darkcore.punishment.checkwarn: true
+      darkcore.punishment.kick: true
+      darkcore.punishment.kickall: true
+      darkcore.punishment.alts: true
+      darkcore.jail: true
+  darkcore.essentials.gamemode.survival:
+    description: Allows switching to survival (/gms, /gamemode survival).
+    default: op
+  darkcore.essentials.gamemode.spectator:
+    description: Allows switching to spectator (/gmsp, /gamemode spectator).
+    default: op
+  darkcore.essentials.gamemode.creative:
+    description: Allows switching to creative (/gmc, /gamemode creative).
+    default: op
+  darkcore.essentials.gamemode.adventure:
+    description: Allows switching to adventure (/gamemode adventure).
+    default: op
+  darkcore.essentials.gamemode:
+    description: Every gamemode at once (admins).
+    default: op
+    children:
+      darkcore.essentials.gamemode.survival: true
+      darkcore.essentials.gamemode.spectator: true
+      darkcore.essentials.gamemode.creative: true
+      darkcore.essentials.gamemode.adventure: true
+  darkcore.essentials.moderation.notify:
+    description: Allows seeing staff moderation notifications.
+    default: op
+  darkcore.essentials.utility:
+    description: Allows using feed/heal/clearinventory/whois/repair on others.
+    default: op
+  darkcore.essentials.god:
+    description: Allows toggling god mode.
+    default: op
+  darkcore.essentials.fly:
+    description: Allows toggling flight.
+    default: op
+  darkcore.essentials.vanish:
+    description: Allows toggling vanish.
+    default: op
+  darkcore.essentials.baltop:
+    description: Allows using /baltop.
+    default: true
+  darkcore.essentials.resetstats:
+    description: Allows resetting a player's kills/deaths/blockmined/playtime stats.
+    default: op
+  darkcore.essentials.announcement:
+    description: Allows using /announcement.
+    default: op
+  darkcore.essentials.item:
+    description: Allows using /item to edit held items.
+    default: op
+  darkcore.essentials.admin:
+    description: Allows whitelist/reload/version admin commands.
+    default: op
+  darkcore.essentials.teleport.bypass:
+    description: Bypasses the teleport delay countdown.
+    default: op
+  darkcore.essentials.bypass.commandspam:
+    description: Bypasses the anti-command-spam limiter.
+    default: op
+  darkcore.spawner.use:
+    description: Allows opening a placed spawner's storage GUI.
+    default: true
+  darkcore.spawner.place:
+    description: Allows placing custom spawners.
+    default: true
+  darkcore.spawner.bypass.limit:
+    description: Bypasses the max-per-player placed spawner limit.
+    default: op
+  darkcore.spawner.bypass.owner:
+    description: Allows breaking/opening spawners placed by other players.
+    default: op
+  darkcore.spawner.admin:
+    description: Allows /spawners give and /spawners reload.
+    default: op
+  darkranks.craft:
+    default: false
+  darkranks.smithingtable:
+    default: false
+  darkranks.anvil:
+    default: false
+  darkranks.stonecutter:
+    default: false

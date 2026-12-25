@@ -1,0 +1,22 @@
+# Currency display name.
+Name: Shards
+# Currency command aliases.
+Command_Aliases:
+  - shards
+  - shard
+# Currency display format.
+Format: "%amount%"
+# Permission required to use it? (false = everyone can use it)
+Permission_Required: false
+# Allow decimals.
+Decimal: false
+# Starting value.
+Start_Value: 0.0
+# Max balance.
+Max_Value: -1.0
+# Allow transfers.
+Transfer_Allowed: false
+# Minimum transfer amount.
+Transfer_Min_Amount: 1.0
+Leaderboard:
+  Enabled: true

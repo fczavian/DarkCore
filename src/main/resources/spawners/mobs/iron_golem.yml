@@ -1,0 +1,20 @@
+mob-type: IRON_GOLEM
+material: SPAWNER
+name: '&#FF003Eɪʀᴏɴ ɢᴏʟᴇᴍ ѕᴘᴀᴡɴᴇʀ'
+production:
+  interval: 10
+  max-slots: 45
+drops:
+  iron_ingot:
+    material: IRON_INGOT
+    amount: 3
+    chance: 100
+    sell-price: 15
+  poppy:
+    material: POPPY
+    amount: 1
+    chance: 50
+    sell-price: 5
+exp:
+  amount: 5
+  max: 200

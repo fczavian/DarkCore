@@ -1,0 +1,176 @@
+# +-----------------------------------------+
+
+# |        Main Shop Menu Configuration    |
+
+# +-----------------------------------------+
+
+#
+
+# title        - The title displayed at the top of the GUI (supports & and &#RRGGBB hex codes)
+
+# shopMenuSize - Inventory size. Valid values: 9, 18, 27, 36, 45, 54
+
+#
+
+# shopMenuFillItem:
+
+#   material   - The material used for filler slots
+
+#   name       - Display name of the filler item
+
+#   slot       - List of slot indexes to fill (0-indexed)
+
+#
+
+# shopMenuItems:
+
+#   <id>:
+
+#     item:
+
+#       material - Item material
+
+#       quantity - Stack size
+
+#       name     - Display name (supports & and &#RRGGBB hex codes)
+
+#       lore     - List of lore lines
+
+#     shop       - Internal shop identifier (used for click handling and future sub-menus)
+
+#     slot       - Slot index this item occupies in the GUI
+title: "ѕʜᴏᴘ | ᴍᴀɪɴ ᴍᴇɴᴜ"
+shopMenuSize: 36
+shopMenuFillItem:
+  material: BLACK_STAINED_GLASS_PANE
+  name: " "
+  slot: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 17, 18, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35]
+sounds:
+  MAIN_MENU_OPEN: UI_BUTTON_CLICK
+  SHOP_OPEN:      UI_BUTTON_CLICK
+  SHOP_SELECT_ITEM:  UI_BUTTON_CLICK
+  SHOP_SWITCH_PAGE:  ITEM_BOOK_PAGE_TURN
+  SELL_ITEM:         ENTITY_EXPERIENCE_ORB_PICKUP
+  SELL_ALL_ITEM:     ENTITY_EXPERIENCE_ORB_PICKUP
+  BUY_ITEM:          ENTITY_EXPERIENCE_ORB_PICKUP
+shopMenuItems:
+  1:
+    item:
+      material: HAY_BLOCK
+      quantity: 1
+      name: "&#7CFC00&lFARM SHOP"
+      lore:
+        - "&7[ꜱʜᴏᴘ]"
+        - ""
+        - "&#7CFC00Description:"
+        - "&#7CFC00| &fClick here to browse"
+        - "&#7CFC00| &fat the &#7CFC00farm &fshop."
+        - ""
+        - "&#FFD43B▶ &#FFD43B&l&nCLICK&r &#FFD43Bto Open!"
+    shop: farm
+    slot: 10
+  2:
+    item:
+      material: BREAD
+      quantity: 1
+      name: "&#FD9B59&lFOOD SHOP"
+      lore:
+        - "&7[ꜱʜᴏᴘ]"
+        - ""
+        - "&#FD9B59Description:"
+        - "&#FD9B59| &fClick here to browse"
+        - "&#FD9B59| &fat the &#FD9B59food &fshop."
+        - ""
+        - "&#FFD43B▶ &#FFD43B&l&nCLICK&r &#FFD43Bto Open!"
+    shop: food
+    slot: 11
+  3:
+    item:
+      material: REDSTONE_BLOCK
+      quantity: 1
+      name: "&#FF4545&lREDSTONE SHOP"
+      lore:
+        - "&7[ꜱʜᴏᴘ]"
+        - ""
+        - "&#FF4545Description:"
+        - "&#FF4545| &fClick here to browse"
+        - "&#FF4545| &fat the &#FF4545redstone &fshop."
+        - ""
+        - "&#FFD43B▶ &#FFD43B&l&nCLICK&r &#FFD43Bto Open!"
+    shop: redstone
+    slot: 12
+  4:
+    item:
+      material: SPLASH_POTION
+      quantity: 1
+      name: "&#FF62F0&lPOTION SHOP"
+      lore:
+        - "&7[ꜱʜᴏᴘ]"
+        - ""
+        - "&#FF62F0Description:"
+        - "&#FF62F0| &fClick here to browse"
+        - "&#FF62F0| &fat the &#FF62F0potion &fshop."
+        - ""
+        - "&#FFD43B▶ &#FFD43B&l&nCLICK&r &#FFD43Bto Open!"
+    shop: potions
+    slot: 13
+  5:
+    item:
+      material: GRASS_BLOCK
+      quantity: 1
+      name: "&#49FF82&lBLOCKS SHOP"
+      lore:
+        - "&7[ꜱʜᴏᴘ]"
+        - ""
+        - "&#49FF82Description:"
+        - "&#49FF82| &fClick here to browse"
+        - "&#49FF82| &fat the &#49FF82blocks &fshop."
+        - ""
+        - "&#FFD43B▶ &#FFD43B&l&nCLICK&r &#FFD43Bto Open!"
+    shop: blocks
+    slot: 14
+  6:
+    item:
+      material: IRON_INGOT
+      quantity: 1
+      name: "&#62FFE6&lORES SHOP"
+      lore:
+        - "&7[ꜱʜᴏᴘ]"
+        - ""
+        - "&#62FFE6Description:"
+        - "&#62FFE6| &fClick here to browse"
+        - "&#62FFE6| &fat the &#62FFE6ores &fshop."
+        - ""
+        - "&#FFD43B▶ &#FFD43B&l&nCLICK&r &#FFD43Bto Open!"
+    shop: ores
+    slot: 15
+  7:
+    item:
+      material: ENCHANTED_BOOK
+      quantity: 1
+      name: "&#FFD43B&lENCHANTS SHOP"
+      lore:
+        - "&7[ꜱʜᴏᴘ]"
+        - ""
+        - "&#FFD43BDescription:"
+        - "&#FFD43B| &fClick here to browse"
+        - "&#FFD43B| &fat the &#FFD43Benchants &fshop."
+        - ""
+        - "&#FFD43B▶ &#FFD43B&l&nCLICK&r &#FFD43Bto Open!"
+    shop: enchants
+    slot: 16
+  8:
+    item:
+      material: BONE
+      quantity: 1
+      name: "&#D8D8D8&lMOB LOOT"
+      lore:
+        - "&7[ꜱʜᴏᴘ]"
+        - ""
+        - "&#D8D8D8Description:"
+        - "&#D8D8D8| &fClick here to sell"
+        - "&#D8D8D8| &fyour mob drops."
+        - ""
+        - "&#FFD43B▶ &#FFD43B&l&nCLICK&r &#FFD43Bto Open!"
+    shop: spawner
+    slot: 22

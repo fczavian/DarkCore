@@ -1,0 +1,41 @@
+menu_title: "ᴛᴘᴀ ʜᴇʀᴇ ʀᴇǫᴜᴇѕᴛѕ"
+size: 27
+items:
+  target:
+    material: PLAYER_HEAD
+    slot: 13
+    display_name: "&#FF8DB7%player_name%"
+    lore:
+      - "&7ᴛᴇʟᴇᴘᴏʀᴛ"
+      - ""
+      - "&#FD1242⚑ &fType: &#FD1242%type%"
+      - "&#74E2D0⛏ &fWorld: &#74E2D0%player_world%"
+      - "&#FF95BC☁ &fFlying: &#FF95BCNo"
+      - "&#D3FF95☀ &fPing: &#D3FF95%player_ping%ms"
+  send:
+    material: LIME_STAINED_GLASS_PANE
+    slot: 15
+    display_name: "&#A9C447ѕᴇɴᴅ ʀᴇǫᴜᴇѕᴛ"
+    lore:
+      - "&7ᴛᴇʟᴇᴘᴏʀᴛ"
+      - ""
+      - "&fSend a teleportation request"
+      - "&ffor the player to come to you!"
+      - ""
+      - "&e▶ &n&lCLICK&e to send ◀"
+  cancel:
+    material: RED_STAINED_GLASS_PANE
+    slot: 11
+    display_name: "&#FD1242ᴄᴀɴᴄᴇʟ ʀᴇǫᴜᴇѕᴛ"
+    lore:
+      - "&7ᴛᴇʟᴇᴘᴏʀᴛ"
+      - ""
+      - "&fCancel sending the teleportation"
+      - "&frequest to selected player!"
+      - ""
+      - "&e▶ &n&lCLICK&e to cancel ◀"
+  filler:
+    material: BLACK_STAINED_GLASS_PANE
+    display_name: " "
+    slots:
+      - 0-26

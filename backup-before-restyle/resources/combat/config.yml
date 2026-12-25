@@ -1,0 +1,196 @@
+# ========================================
+#         Combat Configuration
+# ========================================
+# TIME FORMAT: 20s (seconds), 5m (minutes), 1h (hours), 1d (days)
+
+# Enable debug mode for verbose console output
+debug: false
+
+# ---------------------------------------------------
+#              EVENT PRIORITY SETTINGS
+# ---------------------------------------------------
+# Available: LOWEST, LOW, NORMAL, HIGH, HIGHEST
+event_priorities:
+  command_blocking: "LOW"
+  # HIGHEST so a teams plugin can cancel friendly fire first -- a cancelled hit never tags anyone.
+  combat_damage: "HIGHEST"
+  player_movement: "HIGH"
+
+# ---------------------------------------------------
+#              CORE COMBAT SETTINGS
+# ---------------------------------------------------
+combat:
+  # Combat tag duration
+  duration: 15s
+  # Command blocking mode: "whitelist" or "blacklist"
+  # whitelist = blocks ALL commands EXCEPT those in 'allowed_commands'
+  # blacklist = blocks ONLY commands in 'blocked_commands'
+  command_block_mode: "whitelist"
+  # Commands blocked during combat (used in blacklist mode)
+  blocked_commands:
+    - "logout"
+    - "tpa"
+    - "tpahere"
+    - "afk"
+    - "spawn"
+    - "tpaccept"
+    - "tpacancel"
+    - "rtp"
+    - "warp"
+    - "home"
+    - "team"
+    - "enderchest"
+    - "vanish"
+    - "v"
+  # Commands allowed during combat (used in whitelist mode)
+  # ONLY these commands will work when player is in combat
+  allowed_commands:
+    - "msg"
+    - "reply"
+    - "r"
+    - "whisper"
+  # Controls what a kick/ban/tempban (or any other plugin kick) does to a
+  # combat-tagged player:
+  #   true  -> the kick is EXEMPT: it does NOT count as a combat logout, the tag
+  #            is cleared and no penalty is applied. Use for legit admin kicks/bans.
+  #   false -> the kick COUNTS as a combat logout and receives the SAME penalty as
+  #            manually disconnecting (see logout_penalty below).
+  exempt_admin_kick: false
+  # Ops (and anyone with darkcore.combat.bypass) skip command blocking entirely while
+  # combat-tagged -- staff shouldn't get locked out of their own commands mid-fight.
+  command_block_op_bypass: true
+  # Penalty applied when a player disconnects while combat-tagged (a "combat log"),
+  # and also on kick/ban/tempban when exempt_admin_kick is false above.
+  logout_penalty:
+    enabled: true
+    # Kill the player on combat-log so it counts as a real death: on a lifesteal server this makes
+    # them lose/drop a heart (credited to the opponent they were fighting) and respawn at spawn on
+    # rejoin instead of at the logout spot. Set false to only drop items without killing.
+    kill: true
+    # Drop main/hotbar inventory contents at the player's location
+    drop_inventory: true
+    # Also drop worn armor
+    drop_armor: true
+    # Also drop the offhand item
+    drop_offhand: true
+    # Broadcast a server-wide chat message (see combat_logout_broadcast below)
+    broadcast: true
+  # Teleport causes allowed while combat-tagged. UNKNOWN is intentionally blocked.
+  allowed_teleport_causes:
+    - ENDER_PEARL
+  # Items blocked during combat
+  item_restrictions:
+    enabled: true
+    disabled_items:
+      - CHORUS_FRUIT
+      - ELYTRA
+
+# ---------------------------------------------------
+#         ENDER PEARL COOLDOWN
+# ---------------------------------------------------
+enderpearl:
+  refresh_combat_on_land: false
+enderpearl_cooldown:
+  enabled: true
+  duration: 10s
+  in_combat_only: true
+  worlds:
+    worldz: true
+
+# ---------------------------------------------------
+#              WORLDGUARD INTEGRATION
+# ---------------------------------------------------
+# Prevents players in combat from entering no-PvP safezones
+safezone_protection:
+  enabled: true
+  # Block type for the safezone barrier
+  barrier_material: "RED_STAINED_GLASS"
+  # Detection radius for barrier appearance
+  barrier_detection_radius: 5
+  # Height of barriers
+  barrier_height: 3
+  # Hard caps that prevent large regions from creating expensive visual updates
+  max_barrier_blocks_per_player: 96
+  max_border_columns_per_rebuild: 200000
+  max_safezone_index_chunks: 200000
+  # Push force when player touches barrier
+  push_back_force: 0.6
+  # Border cache rebuild interval (ms)
+  border_cache_rebuild_interval_ms: 250
+  # Blindness applied when a combat-tagged player touches the safezone border
+  # (clicking the barrier, walking into it, or getting pushed out of it)
+  blindness_on_touch: true
+  blindness_duration: 5s
+  # How far (in blocks) the fallback sweep searches for a walkable way out when it catches a
+  # combat-tagged player already inside a safezone (e.g. knocked in by a strong hit). Raise this
+  # if your safezone is very large and players are still getting stuck deep inside it.
+  exit_search_radius: 32
+  # How far ahead (in blocks) a knockback hit is checked to see if it would launch a
+  # combat-tagged player across the border -- if so, it's clamped to stop just short of it
+  # instead of letting them fly through and get corrected afterwards.
+  knockback_ray_blocks: 12
+  # Safety margin (in blocks) kept between a clamped knockback landing spot and the actual border
+  knockback_border_margin: 1.0
+  # Per-world settings (ONLY listed worlds get safezone protection)
+  worlds:
+    spawn: true
+    # world_nether: false
+    # world_the_end: false
+# ========================================
+#       Messages Configuration
+# ========================================
+# Use & for color codes and &#RRGGBB for hex colors
+# Placeholders: %player%, %time%, %command%, %victim%, etc.
+messages:
+  prefix: "&#ff0000&lCOMBAT &7▶ "
+  combat_countdown:
+    action_bar: "&#ff0000🗡 &fCombat: &#ff0000%time%s"
+  command_blocked_in_combat:
+    message: "&fYou cannot use &#ff0000/%command% &fwhile in combat!"
+    sound: block.anvil.land
+  combat_expired:
+    enabled: true
+    message: "&fYou are no longer in combat!"
+    sound: entity.experience_orb.pickup
+  combat_logout_broadcast:
+    enabled: true
+    message: "&#ff0000%player% &fcombat logged and dropped their items!"
+  item_use_blocked_in_combat:
+    message: "&fYou cannot use &#ff0000%item% &fwhile in combat!"
+    sound: block.note_block.pling
+  elytra_removed_combat_start:
+    message: "&fYour &#ff0000%item% &fhas been removed because you entered combat!"
+    sound: block.note_block.pling
+  combat_no_safezone_entry:
+    message: "&fCan't enter safe zone while in combat!"
+    sound: block.note_block.pling
+  combat_no_pearl_safezone:
+    message: "&fCan't pearl into safe zone while in combat!"
+    sound: block.note_block.pling
+  no_permission:
+    message: "&fYou don't have permission to use this command!"
+    sound: entity.villager.no
+  help_message:
+    message: |
+      &8&m━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+      &8                &#ff0000&lCombat Commands
+      &8&m━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+      &8>> &#ff0000/combat reload &7▶ Reload config
+      &8>> &#ff0000/combat status <player> &7▶ Check combat status
+      &8>> &#ff0000/combat tag <player> [seconds] &7▶ Tag a player
+      &8&m━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+  config_reloaded:
+    message: "&fCombat configuration reloaded successfully!"
+    sound: entity.player.levelup
+  player_not_found:
+    message: "&fPlayer &#ff0000%player% &fnot found!"
+    sound: entity.villager.no
+  player_not_in_combat:
+    message: "&#ff0000%player% &fis not currently in combat!"
+    sound: entity.villager.no
+  combat_status_in_combat:
+    message: "&#ff0000%player% &fis in combat with &#ff0000%time%s &fremaining!"
+    sound: block.note_block.pling
+  combat_status_not_in_combat:
+    message: "&f%player% is not in combat!"
+    sound: entity.experience_orb.pickup

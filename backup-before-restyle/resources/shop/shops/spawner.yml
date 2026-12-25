@@ -1,0 +1,152 @@
+title: '★ Mob Drops Shop <page>/<page_max>'
+size: 54
+navigation:
+  backButton:
+    slot: 49
+  prevPage:
+    slot: 48
+    material: RED_SHULKER_BOX
+    name: '&#FF0F0Fᴘʀᴇᴠɪᴏᴜs ᴘᴀɢᴇ'
+    lore: '&fClick to go previous page!'
+  nextPage:
+    slot: 50
+    material: LIME_SHULKER_BOX
+    name: '&#AAFB1Fɴᴇxᴛ ᴘᴀɢᴇ'
+    lore: '&fClick to go next page!'
+itemSlots: [10, 11, 12, 13, 14, 15, 16, 19, 20, 21, 22, 23, 24, 25, 28, 29, 30, 31, 32, 33, 34, 37, 38, 39, 40, 41, 42, 43]
+fillItem:
+  material: BLACK_STAINED_GLASS_PANE
+  name: ' '
+  slot: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 17, 18, 26, 27, 35, 36, 44, 45, 46, 47, 48, 49, 50, 51, 52, 53]
+items:
+  '1':
+    material: ROTTEN_FLESH
+    name: '&fRotten Flesh'
+    quantity: 1
+    buyPrice: -1
+    sellPrice: 5.0
+    serializedItem: H4sIAAAAAAAEAJPv5mAAARaGx0kJCWkPyjx1PHm8dbXOnTmfnCCw6XlCwimfRIHTZ894++p5+Whv1Dqlr+l5ttv/tKfuuYS0BN9z+me1ExMSElIYGBRuBDy1BxoFANtcHL9TAAAA
+  '2':
+    material: BONE
+    name: '&fBone'
+    quantity: 1
+    buyPrice: 150.0
+    sellPrice: 25.0
+    serializedItem: H4sIAAAAAAAEAJPv5mAAARaGx0kJCWkPyjx1PHm8dbXOnTmfnCCw6XlCwimfxAenz57x9tXz8tHe6HXqvHdqWoLvOf2z2okJCQkpDAxxzaV/zYFGAAC1qC0HSwAAAA==
+  '3':
+    material: STRING
+    name: '&fString'
+    quantity: 1
+    buyPrice: 50
+    sellPrice: 10.0
+    serializedItem: H4sIAAAAAAAEAJPv5mAAARaGx0kJCWkPyjx1PHm8dbXOnTmfnCCw6XlCwimfRIETZ894++p5+Whv1NLTPHXGOz0twfec/lntxISEhBQGhvlPdz62BBoCAE+Qxb1NAAAA
+  '4':
+    material: BLAZE_ROD
+    name: '&fBlaze Rod'
+    quantity: 1
+    buyPrice: 100
+    sellPrice: 20.0
+    serializedItem: H4sIAAAAAAAEAJPv5mAAARaGx0kJCWkPyjx1PHm8dbXOnTmfnCCw6XlCwimfRIFzZ894++p5+Whv9DrlucarV/+Uf2Jagu85/bPaiQkJCSkMDM3VZ51sgOYAANHuHsNQAAAA
+  '5':
+    material: ENDER_PEARL
+    name: '&fEnderPearl'
+    quantity: 1
+    buyPrice: 300
+    sellPrice: 20.0
+    serializedItem: H4sIAAAAAAAEAJPv5mAAARaGx0kJCWkPyjx1PHm8dbXOnTmfnCCw6XlCwimfRIGzZ894++p5+Whv9Drr7anbpe/hq3MqMS3B95z+We3EhISEFAaG6hvNJ+2AJgEAtmLpBVIAAAA=
+  '6':
+    material: SLIME_BALL
+    name: '&fSlime Ball'
+    quantity: 1
+    buyPrice: 100
+    serializedItem: H4sIAAAAAAAEAJPv5mAAARaGx0kJCWkPyjx1PHm8dbXOnTmfnCCw6XlCwimfRIGTZ894++p5+Whv1Dp38oxvr7/XmZOJaQm+5/TPaicmJCSkMDAsULosaAs0CABnsNYiUQAAAA==
+  '7':
+    material: LEATHER
+    name: '&fLeather'
+    quantity: 1
+    buyPrice: 1000
+    serializedItem: H4sIAAAAAAAEAJPv5mAAARaGx0kJCWkPyjx1PHm8dbXOnTmfnCCw6XlCwimfRIEzZ894++p5+WhvPOXpq3PSQzcpLcH3nP5Z7cSEhIQUBoaPX2xrrYCmAAA9lRsVTgAAAA==
+  '8':
+    material: BEEF
+    name: '&fBeef'
+    quantity: 1
+    buyPrice: 200.0
+    sellPrice: 60.0
+    serializedItem: H4sIAAAAAAAEAJPv5mAAARaGx0kJCWkPyjx1PHm8dbXOnTmfnCCw6XlCwimfxAenz57x9tXz8tHe6OXl65ucluB7Tv+sdmJCQkIKA0P4ruDV5kAjAJxwQXFLAAAA
+  '9':
+    material: PORKCHOP
+    name: '&fPorkchop'
+    quantity: 1
+    buyPrice: 200.0
+    sellPrice: 60.0
+    serializedItem: H4sIAAAAAAAEAJPv5mAAARaGx0kJCWkPyjx1PHm8dbXOnTmfnCCw6XlCwimfRIFTZ894++p5+Whv1Dqhf8rv3An9hLQE33P6Z7UTExISUhgY2qJar1gDjQEA0brkI08AAAA=
+  '10':
+    material: CHICKEN
+    name: '&fChicken'
+    quantity: 1
+    buyPrice: 150.0
+    sellPrice: 30
+    serializedItem: H4sIAAAAAAAEAJPv5mAAARaGx0kJCWkPyjx1PHm8dbXOnTmfnCCw6XlCwimfRIEzZ894++p5+Whv9Dp3wuec39nktATfc/pntRMTEhJSGBjS3KYUWwFNAQA9Zh5WTgAAAA==
+  '11':
+    material: MUTTON
+    name: '&fMutton'
+    quantity: 1
+    buyPrice: 200.0
+    sellPrice: 50.0
+    serializedItem: H4sIAAAAAAAEAJPv5mAAARaGx0kJCWkPyjx1PHm8dbXOnTmfnCCw6XlCwimfRIETZ894++p5+WhvPKWrq3nyfHJagu85/bPaiQkJCSkMDK0TFa5YAg0BAOe7Fd5NAAAA
+  '12':
+    material: RABBIT
+    name: '&fRabbit'
+    quantity: 1
+    buyPrice: 150.0
+    sellPrice: 50.0
+    serializedItem: H4sIAAAAAAAEAJPv5mAAARaGx0kJCWkPyjx1PHm8dbXOnTmfnCCw6XlCwimfRIETZ894++p5+Whv1PLy8Tqlk5iW4HtO/6x2YkJCQgoDQ+ifKCNLoCEAJFX28U0AAAA=
+  '13':
+    material: FEATHER
+    name: '&fFeather'
+    quantity: 1
+    buyPrice: 50.0
+    sellPrice: 5.0
+    serializedItem: H4sIAAAAAAAEAJPv5mAAARaGx0kJCWkPyjx1PHm8dbXOnTmfnCCw6XlCwimfRIEzZ894++p5+Whv9PL21TnpoZuUluB7Tv+sdmJCQkIKA8P5EA0tK6ApADXZU+xOAAAA
+  '14':
+    material: EGG
+    name: '&fEgg'
+    quantity: 1
+    buyPrice: 50.0
+    sellPrice: 5.0
+    serializedItem: H4sIAAAAAAAEAJPv5mAAARaGx0kJCWkPyjx1PHm8dbXOnTmfnCCw6XlCwimfxAdnz57x9tXz8tHe6OXrn56W4HtO/6x2YkJCQgoDw9qzgm/NgCYAAD8v1vtKAAAA
+  '15':
+    material: RABBIT_HIDE
+    name: '&fRabbit Hide'
+    quantity: 1
+    buyPrice: 200.0
+    sellPrice: 20.0
+    serializedItem: H4sIAAAAAAAEAJPv5mAAARaGx0kJCWkPyjx1PHm8dbXOnTmfnCCw6XlCwimfRIGzZ894++p5+Whv1PLy8Tql03n+hI9nalqC7zn9s9qJCQkJKQwMf+5Vb7MDmgQApyZMwFIAAAA=
+  '16':
+    material: INK_SAC
+    name: '&fInk Sac'
+    quantity: 1
+    buyPrice: 100.0
+    sellPrice: 10.0
+    serializedItem: H4sIAAAAAAAEAJPv5mAAARaGx0kJCWkPyjx1PHm8dbXOnTmfnCCw6XlCwimfRIEzZ894++p5+WhvPHXmdJ++n09aWoLvOf2z2okJCQkpDAzfP17cYQU0BQBgFw0sTgAAAA==
+  '17':
+    material: GLOW_INK_SAC
+    name: '&fGlow Ink Sac'
+    quantity: 1
+    buyPrice: 200.0
+    sellPrice: 20.0
+    serializedItem: H4sIAAAAAAAEAJPv5mAAARaGx0kJCWkPyjx1PHm8dbXOnTmfnCCw6XlCwimfRIHTZ894++p5+Whv9Dp/Ur///JnTffp+PmlpCb7n9M9qJyYkJKQwMJz/8irFHmgUAAAmO6BTAAAA
+  '18':
+    material: ARMADILLO_SCUTE
+    name: '&fArmadillo Scute'
+    quantity: 1
+    buyPrice: 300.0
+    sellPrice: 30.0
+    serializedItem: H4sIAAAAAAAEAJPv5mAAARaGx0kJCWkPyjx1PHm8dbXOnTmfnCCw6XlCwimfxAlnzp7x9tXz8tHe6KVzytfn5JmTJ/v1/fR0PVPTEnzP6Z/VTkxISEhhYDi2aHGAE9A0AGKbuxhWAAAA
+  '19':
+    material: BREEZE_ROD
+    name: '&fBreeze Rod'
+    quantity: 1
+    buyPrice: 3500.0
+    sellPrice: 50.0
+    serializedItem: H4sIAAAAAAAEAJPv5mAAARaGx0kJCWkPyjx1PHm8dbXOnTmfnCCw6XlCwimfRIGTZ894++p5+Whv9NLy8l3r1at/yj8xLcH3nP5Z7cSEhIQUBobgm7VbbIEGAQCZZjHMUQAAAA==
