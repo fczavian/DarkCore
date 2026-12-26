@@ -18,7 +18,12 @@ public class AuctionMessages {
 
    public String get(String key, Map<String, String> placeholders) {
       String prefix = this.config.yaml().getString("prefix", "");
-      String message = this.config.yaml().getString(key, "");
+      String message = this.config.yaml().getString(key, switch (key) {
+         case "admin.usage" -> "&fUse &b/ah admin &7[remove <id> | reload | abar]";
+         case "admin.abar-on" -> "&fNew listing announcements in chat and the action bar are &aenabled&f.";
+         case "admin.abar-off" -> "&fNew listing announcements in chat and the action bar are &cdisabled&f.";
+         default -> "";
+      });
       String result = prefix + message;
 
       for (Entry<String, String> entry : placeholders.entrySet()) {

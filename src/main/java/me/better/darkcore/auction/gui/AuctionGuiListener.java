@@ -8,14 +8,14 @@ import me.better.darkcore.auction.AuctionClaim;
 import me.better.darkcore.auction.AuctionListing;
 import me.better.darkcore.auction.AuctionModule;
 import me.better.darkcore.auction.AuctionService;
-import me.better.darkcore.util.ColorUtil;
+import me.better.darkcore.util.FoliaTasks;
 import me.better.darkcore.util.ItemSerializer;
 import me.better.darkcore.util.DarkGuards;
-import net.kyori.adventure.text.serializer.legacy.LegacyComponentSerializer;
 import org.bukkit.configuration.ConfigurationSection;
 import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.Listener;
+import org.bukkit.event.inventory.ClickType;
 import org.bukkit.event.inventory.InventoryClickEvent;
 import org.bukkit.event.inventory.InventoryCloseEvent;
 import org.bukkit.inventory.InventoryHolder;
@@ -37,22 +37,29 @@ public class AuctionGuiListener implements Listener {
          || holder instanceof ConfirmGui.ConfirmHolder
          || holder instanceof AuctionGui.ShulkerPreviewHolder) {
          event.setCancelled(true);
-         if (event.getWhoClicked() instanceof Player player) {
-            if (event.getClickedInventory() != null && event.getClickedInventory() == event.getInventory()) {
-               if (this.module.tryClick(player)) {
-                  int slot = event.getSlot();
-                  if (holder instanceof AuctionGui.MainHolder mainHolder) {
-                     this.handleMainClick(player, mainHolder, slot, event.isRightClick());
-                  } else if (holder instanceof AuctionGui.MyItemsHolder myItemsHolder) {
-                     this.handleMyItemsClick(player, myItemsHolder, slot);
-                  } else if (holder instanceof ConfirmGui.ConfirmHolder confirmHolder) {
-                     this.handleConfirmClick(player, confirmHolder, slot);
-                  } else if (holder instanceof AuctionGui.ShulkerPreviewHolder) {
-                     this.handleShulkerPreviewClick(player, slot);
-                  }
-               }
+         if (!(event.getWhoClicked() instanceof Player player) || event.getClickedInventory() != event.getInventory()
+            || (event.getClick() != ClickType.LEFT && event.getClick() != ClickType.RIGHT) || !this.module.tryClick(player)) return;
+         int slot = event.getSlot();
+         boolean rightClick = event.isRightClick();
+         FoliaTasks.entity(this.module.getPlugin(), player, () -> {
+            if (player.getOpenInventory().getTopInventory().getHolder() != holder) return;
+            boolean adminOnly = holder instanceof AuctionGui.MainHolder main && main.view.admin()
+               || holder instanceof ConfirmGui.ConfirmHolder confirm && confirm.type == ConfirmGui.Type.ADMIN_REMOVE;
+            if (!player.hasPermission("darkcore.auction.use") || adminOnly && !player.hasPermission("darkcore.auction.admin")) {
+               player.closeInventory();
+               player.sendMessage(this.module.getMessages().get("admin.no-permission"));
+               return;
             }
-         }
+            if (holder instanceof AuctionGui.MainHolder main) {
+               this.handleMainClick(player, main, slot, rightClick);
+            } else if (holder instanceof AuctionGui.MyItemsHolder items) {
+               this.handleMyItemsClick(player, items, slot);
+            } else if (holder instanceof ConfirmGui.ConfirmHolder confirm) {
+               this.handleConfirmClick(player, confirm, slot);
+            } else if (holder instanceof AuctionGui.ShulkerPreviewHolder preview) {
+               this.handleShulkerPreviewClick(player, preview, slot);
+            }
+         });
       }
    }
 
@@ -86,36 +93,34 @@ public class AuctionGuiListener implements Listener {
          switch (action) {
             case "REFRESH":
                this.module.playSound(player, "button-click");
-               player.openInventory(AuctionGui.buildMain(this.module, player, holder.page));
+               player.openInventory(AuctionGui.buildMain(this.module, player, holder.view.refresh()));
                break;
             case "OPEN_MY_ITEMS":
                this.module.playSound(player, "open-my-items");
-               player.openInventory(AuctionGui.buildMyItems(this.module, player, 0));
+               player.openInventory(AuctionGui.buildMyItems(this.module, player, 0, holder.view));
                break;
             case "PREV_PAGE":
-               this.module.playSound(player, "page-turn");
-               this.module.setLastMainPage(player.getUniqueId(), Math.max(0, holder.page - 1));
-               player.openInventory(AuctionGui.buildMain(this.module, player, holder.page - 1));
-               break;
             case "NEXT_PAGE":
                this.module.playSound(player, "page-turn");
-               this.module.setLastMainPage(player.getUniqueId(), holder.page + 1);
-               player.openInventory(AuctionGui.buildMain(this.module, player, holder.page + 1));
+               int page = holder.page + ("PREV_PAGE".equals(action) ? -1 : 1);
+               player.openInventory(AuctionGui.buildMain(this.module, player, holder.view.at(page)));
          }
       } else {
          AuctionListing listing = holder.slotListings.get(slot);
          if (listing != null) {
-            this.module.setLastMainPage(player.getUniqueId(), holder.page);
             if (rightClick) {
                ItemStack item = ItemSerializer.deserialize(listing.getItemData());
                if (AuctionGui.isShulker(item.getType())) {
-                  player.openInventory(AuctionGui.buildShulkerPreview(this.module, item));
+                  player.openInventory(AuctionGui.buildShulkerPreview(this.module, item, holder.view));
                }
+            } else if (holder.view.admin()) {
+               ConfirmGui.openRemoval(this.module, player, listing, holder.view);
             } else {
-               this.module.pendingBuys().put(player.getUniqueId(), listing.getId());
                ItemStack item = ItemSerializer.deserialize(listing.getItemData());
+               var menu = ConfirmGui.build(this.module, ConfirmGui.Type.BUY, item, String.valueOf(listing.getPrice()), listing.getSellerName());
+               if (holder.view.matches() != null) ((ConfirmGui.ConfirmHolder)menu.getHolder()).back = holder.view;
                this.module.playSound(player, "open-confirm");
-               player.openInventory(ConfirmGui.build(this.module, ConfirmGui.Type.BUY, item, String.valueOf(listing.getPrice()), listing.getSellerName()));
+               if (player.openInventory(menu) != null) this.module.pendingBuys().put(player.getUniqueId(), listing.getId());
             }
          }
       }
@@ -126,7 +131,7 @@ public class AuctionGuiListener implements Listener {
       String action = this.buttonAction(cfg, slot);
       if ("BACK".equals(action)) {
          this.module.playSound(player, "button-click");
-         player.openInventory(AuctionGui.buildMain(this.module, player, this.module.getLastMainPage(player.getUniqueId())));
+         player.openInventory(AuctionGui.buildMain(this.module, player, holder.back));
       } else {
          AuctionListing listing = holder.slotListings.get(slot);
          if (listing != null) {
@@ -139,7 +144,7 @@ public class AuctionGuiListener implements Listener {
                player.sendMessage(this.module.getMessages().get("cancel.not-found"));
             }
 
-            player.openInventory(AuctionGui.buildMyItems(this.module, player, holder.page));
+            player.openInventory(AuctionGui.buildMyItems(this.module, player, holder.page, holder.back));
          } else {
             AuctionClaim claim = holder.slotClaims.get(slot);
             if (claim != null) {
@@ -161,7 +166,7 @@ public class AuctionGuiListener implements Listener {
                      this.module.playSound(player, "error");
                }
 
-               player.openInventory(AuctionGui.buildMyItems(this.module, player, holder.page));
+               player.openInventory(AuctionGui.buildMyItems(this.module, player, holder.page, holder.back));
             }
          }
       }
@@ -189,6 +194,7 @@ public class AuctionGuiListener implements Listener {
                case BUY:
                   this.module.pendingBuys().remove(uuid);
             }
+            if (holder.back != null) player.openInventory(AuctionGui.buildMain(this.module, player, holder.back));
          } else if ("CONFIRM".equals(action)) {
             this.resolved.put(uuid, true);
             switch (holder.type) {
@@ -203,6 +209,7 @@ public class AuctionGuiListener implements Listener {
             }
 
             player.closeInventory();
+            if (holder.back != null) player.openInventory(AuctionGui.buildMain(this.module, player, holder.back));
          }
       }
    }
@@ -216,7 +223,7 @@ public class AuctionGuiListener implements Listener {
             player.sendMessage(
                this.module.getMessages().get("sell.success", Map.of("{item}", pending.item().getType().name(), "{price}", String.valueOf(pending.price())))
             );
-            this.module.broadcastActionBar(this.module.getConfig().getActionBarFormat(), player, pending.item(), pending.price());
+            this.module.broadcastListing(player, pending.item(), pending.price());
          } else {
             this.module.playSound(player, "error");
             this.giveBack(player, pending.item());
@@ -269,11 +276,17 @@ public class AuctionGuiListener implements Listener {
       Integer listingId = this.module.pendingAdminRemoves().remove(player.getUniqueId());
       if (listingId != null) {
          AuctionListing listing = this.module.getService().getListing(listingId);
-         if (listing == null) {
+         if (listing == null || listing.isSold() || listing.isExpired()) {
             player.sendMessage(this.module.getMessages().get("cancel.not-found"));
          } else {
+            ItemStack item = ItemSerializer.deserialize(listing.getItemData());
+            int empty = player.getInventory().firstEmpty();
+            if (empty < 0 || empty >= player.getInventory().getStorageContents().length || item.getAmount() > item.getMaxStackSize()) {
+               player.sendMessage(this.module.getMessages().get("claim.inventory-full"));
+               return;
+            }
             if (this.module.getService().adminRemove(listing)) {
-               player.getInventory().addItem(new ItemStack[]{ItemSerializer.deserialize(listing.getItemData())});
+               player.getInventory().setItem(empty, item);
                player.sendMessage(this.module.getMessages().get("admin.removed"));
             } else {
                player.sendMessage(this.module.getMessages().get("cancel.not-found"));
@@ -282,12 +295,14 @@ public class AuctionGuiListener implements Listener {
       }
    }
 
-   private void handleShulkerPreviewClick(Player player, int slot) {
+   private void handleShulkerPreviewClick(Player player, AuctionGui.ShulkerPreviewHolder holder, int slot) {
       ConfigurationSection cfg = this.module.menu("shulkerpreview");
       String action = this.buttonAction(cfg, slot);
       if ("BACK".equals(action)) {
          this.module.playSound(player, "button-click");
-         player.openInventory(AuctionGui.buildMain(this.module, player, this.module.getLastMainPage(player.getUniqueId())));
+         player.openInventory(holder.back == null
+            ? AuctionGui.buildMain(this.module, player, this.module.getLastMainPage(player.getUniqueId()))
+            : AuctionGui.buildMain(this.module, player, holder.back));
       }
    }
 

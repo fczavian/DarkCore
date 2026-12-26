@@ -1,11 +1,13 @@
 package me.better.darkcore.spawner.listener;
 
+import me.better.darkcore.hooks.GriefPreventionHook;
 import me.better.darkcore.protection.LandAccess;
 
 import java.util.Map;
 import me.better.darkcore.spawner.SpawnerModule;
 import me.better.darkcore.spawner.model.MobDefinition;
 import me.better.darkcore.spawner.model.SpawnerData;
+import me.better.darkcore.util.ColorUtil;
 import me.better.darkcore.util.DarkFixes;
 import me.better.darkcore.spawner.SpawnerAccess;
 import me.better.darkcore.util.DarkGuards;
@@ -34,6 +36,12 @@ public class SpawnerBlockListener implements Listener {
 
    public SpawnerBlockListener(SpawnerModule module) {
       this.module = module;
+   }
+
+   private static String denialMessage(String reason) {
+      return GriefPreventionHook.SPAWNER_PROTECTED.equals(reason)
+         ? ColorUtil.color("&#FF3030&l⚠ &c" + reason)
+         : "Spawner blocked: " + reason;
    }
 
    public static String keyOf(Location location) {
@@ -139,7 +147,7 @@ public class SpawnerBlockListener implements Listener {
             event.setCancelled(true);
             String denial = SpawnerAccess.denial(module, player, data, LandAccess.Action.BREAK, null);
             if (denial != null) {
-               player.sendMessage("Spawner blocked: " + denial);
+               player.sendMessage(denialMessage(denial));
             } else {
                ItemStack tool = player.getInventory().getItemInMainHand();
                Enchantment silkTouchEnchant = Enchantment.getByKey(NamespacedKey.minecraft("silk_touch"));
@@ -237,7 +245,7 @@ public class SpawnerBlockListener implements Listener {
                      stacking ? LandAccess.Action.PLACE : LandAccess.Action.STORAGE, null);
                   if (denial != null) {
                      event.setCancelled(true);
-                     player.sendMessage("Spawner blocked: " + denial);
+                     player.sendMessage(denialMessage(denial));
                      return;
                   }
                   if (heldMobId != null && heldMobId.equalsIgnoreCase(data.getMobId())) {
@@ -245,8 +253,9 @@ public class SpawnerBlockListener implements Listener {
                      this.stack(player, data, hand);
                   } else {
                      event.setCancelled(true);
-                     this.module.getConfig().getSound("spawner-open").play(player);
-                     player.openInventory(this.module.getGui().build(player, key, 0));
+                     if (player.openInventory(this.module.getGui().build(player, key, 0)) != null) {
+                        this.module.getConfig().getSound("spawner-open").play(player);
+                     }
                   }
                }
             }

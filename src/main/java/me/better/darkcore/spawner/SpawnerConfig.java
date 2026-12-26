@@ -12,6 +12,12 @@ public class SpawnerConfig {
 
    public SpawnerConfig(ModuleConfig config) {
       this.config = config;
+      this.soundDefaults();
+   }
+
+   private void soundDefaults() {
+      this.config.yaml().addDefault("sounds.spawner-close.sound", "BLOCK_ENDER_CHEST_CLOSE");
+      this.config.yaml().addDefault("sounds.error.sound", "BLOCK_NOTE_BLOCK_BASS");
    }
 
    public boolean isAllowNaturalSpawner() {
@@ -71,5 +77,6 @@ public class SpawnerConfig {
 
    public void reload() {
       this.config.reload();
+      this.soundDefaults();
    }
 }

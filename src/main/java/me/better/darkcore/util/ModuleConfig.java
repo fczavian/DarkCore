@@ -31,10 +31,16 @@ public class ModuleConfig {
    }
 
    public void save() {
+      this.trySave();
+   }
+
+   public boolean trySave() {
       try {
          this.yaml.save(this.file);
+         return true;
       } catch (IOException var2) {
          this.plugin.getLogger().warning("Failed to save " + this.relativePath + ": " + var2.getMessage());
+         return false;
       }
    }
 

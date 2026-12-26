@@ -3,6 +3,9 @@
 #   Placeholders: {page}, {max_page}
 # ------------------------------------
 title: 'ᴀᴜᴄᴛɪᴏɴ ({page}/{max_page})'
+admin-title: '&cAuction Admin &8({page}/{max_page})'
+search-title: '&3Search &8({page}/{max_page})'
+search-refresh: '&eClick to clear search and show all listings'
 rows: 6
 page-size: 28
 # Slots where auction listings will be placed
@@ -80,4 +83,5 @@ listing-lore:
   price: '&fPrice: &#FF003E${price}'
   expires: '&fExpires: &#FF003E{expires}'
   buy-hint: '&e▶ &l&nCLICK&e to purchase'
+  admin-hint: '&c▶ Click to remove listing #{id}'
   preview-hint: '&e▶ &l&nRIGHT CLICK&e to preview'

@@ -184,6 +184,8 @@ staff-notify: '&8[&#0BE1FBStaff&8] &f%staff% &7%action% &#0BE1FB%player% &7(&f%r
 # ###########################################################
 
 ban-player: '&fYou banned &#0BE1FB%player%!'
+ban-failed: '&cCould not confirm the Minecraft ban for %player%. Check the server log.'
+ban-history-failed: '&cMinecraft banned %player%, but saving the DarkCore record failed.'
 ban-reason: '&fYou have been banned: &#0BE1FB%reason%'
 ban-default-reason: Banned by an administrator.
 ban-ip: '&fBanned IP: &#0BE1FB%value%!'

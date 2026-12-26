@@ -19,7 +19,7 @@ public class SoundSpec {
       if (section == null) {
          return new SoundSpec(null, 1.0F, 1.0F);
       } else {
-         String name = section.getString("sound", "");
+         String name = section.getString("sound");
          Sound sound = null;
          if (name != null && !name.isBlank()) {
             try {

@@ -1,13 +1,19 @@
 package me.better.darkcore.essentials.service;
 
+import com.destroystokyo.paper.profile.PlayerProfile;
+import io.papermc.paper.ban.BanListType;
 import java.text.SimpleDateFormat;
 import java.util.Date;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
+import java.util.logging.Level;
 import me.better.darkcore.essentials.EssentialsModule;
 import me.better.darkcore.essentials.storage.PunishmentStorage;
 import me.better.darkcore.essentials.util.TimeUtil;
+import me.better.darkcore.util.FoliaTasks;
+import org.bukkit.BanEntry;
+import org.bukkit.BanList;
 import org.bukkit.Bukkit;
 import org.bukkit.OfflinePlayer;
 import org.bukkit.command.CommandSender;
@@ -65,14 +71,7 @@ public class ModerationService {
    }
 
    public void ban(CommandSender staff, OfflinePlayer target, String reason) {
-      if (this.guard(staff, target)) {
-         this.storage().addPunishment(target.getUniqueId(), this.nameOf(target), "BAN", reason, this.staffName(staff), -1L);
-         this.mirrorVanillaBan(target, reason, null, this.staffName(staff));
-         Player online = target.getPlayer();
-         if (online != null) {
-            online.kickPlayer(this.module.getMessages().get("ban-reason", Map.of("%reason%", reason)));
-         }
-
+      if (this.applyBan(staff, target, reason, null, this.module.getMessages().get("ban-reason", Map.of("%reason%", reason)))) {
          staff.sendMessage(this.module.getMessages().get("ban-player", Map.of("%player%", this.nameOf(target))));
          this.notifyStaff(staff, "banned", target, reason);
          this.broadcastPunishment(target, "banned", reason);
@@ -80,16 +79,9 @@ public class ModerationService {
    }
 
    public void tempban(CommandSender staff, OfflinePlayer target, String reason, long durationMs) {
-      if (this.guard(staff, target)) {
-         long expiresAt = System.currentTimeMillis() + durationMs;
-         this.storage().addPunishment(target.getUniqueId(), this.nameOf(target), "BAN", reason, this.staffName(staff), expiresAt);
-         this.mirrorVanillaBan(target, reason, new Date(expiresAt), this.staffName(staff));
-         String time = TimeUtil.formatDuration(durationMs);
-         Player online = target.getPlayer();
-         if (online != null) {
-            online.kickPlayer(this.module.getMessages().get("tempban-reason", Map.of("%time%", time, "%reason%", reason)));
-         }
-
+      String time = TimeUtil.formatDuration(durationMs);
+      String kick = this.module.getMessages().get("tempban-reason", Map.of("%time%", time, "%reason%", reason));
+      if (this.applyBan(staff, target, reason, new Date(System.currentTimeMillis() + durationMs), kick)) {
          staff.sendMessage(this.module.getMessages().get("tempban-player", Map.of("%player%", this.nameOf(target), "%time%", time)));
          this.notifyStaff(staff, "temp-banned (" + time + ")", target, reason);
          this.broadcastPunishment(target, "temporarily banned", reason);
@@ -105,12 +97,10 @@ public class ModerationService {
       String name = target != null && target.getName() != null ? target.getName() : typedName;
       UUID uuid = target == null ? null : target.getUniqueId();
       boolean darkcore = (uuid != null && this.storage().getActive(uuid, "BAN") != null) || this.storage().findActiveByName(name, "BAN") != null;
-      if (darkcore) {
-         this.storage().revokeAll(uuid, name, "BAN");
-      }
-
       boolean vanilla = this.pardonVanilla(target, name);
       if (darkcore || vanilla) {
+         // Queue this behind any ban record that is still being committed.
+         this.storage().revokeAll(uuid, name, "BAN");
          staff.sendMessage(this.module.getMessages().get("unban-player", Map.of("%player%", name)));
          this.notifyStaff(staff, "unbanned", target, "-");
       } else {
@@ -119,25 +109,49 @@ public class ModerationService {
    }
 
    // ------------------------------------------------------------ Minecraft's own ban list
-   /** Also writes the ban to banned-players.json so the server, other plugins and /minecraft:banlist agree. */
-   private void mirrorVanillaBan(OfflinePlayer target, String reason, Date expires, String source) {
+   private boolean applyBan(CommandSender staff, OfflinePlayer target, String reason, Date expires, String kick) {
+      if (!this.guard(staff, target)) return false;
+      String name = this.nameOf(target);
+      String source = this.staffName(staff);
       try {
-         target.ban(reason, expires, source);
-      } catch (Throwable ex) {
-         this.module.getPlugin().getLogger().warning("[Bans] Could not add " + this.nameOf(target) + " to banned-players.json: " + ex.getMessage());
+         BanList<PlayerProfile> bans = this.vanillaList();
+         PlayerProfile profile = target.getPlayerProfile();
+         if (!target.getUniqueId().equals(profile.getId()) || bans.addBan(profile, reason, expires, source) == null
+            || !bans.isBanned(profile)) {
+            throw new IllegalStateException("Profile ban was not confirmed");
+         }
+      } catch (RuntimeException ex) {
+         this.module.getPlugin().getLogger().log(Level.SEVERE, "Could not confirm Minecraft ban for " + name, ex);
+         staff.sendMessage(this.module.getMessages().getOrDefault("ban-failed",
+            "&cCould not confirm the Minecraft ban for %player%. Check the server log.", Map.of("%player%", name)));
+         return false;
       }
+
+      var plugin = this.module.getPlugin();
+      this.storage().recordBan(target.getUniqueId(), name, reason, source, expires == null ? -1L : expires.getTime())
+         .whenComplete((ignored, failure) -> {
+            if (failure == null) return;
+            plugin.getLogger().log(Level.SEVERE, "Minecraft banned " + name + " but DarkCore could not save the ban history", failure);
+            if (plugin.isEnabled()) FoliaTasks.globalLater(plugin, () -> staff.sendMessage(this.module.getMessages().getOrDefault(
+               "ban-history-failed", "&cMinecraft banned %player%, but saving the DarkCore record failed.", Map.of("%player%", name))), 1L);
+         });
+      Player online = target.getPlayer();
+      if (online != null) {
+         FoliaTasks.entity(plugin, online, () -> {
+            if (this.vanillaList().isBanned(online.getPlayerProfile())) online.kickPlayer(kick);
+         });
+      }
+      return true;
    }
 
-   @SuppressWarnings({"unchecked", "rawtypes"})
-   private org.bukkit.BanList<com.destroystokyo.paper.profile.PlayerProfile> vanillaList() {
-      return (org.bukkit.BanList) Bukkit.getBanList(io.papermc.paper.ban.BanListType.PROFILE);
+   private BanList<PlayerProfile> vanillaList() {
+      return Bukkit.getBanList(BanListType.PROFILE);
    }
 
-   private org.bukkit.BanEntry<com.destroystokyo.paper.profile.PlayerProfile> vanillaEntry(OfflinePlayer target, String name) {
+   private BanEntry<PlayerProfile> vanillaEntry(OfflinePlayer target, String name) {
       try {
-         for (Object rawEntry : this.vanillaList().getEntries()) {
-            @SuppressWarnings("unchecked") org.bukkit.BanEntry<com.destroystokyo.paper.profile.PlayerProfile> entry = (org.bukkit.BanEntry<com.destroystokyo.paper.profile.PlayerProfile>) rawEntry;
-            com.destroystokyo.paper.profile.PlayerProfile p = entry.getBanTarget();
+         for (BanEntry<PlayerProfile> entry : this.vanillaList().<BanEntry<PlayerProfile>>getEntries()) {
+            PlayerProfile p = entry.getBanTarget();
             if (p == null) {
                continue;
             }
@@ -148,7 +162,8 @@ public class ModerationService {
                return entry;
             }
          }
-      } catch (Throwable ignored) {
+      } catch (RuntimeException ex) {
+         this.module.getPlugin().getLogger().log(Level.WARNING, "Could not read Minecraft ban for " + name, ex);
       }
       return null;
    }
@@ -156,12 +171,12 @@ public class ModerationService {
    private boolean pardonVanilla(OfflinePlayer target, String name) {
       boolean removed = false;
       try {
-         org.bukkit.BanEntry<com.destroystokyo.paper.profile.PlayerProfile> entry;
+         BanEntry<PlayerProfile> entry;
          while ((entry = this.vanillaEntry(target, name)) != null) {
-            entry.remove();
+            this.vanillaList().pardon(entry.getBanTarget());
             removed = true;
          }
-      } catch (Throwable ex) {
+      } catch (RuntimeException ex) {
          this.module.getPlugin().getLogger().warning("[Bans] Could not remove " + name + " from banned-players.json: " + ex.getMessage());
       }
       return removed;
@@ -187,7 +202,7 @@ public class ModerationService {
          return;
       }
 
-      org.bukkit.BanEntry<com.destroystokyo.paper.profile.PlayerProfile> entry = this.vanillaEntry(target, name);
+      BanEntry<PlayerProfile> entry = this.vanillaEntry(target, name);
       if (entry != null) {
          String expires = entry.getExpiration() == null ? TimeUtil.formatRemaining(-1L) : TimeUtil.formatRemaining(entry.getExpiration().getTime());
          staff.sendMessage(this.module.getMessages().get("checkban-banned",
@@ -208,15 +223,15 @@ public class ModerationService {
       }
 
       try {
-         for (Object rawEntry : this.vanillaList().getEntries()) {
-            @SuppressWarnings("unchecked") org.bukkit.BanEntry<com.destroystokyo.paper.profile.PlayerProfile> entry = (org.bukkit.BanEntry<com.destroystokyo.paper.profile.PlayerProfile>) rawEntry;
-            com.destroystokyo.paper.profile.PlayerProfile p = entry.getBanTarget();
+         for (BanEntry<PlayerProfile> entry : this.vanillaList().<BanEntry<PlayerProfile>>getEntries()) {
+            PlayerProfile p = entry.getBanTarget();
             boolean live = entry.getExpiration() == null || entry.getExpiration().after(new Date());
             if (p != null && p.getName() != null && live && shown.add(p.getName().toLowerCase(java.util.Locale.ROOT))) {
                rows.add(new String[]{p.getName(), entry.getReason() == null ? "-" : entry.getReason()});
             }
          }
-      } catch (Throwable ignored) {
+      } catch (RuntimeException ex) {
+         this.module.getPlugin().getLogger().log(Level.WARNING, "Could not list Minecraft bans", ex);
       }
 
       if (rows.isEmpty()) {
