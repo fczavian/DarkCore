@@ -70,7 +70,7 @@ public class RtpSearchService {
             this.activeSearches.incrementAndGet();
             player.sendMessage(this.module.getConfig().getMessage("teleporting"));
             Location center = world.getSpawnLocation();
-            this.attempt(player, world, center.getBlockX(), center.getBlockZ(), 1, false, new java.util.LinkedHashMap<>());
+            this.attempt(player, world, center.getBlockX(), center.getBlockZ(), 1, false, new java.util.HashSet<>(), new java.util.LinkedHashMap<>());
          }
       }
    }
@@ -79,7 +79,7 @@ public class RtpSearchService {
       player.sendMessage(module.getConfig().messageOrDefault(key, fallback));
    }
 
-   private void attempt(Player player, World world, int centerX, int centerZ, int number, boolean warmed, Map<String,Integer> rejected) {
+   private void attempt(Player player, World world, int centerX, int centerZ, int number, boolean warmed, Set<Long> visited, Map<String,Integer> rejected) {
       UUID id = player.getUniqueId();
       if (!player.isOnline() || module.getSearchService() != this) {
          finishSearch(id);
@@ -93,6 +93,10 @@ public class RtpSearchService {
       if (number > module.getConfig().getMaxAttempts()) {
          finishSearch(id);
          report(player, world, rejected);
+         if (!module.getConfig().isAllowChunkGeneration() && rejected.getOrDefault("chunk unavailable", 0) == number - 1) {
+            message(player, "missing-chunks", "No generated chunks found in the RTP search. Ask staff to pregenerate the area or enable chunk generation.");
+            return;
+         }
          player.sendMessage(module.getConfig().getMessage("failed", Map.of("%attempts%", Integer.toString(number - 1))));
          return;
       }
@@ -100,7 +104,7 @@ public class RtpSearchService {
       var center = border.getCenter();
       var bounds = new SearchBounds(centerX, centerZ, module.getConfig().getRadiusMin(),
          module.getConfig().getRadiusMax(), center.getX(), center.getZ(), border.getSize()/2);
-      var column = bounds.sample(java.util.concurrent.ThreadLocalRandom.current());
+      var column = bounds.sample(java.util.concurrent.ThreadLocalRandom.current(), visited);
       if (column == null) {
          finishSearch(id);
          message(player, "radius-error", "No RTP position found within the world border and configured radius.");
@@ -108,7 +112,7 @@ public class RtpSearchService {
          return;
       }
       int x = column.x(), z = column.z();
-      Runnable retry = () -> attempt(player, world, centerX, centerZ, number + 1, warmed, rejected);
+      Runnable retry = () -> attempt(player, world, centerX, centerZ, number + 1, warmed, visited, rejected);
       try {
          world.getChunkAtAsync(x >> 4, z >> 4, module.getConfig().isAllowChunkGeneration())
             .whenComplete((chunk, error) -> {
@@ -140,7 +144,7 @@ public class RtpSearchService {
                                  continue;
                               }
                               Runnable travel = () -> doTeleport(player, safe, rejected,
-                                 () -> attempt(player, world, centerX, centerZ, number + 1, true, rejected));
+                                 () -> attempt(player, world, centerX, centerZ, number + 1, true, visited, rejected));
                               if (warmed) travel.run();
                               else beginTeleportDelay(player, travel);
                               return;

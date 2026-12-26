@@ -21,6 +21,18 @@ class RtpBoundsChecks {
       assert new SearchBounds(0,0,500,2000,0,0,100).sample(rng)==null;
       assert new SearchBounds(0,0,500,2000,4000,4000,25).sample(rng)==null;
       assert new SearchBounds(0,0,500,50,0,0,2000).sample(rng)==null;
+      var normal = new SearchBounds(0,0,500,2000,0,0,29999984);
+      var seen = new java.util.HashSet<Long>();
+      for (int i=0; i<80; i++) assert normal.sample(rng,seen) != null;
+      assert seen.size() == 80;
+      int inner = 0;
+      for (int i=0; i<10000; i++) {
+         var c = normal.sample(rng);
+         if (Math.hypot(c.x(), c.z()) < 1250) inner++;
+      }
+      // Inner half by distance contains 35% of the area.
+      assert inner > 3250 && inner < 3750 : inner;
+      System.out.println("80 distinct chunks, inner sample count " + inner);
       System.out.println("5000 bounded samples and 3 invalid or unreachable ranges passed");
    }
 }

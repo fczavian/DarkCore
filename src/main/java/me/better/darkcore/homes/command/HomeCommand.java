@@ -66,7 +66,7 @@ public class HomeCommand implements CommandExecutor, TabCompleter {
 
    private void manage(CommandSender sender, String[] args) {
       if (!sender.hasPermission(ADMIN)) {
-         sendNoPermission(sender);
+         sender.sendMessage("Home management requires " + ADMIN + ".");
          return;
       }
       if (args.length == 0) {
@@ -149,7 +149,9 @@ public class HomeCommand implements CommandExecutor, TabCompleter {
    }
 
    private void handleHome(CommandSender sender, String[] args) {
-      if (args.length > 0 && args[0].equalsIgnoreCase("reload")) {
+      if (args.length > 0 && args[0].equalsIgnoreCase("admin")) {
+         manage(sender, java.util.Arrays.copyOfRange(args, 1, args.length));
+      } else if (args.length > 0 && args[0].equalsIgnoreCase("reload")) {
          if (!sender.hasPermission("darkcore.homes.admin")) {
             this.sendNoPermission(sender);
          } else {
@@ -272,24 +274,13 @@ public class HomeCommand implements CommandExecutor, TabCompleter {
 
    public List<String> onTabComplete(CommandSender sender, Command command, String alias, String[] args) {
       List<String> result = new ArrayList<>();
-      if (command.getName().equalsIgnoreCase("adminhome")) {
-         if (!sender.hasPermission(ADMIN)) return List.of();
-         if (args.length == 1) {
-            for (Player p : Bukkit.getOnlinePlayers()) result.add(p.getName());
-         } else if (args.length == 2) result.addAll(ACTIONS);
-         else if (args.length == 3 && !args[1].equalsIgnoreCase("clear") && !args[1].equalsIgnoreCase("list")) {
-            OfflinePlayer target = resolve(args[0]);
-            if (target != null) {
-               if (args[1].equalsIgnoreCase("set")) {
-                  for (int i = 1, max = module.getConfig().getMaxPages() * 7; i <= max; i++) result.add(String.valueOf(i));
-               } else for (Home h : module.getStorage().getHomes(target.getUniqueId())) result.add(String.valueOf(h.getSlot()));
-            }
-         }
-         if (args.length > 0) result.removeIf(value -> !value.regionMatches(true, 0, args[args.length-1], 0, args[args.length-1].length()));
-         return result;
+      boolean nested = command.getName().equalsIgnoreCase("home") && args.length > 1 && args[0].equalsIgnoreCase("admin");
+      if (command.getName().equalsIgnoreCase("adminhome") || nested) {
+         return adminSuggestions(sender, nested ? java.util.Arrays.copyOfRange(args, 1, args.length) : args);
       }
       if (command.getName().equalsIgnoreCase("home") && args.length == 1) {
          if (sender.hasPermission("darkcore.homes.admin")) {
+            if ("admin".startsWith(args[0].toLowerCase(java.util.Locale.ROOT))) result.add("admin");
             if ("reload".startsWith(args[0].toLowerCase())) {
                result.add("reload");
             }
@@ -337,5 +328,23 @@ public class HomeCommand implements CommandExecutor, TabCompleter {
             }
          }
       }
+   }
+
+   private List<String> adminSuggestions(CommandSender sender, String[] args) {
+      List<String> result = new ArrayList<>();
+      if (!sender.hasPermission(ADMIN)) return List.of();
+      if (args.length == 1) {
+         for (Player p : Bukkit.getOnlinePlayers()) result.add(p.getName());
+      } else if (args.length == 2) result.addAll(ACTIONS);
+      else if (args.length == 3 && !args[1].equalsIgnoreCase("clear") && !args[1].equalsIgnoreCase("list")) {
+         OfflinePlayer target = resolve(args[0]);
+         if (target != null) {
+            if (args[1].equalsIgnoreCase("set")) {
+               for (int i = 1, max = module.getConfig().getMaxPages() * 7; i <= max; i++) result.add(String.valueOf(i));
+            } else for (Home h : module.getStorage().getHomes(target.getUniqueId())) result.add(String.valueOf(h.getSlot()));
+         }
+      }
+      if (args.length > 0) result.removeIf(value -> !value.regionMatches(true, 0, args[args.length-1], 0, args[args.length-1].length()));
+      return result;
    }
 }

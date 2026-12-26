@@ -80,6 +80,7 @@ public class HomeModule implements HuntModule {
          this.plugin.getLogger().warning("Homes command '" + name + "' is missing from plugin.yml!");
       } else {
          command.setExecutor(executor);
+         if ("adminhome".equals(name)) plugin.getLogger().info("Registered /adminhome and /home admin (darkcore.homes.admin)");
          if (executor instanceof TabCompleter completer) {
             command.setTabCompleter(completer);
          }

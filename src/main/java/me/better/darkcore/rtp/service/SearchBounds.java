@@ -12,6 +12,16 @@ record SearchBounds(int x, int z, int min, int max, double borderX, double borde
          Math.abs(bx + .5 - borderX) + .3 < half && Math.abs(bz + .5 - borderZ) + .3 < half;
    }
 
+   Column sample(RandomGenerator rng, java.util.Set<Long> visited) {
+      Column point = null;
+      // Prefer fresh chunks, but allow another column in a tiny search area.
+      for (int i = 0; i < 8; i++) {
+         point = sample(rng);
+         if (point == null || visited.add(((long)(point.x >> 4) << 32) | ((point.z >> 4) & 0xffffffffL))) break;
+      }
+      return point;
+   }
+
    Column sample(RandomGenerator rng) {
       if (min < 0 || min > max || half <= .3) return null;
       double dx = Math.abs(borderX - x - .5), dz = Math.abs(borderZ - z - .5);
@@ -20,7 +30,8 @@ record SearchBounds(int x, int z, int min, int max, double borderX, double borde
       if (outer < inner) return null;
       for (int i = 0; i < 256; i++) {
          double angle = rng.nextDouble() * 2 * Math.PI;
-         double distance = inner + rng.nextDouble() * (outer - inner);
+         // Equal area per draw. Uniform distance overweights the inner ring.
+         double distance = Math.sqrt(inner * inner + rng.nextDouble() * (outer * outer - inner * inner));
          int bx = x + (int)Math.round(distance * Math.cos(angle));
          int bz = z + (int)Math.round(distance * Math.sin(angle));
          if (i % 2 == 1) {

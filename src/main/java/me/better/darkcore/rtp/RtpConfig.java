@@ -41,7 +41,12 @@ public class RtpConfig {
    }
 
    public boolean isAllowChunkGeneration() {
-      return this.config.yaml().getBoolean("settings.allow-chunk-generation", false);
+      return allowGeneration(config.yaml());
+   }
+
+   static boolean allowGeneration(org.bukkit.configuration.ConfigurationSection yaml) {
+      // Older installations do not merge new settings from the bundled YAML.
+      return yaml.getBoolean("settings.allow-chunk-generation", true);
    }
 
    public List<String> getAllowedWorlds() {

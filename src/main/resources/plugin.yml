@@ -1,5 +1,5 @@
 name: DarkCore
-version: 1.0.0
+version: 1.0.1-homes
 main: me.better.darkcore.DarkCore
 api-version: '1.21.11'
 folia-supported: true
@@ -360,7 +360,7 @@ commands:
   adminhome:
     description: Manage homes for an online or offline player.
     usage: /adminhome <player|uuid> [list|tp|set|delete|clear] [slot] [confirm]
-    permission: darkcore.homes.admin
+    # HomeCommand checks admin permission before lookup and tab completion.
     aliases: [adminhomes, homeadmin]
   home:
     description: Open the homes menu or teleport to a home.
