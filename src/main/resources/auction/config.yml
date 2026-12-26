@@ -25,14 +25,12 @@ gui:
   # Minimum milliseconds between clicks in any auction GUI (prevents spam/double-click exploits)
   click-cooldown-ms: 250
 action-bar:
-  # Purchase notifications in the action bar.
+  # Shows every online player a line in their action bar when someone lists or buys an item.
   enabled: true
-  # Toggle with /ah admin abar. Announces new listings in both chat and the action bar.
-  listing-announcements: false
   # How many seconds the line stays up.
   duration-seconds: 4
   # Placeholders: {player}, {item}, {price}
-  format: "&#38D9FF&lAUCTION &8» &f{player} &7listed &#FFD166{item} &7for &#67F5A5${price}"
+  format: "&b&lAUCTION &7▶ &b{player} &fis selling &b{item} &ffor &b${price}"
   bought-format: "&b&lAUCTION &7▶ &b{player} &fbought &b{item} &ffor &b${price}"
 claim-reasons:
   SOLD: "Sold"

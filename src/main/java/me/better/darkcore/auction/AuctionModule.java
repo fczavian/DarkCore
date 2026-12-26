@@ -10,15 +10,10 @@ import me.better.darkcore.auction.gui.AuctionGuiListener;
 import me.better.darkcore.auction.gui.ConfirmGui;
 import me.better.darkcore.auction.storage.AuctionStorage;
 import me.better.darkcore.module.HuntModule;
-import me.better.darkcore.util.ColorUtil;
 import me.better.darkcore.util.DatabaseFolder;
 import me.better.darkcore.util.FoliaTasks;
 import me.better.darkcore.util.ModuleConfig;
 import me.better.darkcore.util.DarkGuards;
-import net.kyori.adventure.text.Component;
-import net.kyori.adventure.text.serializer.legacy.LegacyComponentSerializer;
-import net.kyori.adventure.text.serializer.plain.PlainTextComponentSerializer;
-import org.bukkit.Bukkit;
 import org.bukkit.Sound;
 import org.bukkit.configuration.ConfigurationSection;
 import org.bukkit.entity.Player;
@@ -42,7 +37,6 @@ public class AuctionModule implements HuntModule {
    private AuctionCommand command;
    private AuctionGuiListener guiListener;
    private ScheduledTask expiryTask;
-   private ScheduledTask actionBarTask;
    private final Map<UUID, AuctionModule.PendingSell> pendingSells = Collections.synchronizedMap(new HashMap<>());
    private final Map<UUID, Integer> pendingAdminRemoves = Collections.synchronizedMap(new HashMap<>());
    private final Map<UUID, Integer> pendingBuys = Collections.synchronizedMap(new HashMap<>());
@@ -80,10 +74,6 @@ public class AuctionModule implements HuntModule {
 
       this.guiListener = new AuctionGuiListener(this);
       this.plugin.getServer().getPluginManager().registerEvents(this.guiListener, this.plugin);
-      this.startExpiryTask();
-   }
-
-   private void startExpiryTask() {
       this.expiryTask = FoliaTasks.asyncTimer(
          this.plugin, new AuctionExpiryTask(this.storage, this.config), 100L, this.config.getExpirationCheckIntervalTicks()
       );
@@ -91,10 +81,6 @@ public class AuctionModule implements HuntModule {
 
    @Override
    public void disable() {
-      if (this.actionBarTask != null) {
-         this.actionBarTask.cancel();
-         this.actionBarTask = null;
-      }
       if (this.expiryTask != null) {
          this.expiryTask.cancel();
       }
@@ -129,14 +115,14 @@ public class AuctionModule implements HuntModule {
 
    @Override
    public void reload() {
-      this.expiryTask.cancel();
+      this.disable();
       this.configFile.reload();
       this.messagesFile.reload();
       this.menuMainFile.reload();
       this.menuMyItemsFile.reload();
       this.menuConfirmFile.reload();
       this.menuShulkerFile.reload();
-      this.startExpiryTask();
+      this.enable();
    }
 
    public ConfigurationSection menu(String name) {
@@ -235,22 +221,15 @@ public class AuctionModule implements HuntModule {
    public record PendingSell(ItemStack item, double price) {
    }
 
-   public void broadcastListing(Player player, ItemStack item, double price) {
-      if (this.config.showListingBar()) {
-         this.announce(this.config.getActionBarFormat(), player, item, price, this.config.announceListings());
+   /** Shows a line in every online player's action bar for a few seconds (action-bar in auction/config.yml). */
+   public void broadcastActionBar(String format, Player player, org.bukkit.inventory.ItemStack item, double price) {
+      if (!this.config.isActionBarEnabled() || format == null || format.isEmpty()) {
+         return;
       }
-   }
-
-   public void broadcastActionBar(String format, Player player, ItemStack item, double price) {
-      if (this.config.isActionBarEnabled()) this.announce(format, player, item, price, false);
-   }
-
-   private synchronized void announce(String format, Player player, ItemStack item, double price, boolean chat) {
-      if (format == null || format.isBlank()) return;
       String name;
-      var meta = item.getItemMeta();
+      org.bukkit.inventory.meta.ItemMeta meta = item.getItemMeta();
       if (meta != null && meta.hasDisplayName()) {
-         name = PlainTextComponentSerializer.plainText().serialize(meta.displayName()).replaceAll("[\\r\\n]+", " ");
+         name = net.kyori.adventure.text.serializer.legacy.LegacyComponentSerializer.legacySection().serialize(meta.displayName());
       } else {
          StringBuilder sb = new StringBuilder();
          for (String w : item.getType().name().toLowerCase(java.util.Locale.ROOT).split("_")) {
@@ -264,20 +243,17 @@ public class AuctionModule implements HuntModule {
          name = item.getAmount() + "x " + name;
       }
       String priceText = price == Math.floor(price) ? String.format(java.util.Locale.US, "%,.0f", price) : String.format(java.util.Locale.US, "%,.2f", price);
-      String itemName = name;
-      Component line = LegacyComponentSerializer.legacySection().deserialize(ColorUtil.color(format)
-         .replace("{player}", player.getName()).replace("{price}", priceText))
-         .replaceText(builder -> builder.matchLiteral("{item}").replacement(Component.text(itemName)));
-      if (chat) {
-         for (Player online : Bukkit.getOnlinePlayers()) online.sendMessage(line);
-      }
-      if (this.actionBarTask != null) this.actionBarTask.cancel();
+      net.kyori.adventure.text.Component line = net.kyori.adventure.text.serializer.legacy.LegacyComponentSerializer.legacySection()
+         .deserialize(me.better.darkcore.util.ColorUtil.color(format.replace("{player}", player.getName()).replace("{item}", name).replace("{price}", priceText)));
       int[] left = {this.config.getActionBarSeconds()};
-      this.actionBarTask = Bukkit.getGlobalRegionScheduler().runAtFixedRate(this.plugin, task -> {
-         for (Player online : Bukkit.getOnlinePlayers()) {
+      org.bukkit.Bukkit.getGlobalRegionScheduler().runAtFixedRate(this.plugin, task -> {
+         if (left[0]-- <= 0) {
+            task.cancel();
+            return;
+         }
+         for (Player online : org.bukkit.Bukkit.getOnlinePlayers()) {
             online.sendActionBar(line);
          }
-         if (--left[0] <= 0) task.cancel();
       }, 1L, 20L);
    }
 }

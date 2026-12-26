@@ -3,14 +3,13 @@ package me.better.darkcore.auction;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
-import java.util.Locale;
 import java.util.Map;
 import me.better.darkcore.auction.gui.AuctionGui;
 import me.better.darkcore.auction.gui.ConfirmGui;
+import me.better.darkcore.util.ColorUtil;
 import me.better.darkcore.util.ItemSerializer;
 import me.better.darkcore.util.NumberFormatUtil;
 import me.better.darkcore.util.DarkGuards;
-import net.kyori.adventure.text.serializer.plain.PlainTextComponentSerializer;
 import org.bukkit.GameMode;
 import org.bukkit.command.Command;
 import org.bukkit.command.CommandExecutor;
@@ -36,7 +35,7 @@ public class AuctionCommand implements CommandExecutor, TabCompleter {
             player.openInventory(AuctionGui.buildMain(this.module, player, this.module.getLastMainPage(player.getUniqueId())));
             return true;
          } else {
-            String var6 = args[0].toLowerCase(Locale.ROOT);
+            String var6 = args[0].toLowerCase();
             switch (var6) {
                case "sell":
                   this.handleSell(player, args);
@@ -112,32 +111,34 @@ public class AuctionCommand implements CommandExecutor, TabCompleter {
    }
 
    private void handleSearch(Player player, String[] args) {
-      String query = normalize(String.join(" ", Arrays.copyOfRange(args, 1, args.length)));
-      if (query.isBlank()) {
+      if (args.length < 2) {
          player.sendMessage(this.module.getMessages().get("search.usage"));
-         return;
-      }
-      List<AuctionListing> matches = new ArrayList<>();
-      for (AuctionListing listing : this.module.getService().getActiveListings()) {
-         if (listing.isExpired()) continue;
-         ItemStack item = ItemSerializer.deserialize(listing.getItemData());
-         var meta = item.getItemMeta();
-         if (normalize(item.getType().name()).contains(query)
-            || (meta != null && meta.hasDisplayName()
-                && normalize(PlainTextComponentSerializer.plainText().serialize(meta.displayName())).contains(query))) {
-            matches.add(listing);
+      } else {
+         String query = String.join(" ", Arrays.copyOfRange(args, 1, args.length)).toLowerCase();
+         List<AuctionListing> matches = new ArrayList<>();
+
+         for (AuctionListing listing : this.module.getService().getActiveListings()) {
+            ItemStack item = ItemSerializer.deserialize(listing.getItemData());
+            String name = item.getItemMeta() != null && item.getItemMeta().hasDisplayName()
+               ? ColorUtil.strip(item.getItemMeta().getDisplayName())
+               : item.getType().name();
+            if (name.toLowerCase().contains(query)) {
+               matches.add(listing);
+            }
+         }
+
+         if (matches.isEmpty()) {
+            player.sendMessage(this.module.getMessages().get("search.no-results", Map.of("{query}", query)));
+         } else {
+            for (AuctionListing listingx : matches) {
+               ItemStack item = ItemSerializer.deserialize(listingx.getItemData());
+               String name = item.getItemMeta() != null && item.getItemMeta().hasDisplayName() ? item.getItemMeta().getDisplayName() : item.getType().name();
+               player.sendMessage(
+                  ColorUtil.color("&7#" + listingx.getId() + " &f" + name + " &7- &b$" + listingx.getPrice() + " &7(" + listingx.getSellerName() + ")")
+               );
+            }
          }
       }
-      if (matches.isEmpty()) {
-         player.sendMessage(this.module.getMessages().get("search.no-results", Map.of("{query}", query)));
-      } else {
-         this.module.playSound(player, "open-ah");
-         player.openInventory(AuctionGui.buildSearch(this.module, player, matches));
-      }
-   }
-
-   private static String normalize(String text) {
-      return text.replace('_', ' ').trim().toLowerCase(Locale.ROOT);
    }
 
    private void handleClaimAll(Player player) {
@@ -152,32 +153,41 @@ public class AuctionCommand implements CommandExecutor, TabCompleter {
    private void handleAdmin(Player player, String[] args) {
       if (!player.hasPermission("darkcore.auction.admin")) {
          player.sendMessage(this.module.getMessages().get("admin.no-permission"));
-      } else if (args.length == 1) {
-         this.module.playSound(player, "open-ah");
-         player.openInventory(AuctionGui.buildMain(this.module, player, new AuctionGui.View(0, true, null)));
-      } else if (args.length == 2 && args[1].equalsIgnoreCase("reload")) {
+      } else if (args.length < 2) {
+         player.sendMessage(this.module.getMessages().get("errors.generic"));
+      } else if (args[1].equalsIgnoreCase("reload")) {
          this.module.reload();
          player.sendMessage(this.module.getMessages().get("admin.reload"));
-      } else if (args.length == 2 && args[1].equalsIgnoreCase("abar")) {
-         if (this.module.getConfig().toggleListingAnnouncements()) {
-            player.sendMessage(this.module.getMessages().get(this.module.getConfig().announceListings() ? "admin.abar-on" : "admin.abar-off"));
-         } else {
-            player.sendMessage(this.module.getMessages().get("errors.generic"));
-         }
-      } else if (args.length == 3 && args[1].equalsIgnoreCase("remove")) {
-         try {
-            int id = Integer.parseInt(args[2]);
-            ConfirmGui.openRemoval(this.module, player, this.module.getService().getListing(id), null);
-         } catch (NumberFormatException ex) {
-            player.sendMessage(this.module.getMessages().get("admin.usage"));
-         }
       } else {
-         player.sendMessage(this.module.getMessages().get("admin.usage"));
+         if (args[1].equalsIgnoreCase("remove")) {
+            if (args.length < 3) {
+               player.sendMessage(this.module.getMessages().get("errors.generic"));
+               return;
+            }
+
+            int id;
+            try {
+               id = Integer.parseInt(args[2]);
+            } catch (NumberFormatException var6) {
+               player.sendMessage(this.module.getMessages().get("errors.generic"));
+               return;
+            }
+
+            AuctionListing listing = this.module.getService().getListing(id);
+            if (listing == null || listing.isSold()) {
+               player.sendMessage(this.module.getMessages().get("cancel.not-found"));
+               return;
+            }
+
+            this.module.pendingAdminRemoves().put(player.getUniqueId(), id);
+            ItemStack item = ItemSerializer.deserialize(listing.getItemData());
+            this.module.playSound(player, "open-confirm");
+            player.openInventory(ConfirmGui.build(this.module, ConfirmGui.Type.ADMIN_REMOVE, item, null, listing.getSellerName()));
+         }
       }
    }
 
    public List<String> onTabComplete(CommandSender sender, Command command, String label, String[] args) {
-      if (!(sender instanceof Player) || !sender.hasPermission("darkcore.auction.use")) return List.of();
       if (args.length == 1) {
          List<String> options = sender.hasPermission("darkcore.auction.admin")
             ? List.of("sell", "myitems", "search", "claimall", "admin")
@@ -185,7 +195,7 @@ public class AuctionCommand implements CommandExecutor, TabCompleter {
          return this.filter(options, args[0]);
       } else {
          return (List<String>)(args.length == 2 && args[0].equalsIgnoreCase("admin") && sender.hasPermission("darkcore.auction.admin")
-            ? this.filter(List.of("reload", "remove", "abar"), args[1])
+            ? this.filter(List.of("reload", "remove"), args[1])
             : new ArrayList<>());
       }
    }
@@ -194,7 +204,7 @@ public class AuctionCommand implements CommandExecutor, TabCompleter {
       List<String> result = new ArrayList<>();
 
       for (String option : options) {
-         if (option.startsWith(prefix.toLowerCase(Locale.ROOT))) {
+         if (option.startsWith(prefix.toLowerCase())) {
             result.add(option);
          }
       }

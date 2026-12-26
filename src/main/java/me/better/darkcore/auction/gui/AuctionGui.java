@@ -1,14 +1,11 @@
 package me.better.darkcore.auction.gui;
 
-import java.time.Instant;
-import java.time.ZoneId;
-import java.time.format.DateTimeFormatter;
+import java.text.SimpleDateFormat;
 import java.util.ArrayList;
+import java.util.Date;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
-import java.util.Set;
-import java.util.stream.Collectors;
 import me.better.darkcore.auction.AuctionClaim;
 import me.better.darkcore.auction.AuctionListing;
 import me.better.darkcore.auction.AuctionModule;
@@ -27,39 +24,21 @@ import org.bukkit.inventory.meta.BlockStateMeta;
 import org.bukkit.inventory.meta.ItemMeta;
 
 public class AuctionGui {
-   private static final DateTimeFormatter EXPIRES_FORMAT = DateTimeFormatter.ofPattern("MMM d, HH:mm").withZone(ZoneId.systemDefault());
+   private static final SimpleDateFormat EXPIRES_FORMAT = new SimpleDateFormat("MMM d, HH:mm");
 
    public static Inventory buildMain(AuctionModule module, Player viewer, int page) {
-      return buildMain(module, viewer, new View(page, false, null));
-   }
-
-   public static Inventory buildSearch(AuctionModule module, Player viewer, List<AuctionListing> results) {
-      Set<Integer> ids = results.stream().map(AuctionListing::getId).collect(Collectors.toUnmodifiableSet());
-      return buildMain(module, viewer, new View(0, false, ids), results);
-   }
-
-   public static Inventory buildMain(AuctionModule module, Player viewer, View view) {
-      List<AuctionListing> listings = module.getService().getActiveListings().stream()
-         .filter(listing -> !listing.isExpired() && (view.matches == null || view.matches.contains(listing.getId())))
-         .toList();
-      return buildMain(module, viewer, view, listings);
-   }
-
-   private static Inventory buildMain(AuctionModule module, Player viewer, View view, List<AuctionListing> listings) {
       ConfigurationSection cfg = module.menu("main");
       int rows = cfg.getInt("rows", 6);
       List<Integer> itemSlots = cfg.getIntegerList("item-slots");
       int pageSize = Math.min(cfg.getInt("page-size", itemSlots.size()), itemSlots.size());
+      List<AuctionListing> listings = module.getService().getActiveListings();
       int maxPage = Math.max(1, (int)Math.ceil((double)listings.size() / pageSize));
-      int clampedPage = Math.max(0, Math.min(view.page, maxPage - 1));
-      String title = view.admin ? cfg.getString("admin-title", "&cAuction Admin &8({page}/{max_page})")
-         : view.matches != null ? cfg.getString("search-title", "&3Search &8({page}/{max_page})")
-         : cfg.getString("title", "Auction");
-      title = title.replace("{page}", String.valueOf(clampedPage + 1)).replace("{max_page}", String.valueOf(maxPage));
+      int clampedPage = Math.max(0, Math.min(page, maxPage - 1));
+      String title = ColorUtil.color(
+         cfg.getString("title", "Auction").replace("{page}", String.valueOf(clampedPage + 1)).replace("{max_page}", String.valueOf(maxPage))
+      );
       AuctionGui.MainHolder holder = new AuctionGui.MainHolder();
       holder.page = clampedPage;
-      holder.view = view.at(clampedPage);
-      if (!view.admin && view.matches == null) module.setLastMainPage(viewer.getUniqueId(), clampedPage);
       Inventory inventory = Bukkit.createInventory(holder, rows * 9, ColorUtil.color(title));
       holder.inventory = inventory;
       fill(inventory, cfg.getConfigurationSection("fill-item"), rows);
@@ -68,25 +47,19 @@ public class AuctionGui {
       for (int i = 0; i < pageSize && start + i < listings.size(); i++) {
          AuctionListing listing = listings.get(start + i);
          int slot = itemSlots.get(i);
-         ItemStack display = buildListingDisplay(listing, cfg.getConfigurationSection("listing-lore"), view.admin);
+         ItemStack display = buildListingDisplay(module, listing, cfg.getConfigurationSection("listing-lore"));
          inventory.setItem(slot, display);
          holder.slotListings.put(slot, listing);
       }
 
       placeButton(inventory, cfg, "buttons.refresh");
-      if (view.matches != null && cfg.isConfigurationSection("buttons.refresh")) {
-         ItemStack refresh = inventory.getItem(cfg.getInt("buttons.refresh.slot"));
-         if (refresh != null) {
-            refresh.setLore(List.of(ColorUtil.color(cfg.getString("search-refresh", "&eClick to clear search and show all listings"))));
-         }
-      }
       placeButton(inventory, cfg, "buttons.my-items");
       placeButton(inventory, cfg, "buttons.previous-page");
       placeButton(inventory, cfg, "buttons.next-page");
       return inventory;
    }
 
-   private static ItemStack buildListingDisplay(AuctionListing listing, ConfigurationSection loreCfg, boolean admin) {
+   private static ItemStack buildListingDisplay(AuctionModule module, AuctionListing listing, ConfigurationSection loreCfg) {
       ItemStack item = ItemSerializer.deserialize(listing.getItemData()).clone();
       List<String> lore = new ArrayList<>();
       ItemMeta meta = item.getItemMeta();
@@ -98,11 +71,9 @@ public class AuctionGui {
       if (loreCfg != null) {
          lore.add(ColorUtil.color(loreCfg.getString("seller", "").replace("{seller}", listing.getSellerName())));
          lore.add(ColorUtil.color(loreCfg.getString("price", "").replace("{price}", String.valueOf(listing.getPrice()))));
-         lore.add(ColorUtil.color(loreCfg.getString("expires", "").replace("{expires}", EXPIRES_FORMAT.format(Instant.ofEpochMilli(listing.getExpireTime())))));
+         lore.add(ColorUtil.color(loreCfg.getString("expires", "").replace("{expires}", EXPIRES_FORMAT.format(new Date(listing.getExpireTime())))));
          lore.add("");
-         lore.add(ColorUtil.color(admin
-            ? loreCfg.getString("admin-hint", "&cClick to remove listing #{id}").replace("{id}", String.valueOf(listing.getId()))
-            : loreCfg.getString("buy-hint", "")));
+         lore.add(ColorUtil.color(loreCfg.getString("buy-hint", "")));
          if (isShulker(item.getType())) {
             lore.add(ColorUtil.color(loreCfg.getString("preview-hint", "")));
          }
@@ -117,10 +88,6 @@ public class AuctionGui {
    }
 
    public static Inventory buildMyItems(AuctionModule module, Player viewer, int page) {
-      return buildMyItems(module, viewer, page, new View(module.getLastMainPage(viewer.getUniqueId()), false, null));
-   }
-
-   static Inventory buildMyItems(AuctionModule module, Player viewer, int page, View back) {
       ConfigurationSection cfg = module.menu("myitems");
       int rows = cfg.getInt("rows", 6);
       List<Integer> itemSlots = cfg.getIntegerList("item-slots");
@@ -131,7 +98,6 @@ public class AuctionGui {
       int maxPage = Math.max(1, (int)Math.ceil((double)total / pageSize));
       int clampedPage = Math.max(0, Math.min(page, maxPage - 1));
       AuctionGui.MyItemsHolder holder = new AuctionGui.MyItemsHolder();
-      holder.back = back;
       holder.page = clampedPage;
       Inventory inventory = Bukkit.createInventory(holder, rows * 9, ColorUtil.color(cfg.getString("title", "My Items")));
       holder.inventory = inventory;
@@ -174,7 +140,7 @@ public class AuctionGui {
       lore.add("");
       if (loreCfg != null) {
          lore.add(ColorUtil.color(loreCfg.getString("price", "").replace("{price}", String.valueOf(listing.getPrice()))));
-         lore.add(ColorUtil.color(loreCfg.getString("expires", "").replace("{expires}", EXPIRES_FORMAT.format(Instant.ofEpochMilli(listing.getExpireTime())))));
+         lore.add(ColorUtil.color(loreCfg.getString("expires", "").replace("{expires}", EXPIRES_FORMAT.format(new Date(listing.getExpireTime())))));
          lore.add("");
          lore.add(ColorUtil.color(loreCfg.getString("cancel-hint", "")));
       }
@@ -224,15 +190,10 @@ public class AuctionGui {
    }
 
    public static Inventory buildShulkerPreview(AuctionModule module, ItemStack shulkerItem) {
-      return buildShulkerPreview(module, shulkerItem, null);
-   }
-
-   static Inventory buildShulkerPreview(AuctionModule module, ItemStack shulkerItem, View back) {
       ConfigurationSection cfg = module.menu("shulkerpreview");
       int rows = cfg.getInt("rows", 5);
       String title = ColorUtil.color(cfg.getString("title", "Previewing %item%").replace("%item%", shulkerItem.getType().name()));
       AuctionGui.ShulkerPreviewHolder holder = new AuctionGui.ShulkerPreviewHolder();
-      holder.back = back;
       Inventory inventory = Bukkit.createInventory(holder, rows * 9, title);
       holder.inventory = inventory;
       fill(inventory, cfg.getConfigurationSection("fill-item"), rows);
@@ -298,20 +259,8 @@ public class AuctionGui {
       }
    }
 
-   // Keep search IDs with the open menu. Paging rechecks availability without decoding every item again.
-   public record View(int page, boolean admin, Set<Integer> matches) {
-      View at(int page) {
-         return new View(page, admin, matches);
-      }
-
-      View refresh() {
-         return new View(matches == null ? page : 0, admin, null);
-      }
-   }
-
    public static class MainHolder implements InventoryHolder {
       public int page;
-      View view;
       public final Map<Integer, AuctionListing> slotListings = new HashMap<>();
       private Inventory inventory;
 
@@ -322,7 +271,6 @@ public class AuctionGui {
 
    public static class MyItemsHolder implements InventoryHolder {
       public int page;
-      View back;
       public final Map<Integer, AuctionListing> slotListings = new HashMap<>();
       public final Map<Integer, AuctionClaim> slotClaims = new HashMap<>();
       private Inventory inventory;
@@ -333,7 +281,6 @@ public class AuctionGui {
    }
 
    public static class ShulkerPreviewHolder implements InventoryHolder {
-      View back;
       private Inventory inventory;
 
       public Inventory getInventory() {

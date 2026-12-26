@@ -20,7 +20,7 @@ class SpawnerDisplayChecks {
       });
       var block = (Block)Proxy.newProxyInstance(loader,new Class[]{Block.class}, (proxy,m,a) -> tile);
       int count = 0;
-      try (var jar = new JarFile(new java.io.File(SpawnerAccess.class.getProtectionDomain().getCodeSource().getLocation().toURI()))) {
+      try (var jar = new JarFile(SpawnerAccess.class.getProtectionDomain().getCodeSource().getLocation().getPath())) {
          for (var entry : Collections.list(jar.entries())) {
             if (!entry.getName().matches("spawners/mobs/.*[.]yml")) continue;
             Map<?,?> yaml = new Yaml().load(jar.getInputStream(entry));

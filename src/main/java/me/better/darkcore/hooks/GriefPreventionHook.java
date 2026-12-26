@@ -10,8 +10,6 @@ import org.bukkit.entity.Player;
 
 /** Linked only on servers with GriefPrevention enabled. Preserve depth and subdivisions. */
 public final class GriefPreventionHook {
-   public static final String SPAWNER_PROTECTED = "This spawner is protected.";
-
    private GriefPreventionHook() {}
 
    private static Claim claim(Location at) {
@@ -36,7 +34,7 @@ public final class GriefPreventionHook {
       boolean buildTrusted = owner != null && !owner.equals(actor)
          && buildTrust(current, player);
       if (me.better.darkcore.protection.LandAccess.spawnerPolicy(current != null, owner, actor, buildTrusted)) return null;
-      return SPAWNER_PROTECTED;
+      return owner == null ? "admin claim" : "GriefPrevention requires /trust in this claim or subdivision";
    }
 
    public static boolean clearForPaste(org.bukkit.World world, me.better.darkcore.protection.PasteArea area) {

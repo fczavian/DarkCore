@@ -74,11 +74,11 @@ sounds:
     volume: 1.0
     pitch: 1.2
   next-page:
-    sound: 'ITEM_BOOK_PAGE_TURN'
+    sound: 'UI_BUTTON_CLICK'
     volume: 1.0
-    pitch: 1.1
+    pitch: 1.0
   previous-page:
-    sound: 'ITEM_BOOK_PAGE_TURN'
+    sound: 'UI_BUTTON_CLICK'
     volume: 1.0
     pitch: 1.0
   refresh:
@@ -87,14 +87,6 @@ sounds:
     pitch: 1.2
   spawner-open:
     sound: 'BLOCK_ENDER_CHEST_OPEN'
-    volume: 1.0
-    pitch: 1.0
-  spawner-close:
-    sound: 'BLOCK_ENDER_CHEST_CLOSE'
-    volume: 1.0
-    pitch: 1.0
-  error:
-    sound: 'BLOCK_NOTE_BLOCK_BASS'
     volume: 1.0
     pitch: 1.0
   drop-items:

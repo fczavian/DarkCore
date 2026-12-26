@@ -2,36 +2,16 @@ package me.better.darkcore.auction.gui;
 
 import java.util.ArrayList;
 import java.util.List;
-import me.better.darkcore.auction.AuctionListing;
 import me.better.darkcore.auction.AuctionModule;
 import me.better.darkcore.util.ColorUtil;
-import me.better.darkcore.util.ItemSerializer;
 import org.bukkit.Bukkit;
 import org.bukkit.configuration.ConfigurationSection;
-import org.bukkit.entity.Player;
 import org.bukkit.inventory.Inventory;
 import org.bukkit.inventory.InventoryHolder;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.inventory.meta.ItemMeta;
 
 public class ConfirmGui {
-   public static void openRemoval(AuctionModule module, Player player, AuctionListing listing, AuctionGui.View back) {
-      if (!player.hasPermission("darkcore.auction.admin")) {
-         player.sendMessage(module.getMessages().get("admin.no-permission"));
-         return;
-      }
-      if (listing == null || listing.isSold() || listing.isExpired()) {
-         player.sendMessage(module.getMessages().get("cancel.not-found"));
-         return;
-      }
-      Inventory menu = build(module, Type.ADMIN_REMOVE, ItemSerializer.deserialize(listing.getItemData()), null, listing.getSellerName());
-      ((ConfirmHolder) menu.getHolder()).back = back;
-      if (player.openInventory(menu) != null) {
-         module.pendingAdminRemoves().put(player.getUniqueId(), listing.getId());
-         module.playSound(player, "open-confirm");
-      }
-   }
-
    public static Inventory build(AuctionModule module, ConfirmGui.Type type, ItemStack preview, String price, String seller) {
       ConfigurationSection cfg = module.menu("confirm");
       int rows = cfg.getInt("rows", 3);
@@ -75,7 +55,6 @@ public class ConfirmGui {
 
    public static class ConfirmHolder implements InventoryHolder {
       public final ConfirmGui.Type type;
-      AuctionGui.View back;
       private Inventory inventory;
 
       public ConfirmHolder(ConfirmGui.Type type) {

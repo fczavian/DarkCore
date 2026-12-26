@@ -24,7 +24,7 @@ commands:
     - dc
   auctionhouse:
     description: Open the auction house.
-    usage: /ah [sell|myitems|search|claimall|admin]
+    usage: /ah [sell|myitems|search|claimall]
     aliases:
     - ah
     - auction
@@ -547,7 +547,7 @@ permissions:
     description: Allows using the auction house.
     default: true
   darkcore.auction.admin:
-    description: Allows the auction admin menu, listing removal, reload and listing announcements.
+    description: Allows admin auction commands (remove listings).
     default: op
   clearlag.admin:
     description: Allows managing the clear-lag task.

@@ -30,9 +30,6 @@ claim:
   none-to-claim: "&fYou have nothing to claim!"
   inventory-full: "&fYour inventory is full! Make some room first!"
 admin:
-  usage: "&fUse &b/ah admin &7[remove <id> | reload | abar]"
-  abar-on: "&fNew listing announcements in chat and the action bar are &aenabled&f."
-  abar-off: "&fNew listing announcements in chat and the action bar are &cdisabled&f."
   reload: "&fConfiguration reloaded successfully!"
   removed: "&fListing removed! Item transferred to your inventory."
   no-permission: "&fYou do not have permission to do that!"
