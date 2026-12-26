@@ -30,6 +30,7 @@ public class HomeModule implements HuntModule {
    private HomeTeleportService teleportService;
    private HomeMenuGui menuGui;
    private HomeConfirmGui confirmGui;
+   private HomeCommand homeCommand;
    private HomeGuiListener guiListener;
    private HomeTeleportGuardListener guardListener;
 
@@ -60,7 +61,9 @@ public class HomeModule implements HuntModule {
       this.guardListener = new HomeTeleportGuardListener(this);
       this.plugin.getServer().getPluginManager().registerEvents(this.guiListener, this.plugin);
       this.plugin.getServer().getPluginManager().registerEvents(this.guardListener, this.plugin);
-      HomeCommand homeCommand = new HomeCommand(this);
+      homeCommand = new HomeCommand(this);
+      plugin.getServer().getPluginManager().registerEvents(homeCommand, plugin);
+      homeCommand.loadPlayers();
       this.setExecutor("home", homeCommand);
       this.setExecutor("adminhome", homeCommand);
       this.setExecutor("sethome", homeCommand);
@@ -89,6 +92,7 @@ public class HomeModule implements HuntModule {
 
    @Override
    public void disable() {
+      if (homeCommand != null) HandlerList.unregisterAll(homeCommand);
       if (this.guiListener != null) {
          HandlerList.unregisterAll(this.guiListener);
       }

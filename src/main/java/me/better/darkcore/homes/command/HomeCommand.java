@@ -18,7 +18,20 @@ import org.bukkit.command.CommandSender;
 import org.bukkit.command.TabCompleter;
 import org.bukkit.entity.Player;
 
-public class HomeCommand implements CommandExecutor, TabCompleter {
+public class HomeCommand implements CommandExecutor, TabCompleter, org.bukkit.event.Listener {
+   private final HomePlayerIndex players = new HomePlayerIndex();
+
+   public void loadPlayers() {
+      for (OfflinePlayer p : Bukkit.getOfflinePlayers()) players.remember(p.getUniqueId(), p.getName());
+      for (Player p : Bukkit.getOnlinePlayers()) players.remember(p.getUniqueId(), p.getName());
+   }
+
+   @org.bukkit.event.EventHandler
+   public void joined(org.bukkit.event.player.PlayerJoinEvent event) {
+      Player p = event.getPlayer();
+      players.remember(p.getUniqueId(), p.getName());
+   }
+
    private final HomeModule module;
 
    public HomeCommand(HomeModule module) {
@@ -61,6 +74,8 @@ public class HomeCommand implements CommandExecutor, TabCompleter {
             return null;
          }
       }
+      var id = players.unique(name);
+      if (id != null) return Bukkit.getOfflinePlayer(id);
       return Bukkit.getOfflinePlayerIfCached(name);
    }
 
@@ -295,11 +310,7 @@ public class HomeCommand implements CommandExecutor, TabCompleter {
          && args.length == 2
          && args[0].equalsIgnoreCase("viewhome")
          && sender.hasPermission("darkcore.homes.admin")) {
-         for (Player player : Bukkit.getOnlinePlayers()) {
-            if (player.getName().toLowerCase().startsWith(args[1].toLowerCase())) {
-               result.add(player.getName());
-            }
-         }
+         return players.suggest(args[1]);
       } else if (command.getName().equalsIgnoreCase("home")
          && args.length == 3
          && args[0].equalsIgnoreCase("viewhome")
@@ -334,7 +345,7 @@ public class HomeCommand implements CommandExecutor, TabCompleter {
       List<String> result = new ArrayList<>();
       if (!sender.hasPermission(ADMIN)) return List.of();
       if (args.length == 1) {
-         for (Player p : Bukkit.getOnlinePlayers()) result.add(p.getName());
+         return players.suggest(args[0]);
       } else if (args.length == 2) result.addAll(ACTIONS);
       else if (args.length == 3 && !args[1].equalsIgnoreCase("clear") && !args[1].equalsIgnoreCase("list")) {
          OfflinePlayer target = resolve(args[0]);
