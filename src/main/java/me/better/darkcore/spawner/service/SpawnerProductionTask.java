@@ -61,12 +61,14 @@ public class SpawnerProductionTask extends BukkitRunnable {
          Bukkit.getRegionScheduler().execute(plugin, at, () -> {
             if (task == null || !at.isChunkLoaded() || data.getPending() != null
                || storage.get(data.getLocationKey()) != data
-               || !me.better.darkcore.spawner.SpawnerAccess.matches(at.getBlock(), data)
-               || !me.better.darkcore.protection.LandAccess.allows(null, at, me.better.darkcore.protection.LandAccess.Action.PRODUCE)) return;
+               || !me.better.darkcore.spawner.SpawnerAccess.matches(at.getBlock(), data)) return;
             MobDefinition mob = mobRegistry.get(data.getMobId()).orElse(null);
+            if (mob == null) return;
+            me.better.darkcore.spawner.SpawnerAccess.display(at.getBlock(), mob.getMobType());
+            if (!me.better.darkcore.protection.LandAccess.allows(null, at, me.better.darkcore.protection.LandAccess.Action.PRODUCE)) return;
             long now = System.currentTimeMillis();
             int range = config.getActivationRange();
-            if (mob == null || now - data.getLastProductionMillis() < mob.getIntervalSeconds()*1000L
+            if (now - data.getLastProductionMillis() < mob.getIntervalSeconds()*1000L
                || range > 0 && at.getNearbyPlayers(range).isEmpty()) return;
             synchronized (SpawnerData.class) {
                data.setLastProductionMillis(now);

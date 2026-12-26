@@ -29,6 +29,18 @@ public final class SpawnerAccess {
       return true;
    }
 
+   /** The vanilla client renders the miniature and particles. Only DarkCore produces drops. */
+   public static void display(Block block, org.bukkit.entity.EntityType type) {
+      if (!(block.getState(false) instanceof org.bukkit.block.CreatureSpawner live)) return;
+      if (live.getSpawnedType() == type && live.getSpawnCount() == 0 && live.getRequiredPlayerRange() == 16) return;
+      if (!(block.getState() instanceof org.bukkit.block.CreatureSpawner tile)) return;
+      tile.setSpawnedType(type);
+      tile.setSpawnCount(0);
+      tile.setRequiredPlayerRange(16);
+      tile.setDelay(200);
+      tile.update(false, false);
+   }
+
    public static boolean marked(Block block) {
       return block.getType() == Material.SPAWNER && block.getState(false) instanceof TileState tile
          && tile.getPersistentDataContainer().has(ID);

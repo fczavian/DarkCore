@@ -10,7 +10,7 @@ settings:
   cooldown: 60 # Cooldown in seconds before a player can use /rtp again
   delay: 5 # Time in seconds the player must stand still before teleporting
   max-attempts: 80 # Maximum number of random locations to check before giving up
-  max-concurrent-searches: 6 # Global RTP searches allowed at the same time
+  max-concurrent-searches: 6 # Concurrent RTP chunk loads, excess requests wait in FIFO order
   parallel-workers: 4 # Candidate chunk loads issued in parallel per search (1-16; 4 is a good default)
   allow-chunk-generation: true # Generate missing chunks asynchronously instead of requiring pregeneration
   # The worlds where RTP is allowed
@@ -46,7 +46,7 @@ messages:
   world-not-found: "&fThe RTP world could not be found!"
   world-disabled: "&fRtp is not allowed in this world!"
   already-in-progress: "&fYou already have an RTP in progress."
-  too-many-searches: "&fToo many RTP searches are running. Please try again in a moment."
+  queued: "&eRTP queued (#%position%). Your search will start automatically."
   cooldown: "&fYou must wait &#49FF82%time%s &fbefore using rtp again!"
   teleporting: "&fSearching for a safe location. Please wait!"
   delay-started: "&fTeleporting in &#49FF82%time%s &7(&fdo not move!&7)"

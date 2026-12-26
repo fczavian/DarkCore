@@ -83,6 +83,7 @@ public class RtpModule implements HuntModule {
 
    @Override
    public void disable() {
+      this.searchService.close();
       this.queueModule.disable();
       if (this.menuListener != null) {
          HandlerList.unregisterAll(this.menuListener);

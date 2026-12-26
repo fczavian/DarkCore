@@ -88,6 +88,7 @@ public class SpawnerBlockListener implements Listener {
                         event.setCancelled(true);
                         return;
                      }
+                     SpawnerAccess.display(event.getBlock(), mob.getMobType());
                      var storage = module.getStorage();
                      data.setPending("place " + data.getInstanceId());
                      storage.put(data);
@@ -267,6 +268,12 @@ public class SpawnerBlockListener implements Listener {
          player.sendMessage(this.module.getConfig().getMessage("stack-added", Map.of("%amount%", String.valueOf(add))));
          this.module.getConfig().getSound("stack-added").play(player);
       }
+   }
+
+   @EventHandler(priority = org.bukkit.event.EventPriority.HIGHEST, ignoreCancelled = true)
+   public void preventPhysicalSpawn(org.bukkit.event.entity.SpawnerSpawnEvent event) {
+      var source = event.getSpawner();
+      if (source != null && SpawnerAccess.marked(source.getBlock())) event.setCancelled(true);
    }
 
    @EventHandler(

@@ -39,5 +39,6 @@ public class RtpTeleportGuardListener implements Listener {
    @EventHandler
    public void onQuit(PlayerQuitEvent event) {
       this.module.getSearchService().cancelDelay(event.getPlayer(), false);
+      this.module.getSearchService().finishSearch(event.getPlayer());
    }
 }

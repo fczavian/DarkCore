@@ -10,7 +10,6 @@ import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
-import java.util.concurrent.atomic.AtomicInteger;
 import java.util.function.Consumer;
 import me.better.darkcore.rtp.RtpModule;
 import me.better.darkcore.util.FoliaTasks;
@@ -25,17 +24,29 @@ import org.bukkit.entity.Player;
 
 public class RtpSearchService {
    private final RtpModule module;
-   private final Set<UUID> searching = ConcurrentHashMap.newKeySet();
-   private final AtomicInteger activeSearches = new AtomicInteger();
+   private final Map<UUID, Player> searching = new ConcurrentHashMap<>();
+   private final RtpLoadQueue<org.bukkit.Chunk> loads;
+   private final ScheduledTask pump;
    private final Map<UUID, ScheduledTask> activeDelays = new ConcurrentHashMap<>();
    private final Map<UUID, Location> delayOrigins = new ConcurrentHashMap<>();
 
    public RtpSearchService(RtpModule module) {
       this.module = module;
+      loads = new RtpLoadQueue<>(module.getConfig().getMaxConcurrentSearches());
+      pump = FoliaTasks.globalTimer(module.getPlugin(), loads::tick, 1, 1);
+   }
+
+   public void close() {
+      pump.cancel();
+      loads.close();
+      activeDelays.values().forEach(ScheduledTask::cancel);
+      activeDelays.clear();
+      delayOrigins.clear();
+      searching.clear();
    }
 
    public boolean isSearching(UUID uuid) {
-      return this.searching.contains(uuid);
+      return this.searching.containsKey(uuid);
    }
 
    public boolean hasPendingDelay(Player player) {
@@ -48,7 +59,7 @@ public class RtpSearchService {
          message(player, "protection-unavailable", "RTP protection is unavailable. Ask staff to run /darkcore claims.");
       } else if (!LandAccess.active(player)) {
          message(player, "unavailable", "You cannot use RTP in your current state.");
-      } else if (this.searching.contains(uuid)) {
+      } else if (this.searching.containsKey(uuid)) {
          player.sendMessage(this.module.getConfig().getMessage("already-in-progress"));
       } else if (!this.module.getConfig().getAllowedWorlds().contains(world.getName())) {
          player.sendMessage(this.module.getConfig().getMessage("world-disabled"));
@@ -64,12 +75,13 @@ public class RtpSearchService {
 
          if (this.module.getCombatService().isInCombat(uuid)) {
             player.sendMessage(this.module.getConfig().getMessage("combat"));
-         } else if (this.activeSearches.get() >= this.module.getConfig().getMaxConcurrentSearches()) {
-            player.sendMessage(this.module.getConfig().getMessage("too-many-searches"));
-         } else {
-            this.searching.add(uuid);
-            this.activeSearches.incrementAndGet();
-            player.sendMessage(this.module.getConfig().getMessage("teleporting"));
+         } else if (searching.putIfAbsent(uuid, player) == null) {
+            int position = loads.ahead();
+            if (position > 0) {
+               player.sendMessage(module.getConfig().messageOrDefault("queued",
+                  "&eRTP queued (#%position%). Your search will start automatically.")
+                  .replace("%position%", Integer.toString(position)));
+            } else player.sendMessage(this.module.getConfig().getMessage("teleporting"));
             Location center = world.getSpawnLocation();
             this.attempt(player, world, center.getBlockX(), center.getBlockZ(), 1, false, new java.util.HashSet<>(), new java.util.LinkedHashMap<>());
          }
@@ -83,16 +95,16 @@ public class RtpSearchService {
    private void attempt(Player player, World world, int centerX, int centerZ, int number, boolean warmed, Set<Long> visited, Map<String,Integer> rejected) {
       UUID id = player.getUniqueId();
       if (!player.isOnline() || module.getSearchService() != this) {
-         finishSearch(id);
+         finishSearch(player);
          return;
       }
       if (!LandAccess.providersReady()) {
-         finishSearch(id);
+         finishSearch(player);
          message(player, "protection-unavailable", "RTP protection is unavailable. Ask staff to run /darkcore claims.");
          return;
       }
       if (number > module.getConfig().getMaxAttempts()) {
-         finishSearch(id);
+         finishSearch(player);
          report(player, world, rejected);
          if (!module.getConfig().isAllowChunkGeneration() && rejected.getOrDefault("chunk unavailable", 0) == number - 1) {
             message(player, "missing-chunks", "No generated chunks found in the RTP search. Ask staff to pregenerate the area or enable chunk generation.");
@@ -107,7 +119,7 @@ public class RtpSearchService {
          module.getConfig().getRadiusMax(), center.getX(), center.getZ(), border.getSize()/2);
       var column = bounds.sample(java.util.concurrent.ThreadLocalRandom.current(), visited);
       if (column == null) {
-         finishSearch(id);
+         finishSearch(player);
          message(player, "radius-error", "No RTP position found within the world border and configured radius.");
          module.getPlugin().getLogger().warning("RTP bounds in " + world.getName() + " " + bounds);
          return;
@@ -115,8 +127,10 @@ public class RtpSearchService {
       int x = column.x(), z = column.z();
       Runnable retry = () -> attempt(player, world, centerX, centerZ, number + 1, warmed, visited, rejected);
       try {
-         world.getChunkAtAsync(x >> 4, z >> 4, module.getConfig().isAllowChunkGeneration())
+         loads.submit(player, () -> world.getChunkAtAsync(x >> 4, z >> 4, module.getConfig().isAllowChunkGeneration()))
             .whenComplete((chunk, error) -> {
+               if (searching.get(id) != player) return;
+               if (error instanceof java.util.concurrent.TimeoutException) { searchError(player, error); return; }
                if (error != null || chunk == null) {
                   reject(rejected, error == null ? "chunk unavailable" : "chunk load error");
                   if (error != null && rejected.get("chunk load error") == 1)
@@ -164,9 +178,15 @@ public class RtpSearchService {
    }
 
    private void resume(Player player, Runnable action) {
-      Runnable retire = () -> finishSearch(player.getUniqueId());
+      Runnable retire = () -> finishSearch(player);
       if (player.getScheduler().run(module.getPlugin(), task -> {
-         if (module.getSearchService() == this && player.isOnline()) action.run();
+         if (module.getSearchService() == this && player.isOnline() && searching.get(player.getUniqueId()) == player) {
+            try { action.run(); }
+            catch (RuntimeException ex) {
+               retire.run();
+               module.getPlugin().getLogger().log(java.util.logging.Level.WARNING, "RTP callback failed", ex);
+            }
+         }
          else retire.run();
       }, retire) == null) retire.run();
    }
@@ -174,7 +194,7 @@ public class RtpSearchService {
    private void searchError(Player player, Throwable error) {
       module.getPlugin().getLogger().log(java.util.logging.Level.WARNING, "RTP search failed", error);
       resume(player, () -> {
-         finishSearch(player.getUniqueId());
+         finishSearch(player);
          message(player, "travel-error", "RTP could not load the destination. Please try again.");
       });
    }
@@ -219,8 +239,9 @@ public class RtpSearchService {
       };
    }
 
-   private void finishSearch(UUID uuid) {
-      if (this.searching.remove(uuid)) this.activeSearches.decrementAndGet();
+   public void finishSearch(Player player) {
+      searching.computeIfPresent(player.getUniqueId(), (id, current) -> current == player ? null : current);
+      loads.cancel(player);
    }
 
    public void findSafeLocationAsync(World world, int centerX, int centerZ, int radiusMin, int radiusMax, int maxAttempts, Consumer<Location> callback) {
@@ -291,7 +312,7 @@ public class RtpSearchService {
          }, 20L, 20L);
          if (task == null) {
             delayOrigins.remove(player.getUniqueId());
-            finishSearch(player.getUniqueId());
+            finishSearch(player);
          } else activeDelays.put(player.getUniqueId(), task);
       } else {
          travel.run();
@@ -300,7 +321,7 @@ public class RtpSearchService {
 
    public void cancelDelay(Player player, boolean notify) {
       if (clearDelay(player)) {
-         finishSearch(player.getUniqueId());
+         finishSearch(player);
          if (notify) player.sendMessage(module.getConfig().getMessage("moved"));
       }
    }
@@ -323,7 +344,7 @@ public class RtpSearchService {
       Location first = batch.getFirst();
       World world = first.getWorld();
       boolean generate = module.getConfig().isAllowChunkGeneration();
-      world.getChunkAtAsync(first, generate).whenComplete((chunk, error) -> {
+      loads.submit(player, () -> world.getChunkAtAsync(first, generate)).whenComplete((chunk, error) -> {
          if (error != null) { searchError(player, error); return; }
          if (chunk == null) {
             reject(rejected, "final chunk unavailable");
@@ -355,7 +376,7 @@ public class RtpSearchService {
                }
                resume(player, () -> {
                   if (!LandAccess.active(player) || module.getCombatService().isInCombat(player.getUniqueId())) {
-                     finishSearch(player.getUniqueId());
+                     finishSearch(player);
                      message(player, "unavailable", "You cannot use RTP in your current state.");
                      return;
                   }
@@ -389,7 +410,7 @@ public class RtpSearchService {
          if (error != null) { searchError(player, error); return; }
          Outcome outcome = Boolean.TRUE.equals(ok) ? Outcome.SUCCESS : Outcome.CANCELLED;
          resume(player, () -> {
-            finishSearch(player.getUniqueId());
+            finishSearch(player);
             if (startsCooldown(outcome)) {
                player.sendMessage(module.getConfig().getMessage("success"));
                long cooldownMs = module.getConfig().getCooldownSeconds() * 1000L;
