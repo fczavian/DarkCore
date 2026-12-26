@@ -2,6 +2,7 @@ package me.better.darkcore.rtp.service;
 
 import me.better.darkcore.protection.LandAccess;
 import me.better.darkcore.protection.SafeTravel;
+import java.util.List;
 import me.better.darkcore.protection.SafeTravel.Outcome;
 
 import io.papermc.paper.threadedregions.scheduler.ScheduledTask;
@@ -143,8 +144,12 @@ public class RtpSearchService {
                                  reject(rejected, denial);
                                  continue;
                               }
-                              Runnable travel = () -> doTeleport(player, safe, rejected,
-                                 () -> attempt(player, world, centerX, centerZ, number + 1, true, visited, rejected));
+                              Runnable travel = () -> {
+                                 try {
+                                    recheck(player, candidates, rejected,
+                                       () -> attempt(player, world, centerX, centerZ, number + 1, true, visited, rejected));
+                                 } catch (RuntimeException ex) { searchError(player, ex); }
+                              };
                               if (warmed) travel.run();
                               else beginTeleportDelay(player, travel);
                               return;
@@ -178,6 +183,8 @@ public class RtpSearchService {
       String summary = "RTP checks " + rejected + ", generation=" + module.getConfig().isAllowChunkGeneration();
       module.getPlugin().getLogger().warning(world.getName() + " " + summary);
       player.sendMessage(summary);
+      if (!module.getConfig().isAllowChunkGeneration() && rejected.containsKey("chunk unavailable"))
+         module.getPlugin().getLogger().warning("RTP: pregenerate the search area or enable settings.allow-chunk-generation in rtp/config.yml");
    }
 
    private static Location reject(Map<String,Integer> counts, String reason) {
@@ -196,14 +203,16 @@ public class RtpSearchService {
       Location at = new Location(world, x + .5, y + 1, z + .5);
       if (!world.getWorldBorder().isInside(at)) return reject(counts, "border");
       Block ground = world.getBlockAt(x, y, z);
-      if (!ground.getType().isSolid() || ground.isLiquid() || blocks.contains(ground.getType()))
+      if (!ground.getType().isSolid() || ground.isLiquid() || blocks.contains(ground.getType())
+         || SafeTravel.dangerous(ground.getType().name()) || ground.getBoundingBox().getMaxY() > y + 1.001)
          return reject(counts, "floor");
-      if (!clear(world.getBlockAt(x,y+1,z)) || !clear(world.getBlockAt(x,y+2,z))) return reject(counts, "headroom");
+      if (!clear(world.getBlockAt(x,y+1,z), blocks) || !clear(world.getBlockAt(x,y+2,z), blocks)) return reject(counts, "headroom");
       if (biomes.contains(world.getBiome(x,y+1,z))) return reject(counts, "biome");
       return at;
    }
 
-   private boolean clear(Block block) {
+   private boolean clear(Block block, Set<Material> blocks) {
+      if (blocks.contains(block.getType())) return false;
       return block.getType().isAir() || switch (block.getType()) {
          case SHORT_GRASS, TALL_GRASS, FERN, LARGE_FERN -> block.isPassable() && !block.isLiquid();
          default -> false;
@@ -308,19 +317,78 @@ public class RtpSearchService {
       return outcome == Outcome.SUCCESS;
    }
 
-   static boolean retryable(Outcome outcome) {
-      return outcome == Outcome.UNSAFE || outcome == Outcome.DENIED;
+   // All candidates are centred on blocks in one chunk. Validate the entire batch
+   // on its owner after warmup, then recheck permissions on the player's scheduler.
+   private void recheck(Player player, List<Location> batch, Map<String,Integer> rejected, Runnable retry) {
+      Location first = batch.getFirst();
+      World world = first.getWorld();
+      boolean generate = module.getConfig().isAllowChunkGeneration();
+      world.getChunkAtAsync(first, generate).whenComplete((chunk, error) -> {
+         if (error != null) { searchError(player, error); return; }
+         if (chunk == null) {
+            reject(rejected, "final chunk unavailable");
+            resume(player, retry);
+            return;
+         }
+         Runnable validate = () -> {
+            try {
+               if (!chunk.isLoaded()) {
+                  reject(rejected, "final chunk unloaded");
+                  resume(player, retry);
+                  return;
+               }
+               var valid = new java.util.ArrayList<Location>();
+               var blocks = module.getConfig().getBlockedBlocks();
+               var biomes = module.getConfig().getBlockedBiomes();
+               for (Location prior : batch) {
+                  int x = prior.getBlockX(), z = prior.getBlockZ();
+                  if ((x >> 4) != chunk.getX() || (z >> 4) != chunk.getZ()) continue;
+                  Location at = terrain(world, x, z, rejected, blocks, biomes);
+                  if (at == null) continue;
+                  if (at.getY() != prior.getY()) { reject(rejected, "floor changed"); continue; }
+                  var border = world.getWorldBorder();
+                  if (!border.isInside(at.clone().add(-.3,0,-.3)) || !border.isInside(at.clone().add(.3,0,.3))) {
+                     reject(rejected, "final border");
+                     continue;
+                  }
+                  valid.add(at);
+               }
+               resume(player, () -> {
+                  if (!LandAccess.active(player) || module.getCombatService().isInCombat(player.getUniqueId())) {
+                     finishSearch(player.getUniqueId());
+                     message(player, "unavailable", "You cannot use RTP in your current state.");
+                     return;
+                  }
+                  var safe = firstAllowed(valid, at -> {
+                     String reason = LandAccess.denial(player, at, LandAccess.Action.RANDOM);
+                     if (reason != null) reject(rejected, "final " + reason);
+                     return reason == null;
+                  });
+                  if (safe == null) retry.run();
+                  else {
+                     try { doTeleport(player, safe); }
+                     catch (RuntimeException ex) { searchError(player, ex); }
+                  }
+               });
+            } catch (RuntimeException ex) { searchError(player, ex); }
+         };
+         try {
+            if (Bukkit.isOwnedByCurrentRegion(first)) validate.run();
+            else Bukkit.getRegionScheduler().execute(module.getPlugin(), first, validate);
+         } catch (RuntimeException ex) { searchError(player, ex); }
+      });
    }
 
-   private void doTeleport(Player player, Location destination, Map<String,Integer> rejected, Runnable retry) {
-      SafeTravel.checked(module.getPlugin(), player, destination, LandAccess.Action.RANDOM).whenComplete((outcome, error) -> {
+   static <T> T firstAllowed(List<T> candidates, java.util.function.Predicate<T> allowed) {
+      for (T candidate : candidates) if (allowed.test(candidate)) return candidate;
+      return null;
+   }
+
+   private void doTeleport(Player player, Location destination) {
+      player.teleportAsync(destination).whenComplete((ok, error) -> {
          if (error != null) { searchError(player, error); return; }
+         Outcome outcome = Boolean.TRUE.equals(ok) ? Outcome.SUCCESS : Outcome.CANCELLED;
          resume(player, () -> {
-            if (retryable(outcome) && LandAccess.active(player)) {
-               reject(rejected, "final " + outcome);
-               retry.run();
-               return;
-            }
             finishSearch(player.getUniqueId());
             if (startsCooldown(outcome)) {
                player.sendMessage(module.getConfig().getMessage("success"));

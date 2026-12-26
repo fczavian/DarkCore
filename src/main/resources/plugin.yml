@@ -1,5 +1,5 @@
 name: DarkCore
-version: 1.0.3-homes
+version: 1.0.4-rtp
 main: me.better.darkcore.DarkCore
 api-version: '1.21.11'
 folia-supported: true

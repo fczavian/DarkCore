@@ -67,7 +67,7 @@ public final class SafeTravel {
       return result;
    }
 
-   static boolean dangerous(String name) {
+   public static boolean dangerous(String name) {
       return switch (name) {
          case "LAVA", "FIRE", "SOUL_FIRE", "MAGMA_BLOCK", "CAMPFIRE", "SOUL_CAMPFIRE", "POWDER_SNOW",
               "CACTUS", "WITHER_ROSE", "SWEET_BERRY_BUSH", "POINTED_DRIPSTONE", "END_PORTAL", "NETHER_PORTAL" -> true;
