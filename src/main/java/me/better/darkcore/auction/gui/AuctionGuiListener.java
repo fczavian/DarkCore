@@ -29,7 +29,7 @@ public class AuctionGuiListener implements Listener {
       this.module = module;
    }
 
-   @EventHandler
+   @EventHandler(priority = org.bukkit.event.EventPriority.HIGHEST, ignoreCancelled = true)
    public void onClick(InventoryClickEvent event) {
       InventoryHolder holder = event.getInventory().getHolder();
       if (holder instanceof AuctionGui.MainHolder

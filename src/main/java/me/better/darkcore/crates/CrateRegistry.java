@@ -5,7 +5,6 @@ import java.io.IOException;
 import java.io.InputStream;
 import java.nio.file.Files;
 import java.util.ArrayList;
-import java.util.HashMap;
 import java.util.Map;
 import java.util.Optional;
 import java.util.logging.Level;
@@ -17,8 +16,8 @@ public class CrateRegistry {
    private final JavaPlugin plugin;
    private final File dataDir;
    private final File previewsDir;
-   private final Map<String, CrateDefinition> crates = new HashMap<>();
-   private final Map<String, String> locationIndex = new HashMap<>();
+   private final Map<String, CrateDefinition> crates = new java.util.concurrent.ConcurrentHashMap<>();
+   private final Map<String, String> locationIndex = new java.util.concurrent.ConcurrentHashMap<>();
 
    public CrateRegistry(JavaPlugin plugin) {
       this.plugin = plugin;
@@ -100,7 +99,88 @@ public class CrateRegistry {
       this.save(crate);
    }
 
-   public void save(CrateDefinition crate) {
+   public void addHeldReward(CrateDefinition crate, org.bukkit.entity.Player player) {
+      editReward(crate, player, null, null, new String[]{"hand"});
+   }
+
+   public synchronized void editReward(CrateDefinition crate, org.bukkit.entity.Player player, String id,
+         me.better.darkcore.essentials.command.ItemCommand editor, String[] args) {
+      File file = new File(dataDir, crate.getName() + ".yml");
+      try {
+         YamlConfiguration yaml = new YamlConfiguration();
+         yaml.load(file);
+         var rewards = yaml.getStringList("rewards");
+         int index = -1;
+         org.bukkit.inventory.ItemStack original;
+         boolean adding = id == null;
+         if (adding) {
+            index = rewards.size();
+            original = null;
+         } else if (id.startsWith("#")) {
+            index = Integer.parseInt(id.substring(1));
+            if (index < 0 || index >= rewards.size()) {
+               player.sendMessage("Unknown reward. Use #0 for the first in-game reward.");
+               return;
+            }
+            original = me.better.darkcore.util.ItemSerializer.deserialize(rewards.get(index));
+         } else {
+            var items = yaml.getConfigurationSection("items");
+            if (items == null || !items.getKeys(false).contains(id)) {
+               player.sendMessage("Unknown item ID. Use a configured item name or #0, #1, ...");
+               return;
+            }
+            original = CrateItemFactory.buildItem(plugin, yaml, crate.getName(), id);
+         }
+         boolean fromHand = args.length == 1 && args[0].equalsIgnoreCase("hand");
+         if (!fromHand && original == null) {
+            player.sendMessage("Cannot load that reward.");
+            return;
+         }
+         var edited = fromHand ? player.getInventory().getItemInMainHand().clone() : original.clone();
+         if (!fromHand) {
+            editor.edit(player, edited, args);
+            if (edited.equals(original)) return;
+         }
+         if (edited.getType().isAir() || edited.getAmount() < 1 || edited.getAmount() > edited.getMaxStackSize()) {
+            player.sendMessage("Invalid reward stack. No changes saved.");
+            return;
+         }
+         String encoded = me.better.darkcore.util.ItemSerializer.reward(edited);
+         if (!edited.equals(me.better.darkcore.util.ItemSerializer.deserialize(encoded))) {
+            player.sendMessage("Item data changed during serialization. No changes saved.");
+            return;
+         }
+         if (index >= 0) {
+            if (adding) rewards.add(encoded);
+            else rewards.set(index, encoded);
+            yaml.set("rewards", rewards);
+         } else {
+            yaml.set("items." + id + ".editor-stack", encoded);
+         }
+         var replacement = new CrateDefinition(crate.getName());
+         replacement.setKeyName(crate.getKeyName());
+         replacement.getLocations().addAll(crate.getLocations());
+         replacement.getRewards().addAll(rewards);
+         CrateItemFactory.load(plugin, yaml, replacement);
+         var tmp = java.nio.file.Files.createTempFile(dataDir.toPath(), "reward-", ".tmp");
+         try {
+            yaml.save(tmp.toFile());
+            java.nio.file.Files.move(tmp, file.toPath(), java.nio.file.StandardCopyOption.ATOMIC_MOVE,
+               java.nio.file.StandardCopyOption.REPLACE_EXISTING);
+         } finally {
+            java.nio.file.Files.deleteIfExists(tmp);
+         }
+         crates.put(crate.getName().toLowerCase(), replacement);
+         player.sendMessage("Saved reward " + (adding ? "#" + index : id) + " in " + crate.getName() + ".");
+      } catch (NumberFormatException ex) {
+         player.sendMessage("Invalid reward number. Use #0, #1, ...");
+      } catch (Exception ex) {
+         plugin.getLogger().log(Level.SEVERE, "Failed to edit crate " + crate.getName(), ex);
+         player.sendMessage("Reward edit failed. Check the server log.");
+      }
+   }
+
+   public synchronized void save(CrateDefinition crate) {
       File file = new File(this.dataDir, crate.getName() + ".yml");
       // Load first so the hand-written items: and rarities: sections survive.
       YamlConfiguration yaml = file.exists() ? YamlConfiguration.loadConfiguration(file) : new YamlConfiguration();

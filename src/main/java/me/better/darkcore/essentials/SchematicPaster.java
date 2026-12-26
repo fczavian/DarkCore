@@ -90,6 +90,12 @@ public final class SchematicPaster {
                      break;
                   }
                }
+               var area = me.better.darkcore.protection.PasteArea.of(startX, y, startZ, size.x(), size.y(), size.z());
+               var allowed = new java.util.concurrent.CompletableFuture<Boolean>();
+               Bukkit.getGlobalRegionScheduler().execute(plugin, () ->
+                  allowed.complete(me.better.darkcore.protection.LandAccess.clearForPaste(world, area)));
+               if (!allowed.get(10, java.util.concurrent.TimeUnit.SECONDS) || !plugin.isEnabled())
+                  throw new IllegalStateException("Paste intersects protected bounds or protection unavailable");
                try (EditSession session = WorldEdit.getInstance().newEditSessionBuilder().world(BukkitAdapter.adapt(world)).maxBlocks(-1).build()) {
                   Operations.complete(new ClipboardHolder(clipboard).createPaste(session).to(to).ignoreAirBlocks(false).copyEntities(true).build());
                }

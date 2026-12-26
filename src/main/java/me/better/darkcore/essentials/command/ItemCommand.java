@@ -91,90 +91,95 @@ public class ItemCommand implements CommandExecutor, TabCompleter {
       } else {
          ItemStack item = player.getInventory().getItemInMainHand();
          if (item != null && !item.getType().isAir()) {
-            ItemMeta meta = item.getItemMeta();
-            String sub = args[0].toLowerCase();
-            String[] rest = Arrays.copyOfRange(args, 1, args.length);
-            switch (sub) {
-               case "rename":
-                  this.rename(player, item, meta, rest);
-                  break;
-               case "lore":
-                  this.lore(player, item, meta, rest);
-                  break;
-               case "type":
-                  this.type(player, item, rest);
-                  break;
-               case "amount":
-                  this.amount(player, item, rest);
-                  break;
-               case "damage":
-                  this.damage(player, item, meta, rest);
-                  break;
-               case "repair":
-                  this.repair(player, item, meta);
-                  break;
-               case "unbreakable":
-                  this.unbreakable(player, item, meta, rest);
-                  break;
-               case "glow":
-                  this.glow(player, item, meta);
-                  break;
-               case "enchant":
-                  this.enchant(player, item, rest);
-                  break;
-               case "unenchant":
-                  this.unenchant(player, item, rest);
-                  break;
-               case "unenchantall":
-                  this.unenchantall(player, item);
-                  break;
-               case "cmd":
-                  this.cmd(player, item, meta, rest);
-                  break;
-               case "skull":
-                  this.skull(player, item, rest);
-                  break;
-               case "flags":
-                  this.flags(player, item, meta, rest);
-                  break;
-               case "hidetooltip":
-                  this.hidetooltip(player, item, meta, rest);
-                  break;
-               case "hideall":
-                  this.hideall(player, item, meta, rest);
-                  break;
-               case "maxstacksize":
-                  this.maxstacksize(player, item, meta, rest);
-                  break;
-               case "maxdurability":
-                  this.maxdurability(player, item, meta, rest);
-                  break;
-               case "armortrim":
-                  this.armortrim(player, item, meta, rest);
-                  break;
-               case "potioneffect":
-                  this.potioneffect(player, item, meta, rest);
-                  break;
-               case "customeffect":
-                  this.customeffect(player, item, meta, rest);
-                  break;
-               case "attribute":
-               case "attributes":
-               case "attr":
-                  this.attribute(player, item, meta, rest);
-                  break;
-               default:
-                  for (String line : this.module.getMessages().getLines("item-help", Map.of())) {
-                     player.sendMessage(line);
-                  }
-            }
-
+            edit(player, item, args);
             return true;
          } else {
             player.sendMessage(this.module.getMessages().get("item-no-item"));
             return true;
          }
       }
+   }
+
+   /** Apply the same editor to a detached crate reward or the held stack. */
+   public void edit(Player player, ItemStack item, String[] args) {
+      ItemMeta meta = item.getItemMeta();
+      String sub = args[0].toLowerCase();
+      String[] rest = Arrays.copyOfRange(args, 1, args.length);
+      switch (sub) {
+         case "rename":
+            this.rename(player, item, meta, rest);
+            break;
+         case "lore":
+            this.lore(player, item, meta, rest);
+            break;
+         case "type":
+            this.type(player, item, rest);
+            break;
+         case "amount":
+            this.amount(player, item, rest);
+            break;
+         case "damage":
+            this.damage(player, item, meta, rest);
+            break;
+         case "repair":
+            this.repair(player, item, meta);
+            break;
+         case "unbreakable":
+            this.unbreakable(player, item, meta, rest);
+            break;
+         case "glow":
+            this.glow(player, item, meta);
+            break;
+         case "enchant":
+            this.enchant(player, item, rest);
+            break;
+         case "unenchant":
+            this.unenchant(player, item, rest);
+            break;
+         case "unenchantall":
+            this.unenchantall(player, item);
+            break;
+         case "cmd":
+            this.cmd(player, item, meta, rest);
+            break;
+         case "skull":
+            this.skull(player, item, rest);
+            break;
+         case "flags":
+            this.flags(player, item, meta, rest);
+            break;
+         case "hidetooltip":
+            this.hidetooltip(player, item, meta, rest);
+            break;
+         case "hideall":
+            this.hideall(player, item, meta, rest);
+            break;
+         case "maxstacksize":
+            this.maxstacksize(player, item, meta, rest);
+            break;
+         case "maxdurability":
+            this.maxdurability(player, item, meta, rest);
+            break;
+         case "armortrim":
+            this.armortrim(player, item, meta, rest);
+            break;
+         case "potioneffect":
+            this.potioneffect(player, item, meta, rest);
+            break;
+         case "customeffect":
+            this.customeffect(player, item, meta, rest);
+            break;
+         case "attribute":
+         case "attributes":
+         case "attr":
+            this.attribute(player, item, meta, rest);
+            break;
+         default:
+            for (String line : this.module.getMessages().getLines("item-help", Map.of())) {
+               player.sendMessage(line);
+            }
+      }
+
    }
 
    private void rename(Player player, ItemStack item, ItemMeta meta, String[] args) {

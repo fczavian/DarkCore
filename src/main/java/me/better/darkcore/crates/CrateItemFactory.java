@@ -124,12 +124,16 @@ public final class CrateItemFactory {
          double rarityChance = rarities != null ? rarities.getDouble(rarity + ".chance", 0.0) : 0.0;
          String rarityName = rarities != null ? rarities.getString(rarity + ".name", rarity) : rarity;
          double chance = s.isDouble("chance") || s.isInt("chance") ? s.getDouble("chance") : rarityChance / Math.max(1, perRarity.getOrDefault(rarity, 1));
-         String encoded = ItemSerializer.serialize(item);
+         // Keep named rewards distinct from identical held items and from other rarity entries.
+         String encoded = "built:" + java.util.UUID.nameUUIDFromBytes(key.getBytes(java.nio.charset.StandardCharsets.UTF_8)) + ":" + ItemSerializer.reward(item);
          crate.addBuiltReward(encoded, chance, ColorUtil.color(rarityName), rarity);
       }
    }
 
    private static ItemStack build(JavaPlugin plugin, ConfigurationSection s, Map<String, ItemStack> built, Logger log, String where) {
+      if (s.isString("editor-stack")) {
+         return ItemSerializer.deserialize(s.getString("editor-stack"));
+      }
       if (s.isString("spawner")) {
          return spawner(plugin, s.getString("spawner").toLowerCase(Locale.ROOT), Math.max(1, s.getInt("amount", 1)), log, where);
       }

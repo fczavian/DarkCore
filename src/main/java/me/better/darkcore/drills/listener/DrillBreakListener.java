@@ -1,5 +1,7 @@
 package me.better.darkcore.drills.listener;
 
+import me.better.darkcore.protection.LandAccess;
+
 import me.better.darkcore.drills.DrillModule;
 import me.better.darkcore.drills.model.DrillType;
 import me.better.darkcore.drills.service.DrillBreakQueueService;
@@ -23,7 +25,7 @@ public class DrillBreakListener implements Listener {
    }
 
    @EventHandler(
-      ignoreCancelled = true
+      priority = org.bukkit.event.EventPriority.HIGHEST, ignoreCancelled = true
    )
    public void onBreak(BlockBreakEvent event) {
       if (!DarkGuards.drilling()) {
@@ -56,11 +58,13 @@ public class DrillBreakListener implements Listener {
                            }
 
                            Location offset = this.planeOffset(center.getLocation(), facing, a, b);
+                           if (!LandAccess.near(player, offset) || offset.getBlockY() < offset.getWorld().getMinHeight()
+                              || offset.getBlockY() >= offset.getWorld().getMaxHeight()) continue;
                            Block target = offset.getBlock();
                            if (target.getType() != Material.AIR && !this.module.getConfig().getBlacklistedBlocks().contains(target.getType())) {
                               boolean accepted = this.module
                                  .getBreakQueueService()
-                                 .offer(new DrillBreakQueueService.PendingBreak(target.getLocation(), player.getUniqueId(), toolSnapshot));
+                                 .offer(new DrillBreakQueueService.PendingBreak(target.getLocation(), player.getUniqueId(), toolSnapshot, event, target.getBlockData()));
                               if (accepted) {
                                  queued++;
                               }

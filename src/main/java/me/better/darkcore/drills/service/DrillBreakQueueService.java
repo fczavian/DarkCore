@@ -71,36 +71,32 @@ public class DrillBreakQueueService {
    }
 
    private void breakBlock(DrillBreakQueueService.PendingBreak pending, Set<Material> blacklisted) {
-      if (DarkGuards.mayDrill(pending.location(), pending.playerUuid())) {
-         Block block = pending.location().getBlock();
-         if (block.getType() != Material.AIR && !blacklisted.contains(block.getType())) {
-            for (ItemStack drop : block.getDrops(pending.toolSnapshot())) {
-               this.giveOrDrop(pending, drop);
-            }
-
-            block.setType(Material.AIR, false);
-         }
-      }
-   }
-
-   private void giveOrDrop(DrillBreakQueueService.PendingBreak pending, ItemStack drop) {
       Player player = Bukkit.getPlayer(pending.playerUuid());
-      if (player != null && player.isOnline()) {
-         player.getScheduler()
-            .run(
-               this.plugin,
-               tick -> player.getInventory()
-                  .addItem(new ItemStack[]{drop})
-                  .values()
-                  .forEach(leftover -> DarkGuards.drop(player.getWorld(), player.getLocation(), leftover)),
-               () -> Bukkit.getRegionScheduler()
-                  .execute(this.plugin, pending.location(), () -> DarkGuards.drop(pending.location().getWorld(), pending.location(), drop))
-            );
-      } else {
-         DarkGuards.drop(pending.location().getWorld(), pending.location(), drop);
+      if (task == null || player == null || !Bukkit.isOwnedByCurrentRegion(player)
+         || pending.center().isCancelled() || !pending.center().isDropItems()
+         || !me.better.darkcore.protection.LandAccess.near(player, pending.location())
+         || !Bukkit.isOwnedByCurrentRegion(pending.center().getBlock().getLocation())
+         || !pending.center().getBlock().getType().isAir()) return;
+      Block block = pending.location().getBlock();
+      ItemStack held = player.getInventory().getItemInMainHand();
+      var module = DarkGuards.module("drills", me.better.darkcore.drills.DrillModule.class);
+      if (module == null || module.getBreakQueueService() != this || module.getRegistry().identifyType(held) == null) return;
+      Long expiry = module.getRegistry().getExpiry(held);
+      if (expiry != null && expiry <= System.currentTimeMillis()) return;
+      var snapshot = pending.toolSnapshot().clone();
+      if (snapshot.getItemMeta() instanceof org.bukkit.inventory.meta.Damageable damage
+         && held.getItemMeta() instanceof org.bukkit.inventory.meta.Damageable current) {
+         damage.setDamage(current.getDamage());
+         snapshot.setItemMeta(damage);
       }
+      if (!snapshot.isSimilar(held) || blacklisted.contains(block.getType()) || block.getType().getHardness() < 0
+         || !pending.expected().equals(block.getBlockData()) || block.getState(false) instanceof org.bukkit.block.TileState
+         || !me.better.darkcore.protection.LandAccess.allows(player, pending.location(), me.better.darkcore.protection.LandAccess.Action.BREAK)) return;
+      var crates = DarkGuards.module("crates", me.better.darkcore.crates.CrateModule.class);
+      if (crates != null && crates.getRegistry().getByLocation(me.better.darkcore.crates.CrateModule.locationKey(block)).isPresent()) return;
+      DarkGuards.drill(player, block);
    }
 
-   public record PendingBreak(Location location, UUID playerUuid, ItemStack toolSnapshot) {
-   }
+   public record PendingBreak(Location location, UUID playerUuid, ItemStack toolSnapshot,
+                              org.bukkit.event.block.BlockBreakEvent center, org.bukkit.block.data.BlockData expected) {}
 }

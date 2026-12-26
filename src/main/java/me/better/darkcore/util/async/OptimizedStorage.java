@@ -140,6 +140,24 @@ public abstract class OptimizedStorage {
       this.submit(label, writeOp);
    }
 
+   /** A timeout is indeterminate, never a successful payment or a reason to retry. */
+   protected void confirmedWrite(String label, WriteOperation operation) {
+      if (!running || Thread.currentThread() == writerThread) throw new IllegalStateException("Writer unavailable: " + label);
+      var result = submit(label, connection -> {
+         if (connection.getAutoCommit()) throw new SQLException("Transaction required");
+         operation.execute(connection);
+      });
+      if (result == null) throw new IllegalStateException("Storage unavailable: " + label);
+      try {
+         result.get(10, TimeUnit.SECONDS);
+      } catch (InterruptedException ex) {
+         Thread.currentThread().interrupt();
+         throw new IllegalStateException("Check interrupted transaction: " + label, ex);
+      } catch (ExecutionException | TimeoutException ex) {
+         throw new IllegalStateException("Check transaction: " + label, ex);
+      }
+   }
+
    protected void syncWrite(String label, OptimizedStorage.WriteOperation writeOp) {
       if (Thread.currentThread() == this.writerThread) {
          this.runInline(label, writeOp);

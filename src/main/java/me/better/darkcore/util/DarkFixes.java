@@ -226,7 +226,7 @@ public final class DarkFixes {
          }
 
          if (var4 > 0) {
-            var0.giveExp(var4);
+            var0.giveExp(var4, true);
          }
 
          if (var7 > 0 || var4 > 0) {

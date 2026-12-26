@@ -1,183 +1,170 @@
 package me.better.darkcore.spawner.listener;
 
-import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
+import java.util.UUID;
+import java.util.logging.Level;
 import me.better.darkcore.hooks.EconomyHook;
+import me.better.darkcore.protection.LandAccess.Action;
+import me.better.darkcore.spawner.SpawnerAccess;
 import me.better.darkcore.spawner.SpawnerModule;
 import me.better.darkcore.spawner.gui.SpawnerGui;
-import me.better.darkcore.spawner.model.DropEntry;
-import me.better.darkcore.spawner.model.MobDefinition;
 import me.better.darkcore.spawner.model.SpawnerData;
-import me.better.darkcore.util.DarkGuards;
-import org.bukkit.Location;
+import me.better.darkcore.spawner.storage.SpawnerStorage;
 import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
+import org.bukkit.event.EventPriority;
 import org.bukkit.event.Listener;
-import org.bukkit.event.inventory.InventoryClickEvent;
+import org.bukkit.event.inventory.*;
 import org.bukkit.inventory.ItemStack;
 
 public class SpawnerGuiListener implements Listener {
    private final SpawnerModule module;
+   private final SpawnerStorage storage;
 
    public SpawnerGuiListener(SpawnerModule module) {
       this.module = module;
+      this.storage = module.getStorage();
    }
 
-   @EventHandler
+   @EventHandler(priority = EventPriority.HIGHEST, ignoreCancelled = true)
+   public void onOpen(InventoryOpenEvent event) {
+      if (event.getInventory().getHolder() instanceof SpawnerGui.Holder h
+         && (!(event.getPlayer() instanceof Player p) || !valid(p, h))) event.setCancelled(true);
+   }
+
+   private boolean valid(Player player, SpawnerGui.Holder h) {
+      return module.getStorage() == storage && player.getUniqueId().equals(h.viewer)
+         && storage.get(h.locationKey) == h.record && SpawnerAccess.allowed(module, player, h.record, Action.STORAGE);
+   }
+
+   @EventHandler(priority = EventPriority.HIGHEST)
    public void onClick(InventoryClickEvent event) {
-      if (event.getInventory().getHolder() instanceof SpawnerGui.Holder holder) {
-         event.setCancelled(true);
-         if (event.getClickedInventory() != null && event.getWhoClicked() instanceof Player player) {
-            int var7 = event.getRawSlot();
-            SpawnerData data = this.module.getStorage().get(holder.locationKey);
-            if (data == null) {
-               player.closeInventory();
-            } else {
-               if (var7 == holder.previousSlot) {
-                  this.module.getConfig().getSound("previous-page").play(player);
-                  this.reopen(player, holder, holder.page - 1);
-               } else if (var7 == holder.nextSlot) {
-                  this.module.getConfig().getSound("next-page").play(player);
-                  this.reopen(player, holder, holder.page + 1);
-               } else if (var7 == holder.refreshSlot) {
-                  this.module.getConfig().getSound("refresh").play(player);
-                  this.reopen(player, holder, holder.page);
-               } else if (var7 == holder.sellAllSlot) {
-                  this.sellAll(player, data);
-               } else if (var7 == holder.collectExpSlot) {
-                  this.collectExp(player, data);
-               } else if (var7 == holder.dropItemsSlot) {
-                  this.dropAll(player, data);
-               } else if (holder.slotToStorageIndex.containsKey(var7)) {
-                  this.takeOne(player, data, holder, var7);
-               }
-            }
-         }
+      if (!(event.getView().getTopInventory().getHolder() instanceof SpawnerGui.Holder h)) return;
+      boolean cancelled = event.isCancelled();
+      event.setCancelled(true);
+      if (cancelled || !(event.getWhoClicked() instanceof Player player)
+         || event.getClickedInventory() != event.getView().getTopInventory()
+         || (event.getClick() != ClickType.LEFT && event.getClick() != ClickType.RIGHT)) return;
+      int slot = event.getRawSlot();
+      // Leave the click transaction before replacing the inventory or starting a transfer.
+      player.getScheduler().run(module.getPlugin(), task -> handle(player, h, slot), null);
+   }
+
+   private void handle(Player p, SpawnerGui.Holder h, int slot) {
+      if (p.getOpenInventory().getTopInventory().getHolder() != h) return;
+      SpawnerData data = h.record;
+      if (data != null && data.getPending() != null) return;
+      if (!valid(p, h)) {
+         p.closeInventory();
+         return;
       }
-   }
-
-   private void reopen(Player player, SpawnerGui.Holder holder, int page) {
-      player.openInventory(this.module.getGui().build(player, holder.locationKey, page));
-   }
-
-   private void takeOne$locked(Player player, SpawnerData data, SpawnerGui.Holder holder, int slot) {
-      int index = holder.slotToStorageIndex.get(slot);
-      if (index >= 0 && index < data.getItems().size()) {
-         ItemStack stack = data.getItems().get(index);
-         Map<Integer, ItemStack> leftover = player.getInventory().addItem(new ItemStack[]{stack.clone()});
-         if (!leftover.isEmpty()) {
-            int added = stack.getAmount() - leftover.values().iterator().next().getAmount();
-            if (added <= 0) {
-               player.sendMessage(this.module.getConfig().getMessage("inventory-full"));
+      if (slot == h.previousSlot || slot == h.nextSlot || slot == h.refreshSlot || h.revision != data.revision()) {
+         int offset = slot == h.previousSlot ? -1 : slot == h.nextSlot ? 1 : 0;
+         reopen(p, h, h.page + offset);
+         return;
+      }
+      String kind;
+      if (slot == h.sellAllSlot) kind = "sale";
+      else if (slot == h.collectExpSlot) kind = "xp";
+      else if (slot == h.dropItemsSlot) kind = "collect";
+      else if (h.slotToStorageIndex.containsKey(slot)) kind = "take";
+      else return;
+      var location = SpawnerBlockListener.locationOf(data.getLocationKey());
+      String claim = me.better.darkcore.protection.LandAccess.claimIdentity(location);
+      if (claim == null) return;
+      String ticket = UUID.randomUUID() + " " + kind + " " + p.getUniqueId() + " slot=" + slot;
+      data.setPending(ticket);
+      Runnable abort = () -> {
+         if (ticket.equals(data.getPending())) {
+            data.setPending(null);
+            storage.save();
+         }
+      };
+      storage.checkpoint().whenComplete((saved, error) -> {
+         if (error != null || !Boolean.TRUE.equals(saved)) {
+            abort.run();
+            return;
+         }
+         if (p.getScheduler().run(module.getPlugin(), task -> {
+            if (!ticket.equals(data.getPending()) || module.getStorage() != storage) return;
+            if (p.getOpenInventory().getTopInventory().getHolder() != h || data.revision() != h.revision
+               || !SpawnerAccess.allowed(module, p, data, Action.STORAGE, ticket)
+               || !claim.equals(me.better.darkcore.protection.LandAccess.claimIdentity(location))) {
+               abort.run();
+               if (p.getOpenInventory().getTopInventory().getHolder() == h) p.closeInventory();
                return;
             }
-
-            stack.setAmount(stack.getAmount() - added);
-         } else {
-            data.getItems().remove(index);
-         }
-
-         this.module.getStorage().save();
-         this.module.getConfig().getSound("collect-items").play(player);
-         this.reopen(player, holder, holder.page);
-      }
-   }
-
-   private void sellAll$locked(Player player, SpawnerData data) {
-      MobDefinition mob = this.module.getMobRegistry().get(data.getMobId()).orElse(null);
-      if (mob != null && EconomyHook.isPresent()) {
-         double total = 0.0;
-         List<ItemStack> remaining = new ArrayList<>();
-
-         for (ItemStack stack : data.getItems()) {
-            DropEntry drop = mob.findDrop(stack.getType());
-            if (drop != null && drop.isSellable()) {
-               total += drop.getSellPrice() * stack.getAmount();
-            } else {
-               remaining.add(stack);
+            try {
+               data.setPending(ticket);
+               if (slot == h.sellAllSlot) sell(p, data);
+               else if (slot == h.collectExpSlot) collectExp(p, data);
+               else if (slot == h.dropItemsSlot) collect(p, data, null);
+               else collect(p, data, h.slotToStorageIndex.get(slot));
+               data.changed();
+               data.setPending(null);
+            } catch (RuntimeException | LinkageError failure) {
+               module.getPlugin().getLogger().log(Level.SEVERE, "Uncertain spawner transfer, locked " + ticket, failure);
+               p.closeInventory();
+               return;
             }
+            storage.save();
+            reopen(p, h, h.page);
+         }, abort) == null) abort.run();
+      });
+   }
+
+   private void reopen(Player p, SpawnerGui.Holder h, int page) {
+      if (valid(p, h)) p.openInventory(module.getGui().build(p, h.locationKey, page));
+      else p.closeInventory();
+   }
+
+   private void collect(Player player, SpawnerData data, Integer index) {
+      // Never leave another player's private items on the ground. Retain all overflow.
+      int transferred = 0;
+      var items = data.getItems();
+      for (int i = items.size() - 1; i >= 0; i--) {
+         if (index != null && i != index) continue;
+         ItemStack stack = items.get(i);
+         int left = player.getInventory().addItem(stack.clone()).values().stream().mapToInt(ItemStack::getAmount).sum();
+         transferred += stack.getAmount() - left;
+         synchronized (SpawnerData.class) {
+            if (left == 0) items.remove(i);
+            else stack.setAmount(left);
          }
+      }
+      if (transferred == 0) player.sendMessage(module.getConfig().getMessage(items.isEmpty() ? "nothing-to-drop" : "inventory-full"));
+      else module.getConfig().getSound("collect-items").play(player);
+   }
 
-         if (total <= 0.0) {
-            player.sendMessage(this.module.getConfig().getMessage("sell-failed"));
-            this.module.getConfig().getSound("sell-items").play(player);
-         } else if (!EconomyHook.deposit(player, total)) {
-            player.sendMessage(this.module.getConfig().getMessage("sell-failed"));
-            this.module.getConfig().getSound("sell-items").play(player);
-         } else {
-            data.getItems().clear();
-            data.getItems().addAll(remaining);
-            this.module.getStorage().save();
-            player.sendMessage(this.module.getConfig().getMessage("sold-items", Map.of("%price%", this.format(total))));
-            this.module.getConfig().getSound("sell-items").play(player);
-            player.openInventory(this.module.getGui().build(player, data.getLocationKey(), 0));
+   private void sell(Player player, SpawnerData data) {
+      var mob = module.getMobRegistry().get(data.getMobId()).orElseThrow();
+      List<ItemStack> sold = new java.util.ArrayList<>();
+      double total = 0;
+      for (ItemStack stack : data.getItems()) {
+         var drop = mob.findDrop(stack.getType());
+         if (drop != null && drop.isSellable() && drop.getSellPrice() > 0) {
+            total += drop.getSellPrice() * stack.getAmount();
+            sold.add(stack);
          }
-      } else {
-         player.sendMessage(this.module.getConfig().getMessage("sell-failed"));
-         this.module.getConfig().getSound("sell-items").play(player);
       }
-   }
-
-   private void collectExp$locked(Player player, SpawnerData data) {
-      if (data.getExp() > 0) {
-         player.giveExp(data.getExp());
-         player.sendMessage(this.module.getConfig().getMessage("collected-exp", Map.of("%exp%", String.valueOf(data.getExp()))));
-         data.setExp(0);
-         this.module.getStorage().save();
-         this.module.getConfig().getSound("collect-exp").play(player);
-         player.openInventory(this.module.getGui().build(player, data.getLocationKey(), 0));
+      if (!Double.isFinite(total) || total <= 0 || !EconomyHook.deposit(player, total)) {
+         player.sendMessage(module.getConfig().getMessage("sell-failed"));
+         return;
       }
-   }
-
-   private void dropAll$locked(Player player, SpawnerData data) {
-      if (data.getItems().isEmpty()) {
-         player.sendMessage(this.module.getConfig().getMessage("nothing-to-drop"));
-      } else {
-         Location dropLocation = SpawnerBlockListener.locationOf(data.getLocationKey());
-         if (dropLocation == null) {
-            dropLocation = player.getLocation();
-         }
-
-         int dropped = data.getItems().size();
-
-         for (ItemStack stack : data.getItems()) {
-            DarkGuards.drop(dropLocation.getWorld(), dropLocation, stack);
-         }
-
-         data.getItems().clear();
-         this.module.getStorage().save();
-         player.sendMessage(this.module.getConfig().getMessage("dropped-items", Map.of("%amount%", String.valueOf(dropped))));
-         this.module.getConfig().getSound("drop-items").play(player);
-         player.openInventory(this.module.getGui().build(player, data.getLocationKey(), 0));
-      }
-   }
-
-   private String format(double value) {
-      return value == Math.floor(value) ? String.valueOf((long)value) : String.format("%.2f", value);
-   }
-
-   private void takeOne(Player var1, SpawnerData var2, SpawnerGui.Holder var3, int var4) {
       synchronized (SpawnerData.class) {
-         this.takeOne$locked(var1, var2, var3, var4);
+         data.getItems().removeAll(sold);
       }
+      player.sendMessage(module.getConfig().getMessage("sold-items", Map.of("%price%", String.format(java.util.Locale.ROOT, "%.2f", total))));
+      module.getConfig().getSound("sell-items").play(player);
    }
 
-   private void sellAll(Player var1, SpawnerData var2) {
-      synchronized (SpawnerData.class) {
-         this.sellAll$locked(var1, var2);
-      }
-   }
-
-   private void collectExp(Player var1, SpawnerData var2) {
-      synchronized (SpawnerData.class) {
-         this.collectExp$locked(var1, var2);
-      }
-   }
-
-   private void dropAll(Player var1, SpawnerData var2) {
-      synchronized (SpawnerData.class) {
-         this.dropAll$locked(var1, var2);
-      }
+   private void collectExp(Player player, SpawnerData data) {
+      int amount = data.getExp();
+      if (amount <= 0) return;
+      player.giveExp(amount, true); // Let the server apply Mending and award the remaining XP.
+      data.setExp(0);
+      player.sendMessage(module.getConfig().getMessage("collected-exp", Map.of("%exp%", String.valueOf(amount))));
+      module.getConfig().getSound("collect-exp").play(player);
    }
 }

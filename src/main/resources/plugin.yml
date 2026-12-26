@@ -79,7 +79,7 @@ commands:
     usage: /tag
   crate:
     description: Manage crates.
-    usage: /crate <create|delete|setlocation|removelocation|additem|removeitem|setkey|removekey|setpreview|removepreview|preview|open|list|reload>
+    usage: /crate <create|delete|setlocation|removelocation|additem|edititem|removeitem|setkey|removekey|setpreview|removepreview|preview|open|list|reload>
       ...
     permission: darkcore.crate.admin
   key:
@@ -357,6 +357,11 @@ commands:
     usage: /kits [<kit>|preview <kit>]
     aliases:
     - kit
+  adminhome:
+    description: Manage homes for an online or offline player.
+    usage: /adminhome <player|uuid> [list|tp|set|delete|clear] [slot] [confirm]
+    permission: darkcore.homes.admin
+    aliases: [adminhomes, homeadmin]
   home:
     description: Open the homes menu or teleport to a home.
     usage: /home [number]
@@ -374,13 +379,16 @@ commands:
     usage: /rtpqueue
   shop:
     description: Open the shop.
-    usage: /shop [sell|sellall|items <shop>|additem <shop> <sell> <buy>|removeitem <shop> <number>|reload]
+    usage: /shop [sell|sellall|sellhand|items <shop>|additem <shop> <sell> <buy>|removeitem <shop> <number>|reload]
   sellgui:
     description: Open the shop's sell GUI directly.
     usage: /sellgui
   sellall:
-    description: Sell every shop-priced item in your inventory at once.
+    description: Sell eligible items in your inventory and hotbar.
     usage: /sellall
+  sellhand:
+    description: Sell only the eligible stack in your main hand.
+    usage: /sellhand
   gems:
     description: Give the Puff Gem or reload the gems config (admin).
     usage: /gems <give <player> [amount]|reload>
@@ -396,10 +404,6 @@ commands:
     description: Reload the afkzone configuration (admin).
     usage: /afkzone reload
     permission: darkcore.afkzone.admin
-  combat:
-    description: Manage combat tags, status and configuration (admin).
-    usage: /combat <reload|status <player>|tag <player> [seconds]>
-    permission: darkcore.combat.admin
   spawners:
     description: Give a mob spawner to a player, or reload the spawner module (admin).
     usage: /spawners <give <player> <mob_type> [amount]|reload>
@@ -504,7 +508,7 @@ permissions:
     description: Allows using /home, /sethome and /delhome.
     default: true
   darkcore.homes.admin:
-    description: Allows /home reload and /home viewhome <player>.
+    description: Allows reloading homes and listing, visiting, setting, deleting and clearing player homes.
     default: op
   darkcore.rtp.use:
     description: Allows using /rtp.
@@ -538,9 +542,6 @@ permissions:
     default: op
   darkcore.afkzone.admin:
     description: Allows /afkzone reload.
-    default: op
-  darkcore.combat.admin:
-    description: Allows /combat reload and /combat status.
     default: op
   darkcore.auction.use:
     description: Allows using the auction house.
@@ -793,9 +794,6 @@ permissions:
     default: true
   darkcore.spawner.bypass.limit:
     description: Bypasses the max-per-player placed spawner limit.
-    default: op
-  darkcore.spawner.bypass.owner:
-    description: Allows breaking/opening spawners placed by other players.
     default: op
   darkcore.spawner.admin:
     description: Allows /spawners give and /spawners reload.

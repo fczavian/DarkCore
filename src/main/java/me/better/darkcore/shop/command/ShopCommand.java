@@ -17,7 +17,7 @@ import org.bukkit.entity.Player;
 import org.bukkit.inventory.ItemStack;
 
 public class ShopCommand implements CommandExecutor, TabCompleter {
-   private static final List<String> SUBCOMMANDS = Arrays.asList("sell", "sellall", "reload", "additem", "removeitem", "items");
+   private static final List<String> SUBCOMMANDS = Arrays.asList("sell", "sellall", "sellhand", "reload", "additem", "removeitem", "items");
    private static final List<String> ADMIN_SUBCOMMANDS = List.of("additem", "removeitem", "items");
    private final ShopModule module;
 
@@ -48,21 +48,19 @@ public class ShopCommand implements CommandExecutor, TabCompleter {
          if (!player.hasPermission("darkcore.shop.use")) {
             sender.sendMessage(this.module.getMessages().get("general.no-permission"));
             return true;
-         } else if (!command.getName().equalsIgnoreCase("sellall") && (args.length <= 0 || !args[0].equalsIgnoreCase("sellall"))) {
-            boolean sellRequested = command.getName().equalsIgnoreCase("sellgui") || args.length > 0 && args[0].equalsIgnoreCase("sell");
-            if (!sellRequested) {
-               player.openInventory(this.module.getMainMenuGui().build(player));
-               return true;
-            } else if (!this.module.getConfig().isSellGuiEnabled()) {
-               return true;
-            } else {
-               player.openInventory(this.module.getSellGui().build(player));
-               return true;
-            }
-         } else {
-            this.module.getSellService().sellAll(player);
-            return true;
          }
+         String action = command.getName();
+         if (action.equalsIgnoreCase("shop") && args.length > 0) action = args[0];
+         if (action.equalsIgnoreCase("sellhand")) {
+            module.getSellService().sellHand(player);
+         } else if (action.equalsIgnoreCase("sellall")) {
+            module.getSellService().sellAll(player);
+         } else if (action.equalsIgnoreCase("sellgui") || action.equalsIgnoreCase("sell")) {
+            if (module.getConfig().isSellGuiEnabled()) player.openInventory(module.getSellGui().build(player));
+         } else {
+            player.openInventory(module.getMainMenuGui().build(player));
+         }
+         return true;
       } else {
          sender.sendMessage(this.module.getMessages().get("general.players-only"));
          return true;
@@ -164,6 +162,7 @@ public class ShopCommand implements CommandExecutor, TabCompleter {
    }
 
    public List<String> onTabComplete(CommandSender sender, Command command, String alias, String[] args) {
+      if (!command.getName().equalsIgnoreCase("shop")) return List.of();
       List<String> result = new ArrayList<>();
       if (args.length == 1) {
          boolean isAdmin = sender.hasPermission("darkcore.shop.admin");

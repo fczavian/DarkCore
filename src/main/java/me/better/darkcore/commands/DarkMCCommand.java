@@ -20,6 +20,10 @@ public class DarkMCCommand implements CommandExecutor, TabCompleter {
    }
 
    public boolean onCommand(CommandSender sender, Command command, String label, String[] args) {
+      if (args.length == 1 && args[0].equalsIgnoreCase("claims")) {
+         if (sender.hasPermission("darkcore.reload")) me.better.darkcore.protection.ClaimDiagnostics.report(sender);
+         return true;
+      }
       if (args.length == 0) {
          sender.sendMessage(PREFIX + "DarkCore v" + this.plugin.getDescription().getVersion() + " by betterspider.");
          return true;
@@ -54,7 +58,7 @@ public class DarkMCCommand implements CommandExecutor, TabCompleter {
       if (!sender.hasPermission("darkcore.reload")) {
          return new ArrayList<>();
       } else if (args.length == 1) {
-         return this.filter(List.of("reload"), args[0]);
+         return this.filter(List.of("reload", "claims"), args[0]);
       } else if (args.length == 2 && args[0].equalsIgnoreCase("reload")) {
          List<String> names = new ArrayList<>(this.plugin.getModuleManager().getModules().keySet());
          return this.filter(names, args[1]);

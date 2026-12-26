@@ -1,5 +1,7 @@
 package me.better.darkcore.autofarm.listener;
 
+import me.better.darkcore.protection.LandAccess;
+
 import java.util.List;
 import java.util.Map;
 import me.better.darkcore.autofarm.AutoFarmModule;
@@ -21,18 +23,50 @@ import org.bukkit.inventory.ItemStack;
 
 public class AutoFarmHarvestListener implements Listener {
    private final AutoFarmModule module;
+   private final Map<Location, Object> regrowth = new java.util.concurrent.ConcurrentHashMap<>();
+   private volatile boolean stopped;
+
+   public void stop() {
+      stopped = true;
+      regrowth.clear();
+   }
+
+   @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
+   public void invalidate(BlockPlaceEvent event) {
+      regrowth.remove(event.getBlockPlaced().getLocation());
+      if (event instanceof org.bukkit.event.block.BlockMultiPlaceEvent multi)
+         multi.getReplacedBlockStates().forEach(state -> regrowth.remove(state.getLocation()));
+   }
+
+   @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
+   public void flow(org.bukkit.event.block.BlockFromToEvent event) {
+      regrowth.remove(event.getToBlock().getLocation());
+   }
+
+   @EventHandler(priority = EventPriority.MONITOR)
+   public void unload(org.bukkit.event.world.ChunkUnloadEvent event) {
+      if (!regrowth.isEmpty()) regrowth.keySet().removeIf(at -> at.getWorld() == event.getWorld()
+         && (at.getBlockX() >> 4) == event.getChunk().getX() && (at.getBlockZ() >> 4) == event.getChunk().getZ());
+   }
 
    public AutoFarmHarvestListener(AutoFarmModule module) {
       this.module = module;
    }
 
    @EventHandler(
-      priority = EventPriority.LOWEST
+      priority = EventPriority.HIGHEST, ignoreCancelled = true
    )
    public void onBreak(BlockBreakEvent event) {
       if (this.module.getConfig().isEnabled()) {
          Block block = event.getBlock();
          Material type = block.getType();
+         if (!module.getConfig().getManagedCrops().contains(type)
+            || !WorldGuardHook.isInAnyRegion(block.getLocation(), module.getConfig().getRegions())) return;
+         if (!LandAccess.allows(event.getPlayer(), block.getLocation(), LandAccess.Action.BREAK)
+            || !LandAccess.allows(null, block.getLocation(), LandAccess.Action.GROW)) {
+            event.setCancelled(true);
+            return;
+         }
          if (this.module.getConfig().getManagedCrops().contains(type)) {
             if (!(block.getBlockData() instanceof Ageable)) {
                this.harvestRegrowing(event, block, type);
@@ -117,9 +151,16 @@ public class AutoFarmHarvestListener implements Listener {
       block.setType(Material.AIR, false);
       long delay = Math.max(1L, section.getLong("regrow-seconds", 5L)) * 20L;
       Location location = block.getLocation();
+      Object ticket = new Object();
+      regrowth.put(location, ticket);
+      var support = block.getRelative(0, -1, 0).getBlockData();
       org.bukkit.Bukkit.getRegionScheduler().runDelayed(this.module.getPlugin(), location, task -> {
+         if (!regrowth.remove(location, ticket) || stopped || !location.isChunkLoaded()) return;
          Block current = location.getBlock();
-         if (current.getType().isAir()) {
+         if (!support.equals(current.getRelative(0, -1, 0).getBlockData())) return;
+         if (current.getType().isAir() && module.getConfig().isEnabled()
+            && WorldGuardHook.isInAnyRegion(location, module.getConfig().getRegions())
+            && LandAccess.allows(null, location, LandAccess.Action.GROW)) {
             current.setType(type, false);
          }
       }, delay);

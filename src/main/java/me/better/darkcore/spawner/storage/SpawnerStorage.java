@@ -49,6 +49,13 @@ public class SpawnerStorage {
                }
 
                SpawnerData data = new SpawnerData(key, mobId, amount, owner);
+               data.bind(section.getString("world-id"), section.getString("instance-id"));
+               data.setPending(section.getString("pending-transfer"));
+               if (data.getInstanceId() != null && ("place " + data.getInstanceId()).equals(data.getPending()))
+                  data.setPending("recover-place " + data.getInstanceId());
+               if (data.getPending() != null) {
+                  this.plugin.getLogger().warning("Spawner locked for reconciliation: " + key + " " + data.getPending());
+               }
                data.setExp(section.getInt("exp", 0));
 
                for (Object raw : section.getList("items", List.of())) {
@@ -73,10 +80,13 @@ public class SpawnerStorage {
       for (SpawnerData data : this.spawners.values()) {
          String path = "spawners." + this.keyPath(data.getLocationKey());
          this.yaml.set(path + ".mob-id", data.getMobId());
+         this.yaml.set(path + ".world-id", data.getWorldId());
+         this.yaml.set(path + ".instance-id", data.getInstanceId());
+         this.yaml.set(path + ".pending-transfer", data.getPending());
          this.yaml.set(path + ".amount", data.getAmount());
          this.yaml.set(path + ".owner", data.getOwner() == null ? null : data.getOwner().toString());
          this.yaml.set(path + ".exp", data.getExp());
-         this.yaml.set(path + ".items", data.getItems());
+         this.yaml.set(path + ".items", data.getItems().stream().map(ItemStack::clone).toList());
       }
    }
 
@@ -85,7 +95,7 @@ public class SpawnerStorage {
    }
 
    private Map<String, SpawnerData> getAll$locked() {
-      return this.spawners;
+      return new LinkedHashMap<>(this.spawners);
    }
 
    private SpawnerData get$locked(String locationKey) {
@@ -120,6 +130,10 @@ public class SpawnerStorage {
       synchronized (SpawnerData.class) {
          this.load$locked();
       }
+   }
+
+   public java.util.concurrent.CompletableFuture<Boolean> checkpoint() {
+      return this.saver.checkpoint();
    }
 
    public void save() {
@@ -183,8 +197,6 @@ public class SpawnerStorage {
    }
 
    public void shutdown() {
-      synchronized (SpawnerData.class) {
-         this.shutdown$locked();
-      }
+      this.shutdown$locked();
    }
 }

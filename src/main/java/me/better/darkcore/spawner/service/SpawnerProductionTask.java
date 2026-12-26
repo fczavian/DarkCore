@@ -23,7 +23,7 @@ public class SpawnerProductionTask extends BukkitRunnable {
    private final MobRegistry mobRegistry;
    private final SpawnerStorage storage;
    private boolean dirty;
-   private ScheduledTask task;
+   private volatile ScheduledTask task;
 
    public SpawnerProductionTask(JavaPlugin plugin, SpawnerConfig config, MobRegistry mobRegistry, SpawnerStorage storage) {
       this.plugin = plugin;
@@ -48,30 +48,33 @@ public class SpawnerProductionTask extends BukkitRunnable {
       }
    }
 
-   private void run$locked() {
-      int budget = Math.max(1, this.config.getSpawnersPerTick());
-      long now = System.currentTimeMillis();
+   private int cursor;
 
-      for (SpawnerData data : this.storage.getAll().values()) {
-         if (budget <= 0) {
-            break;
-         }
-
-         MobDefinition mob = this.mobRegistry.get(data.getMobId()).orElse(null);
-         if (mob != null) {
-            long intervalMillis = mob.getIntervalSeconds() * 1000L;
-            if (now - data.getLastProductionMillis() >= intervalMillis && this.isNearActivePlayer(data)) {
-               budget--;
+   @Override
+   public void run() {
+      var records = List.copyOf(storage.getAll().values());
+      int budget = Math.min(records.size(), Math.max(1, config.getSpawnersPerTick()));
+      for (int i = 0; i < budget; i++) {
+         SpawnerData data = records.get(Math.floorMod(cursor++, records.size()));
+         var at = me.better.darkcore.spawner.listener.SpawnerBlockListener.locationOf(data.getLocationKey());
+         if (at == null || !at.isChunkLoaded() || data.getInstanceId() == null) continue;
+         Bukkit.getRegionScheduler().execute(plugin, at, () -> {
+            if (task == null || !at.isChunkLoaded() || data.getPending() != null
+               || storage.get(data.getLocationKey()) != data
+               || !me.better.darkcore.spawner.SpawnerAccess.matches(at.getBlock(), data)
+               || !me.better.darkcore.protection.LandAccess.allows(null, at, me.better.darkcore.protection.LandAccess.Action.PRODUCE)) return;
+            MobDefinition mob = mobRegistry.get(data.getMobId()).orElse(null);
+            long now = System.currentTimeMillis();
+            int range = config.getActivationRange();
+            if (mob == null || now - data.getLastProductionMillis() < mob.getIntervalSeconds()*1000L
+               || range > 0 && at.getNearbyPlayers(range).isEmpty()) return;
+            synchronized (SpawnerData.class) {
                data.setLastProductionMillis(now);
-               this.produce(data, mob);
-               this.dirty = true;
+               produce(data, mob);
+               data.changed();
             }
-         }
-      }
-
-      if (this.dirty) {
-         this.storage.save();
-         this.dirty = false;
+            storage.save();
+         });
       }
    }
 
@@ -123,42 +126,4 @@ public class SpawnerProductionTask extends BukkitRunnable {
       }
    }
 
-   private boolean isNearActivePlayer(SpawnerData data) {
-      int range = this.config.getActivationRange();
-      if (range <= 0) {
-         return true;
-      } else {
-         String worldName = data.getWorldName();
-         if (worldName == null) {
-            return false;
-         } else {
-            World world = Bukkit.getWorld(worldName);
-            if (world == null) {
-               return false;
-            } else {
-               double x = data.getCenterX();
-               double y = data.getCenterY();
-               double z = data.getCenterZ();
-               double rangeSquared = (double)range * range;
-
-               for (Player player : world.getPlayers()) {
-                  double dx = player.getX() - x;
-                  double dy = player.getY() - y;
-                  double dz = player.getZ() - z;
-                  if (dx * dx + dy * dy + dz * dz <= rangeSquared) {
-                     return true;
-                  }
-               }
-
-               return false;
-            }
-         }
-      }
-   }
-
-   public void run() {
-      synchronized (SpawnerData.class) {
-         this.run$locked();
-      }
-   }
 }

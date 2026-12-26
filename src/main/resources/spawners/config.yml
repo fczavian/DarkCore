@@ -42,7 +42,6 @@ messages:
   usage-main: '&fUsage &#FF003E- &f/spawners <give|reload>'
   usage-give: '&fUsage &#FF003E- &f/spawners give <player> <mob_type> [amount]'
   gave-spawner: '&fGave &#FF003E%amount% %mob_type% &fspawner(s) to %player%!'
-  not-your-spawner: '&fYou can only break spawners that you placed!'
   max-spawners-reached: '&fYou have reached your spawner limit of &#FF003E%max% &fspawners!'
   sell-failed: '&cCould not sell items. They have been returned to storage.'
   dropped-items: '&fDropped &#FF003E%amount% &fitem stack(s) on top of the spawner!'

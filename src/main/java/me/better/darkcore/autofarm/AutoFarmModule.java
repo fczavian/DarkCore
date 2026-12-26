@@ -71,6 +71,7 @@ public class AutoFarmModule implements HuntModule {
       }
 
       if (this.harvestListener != null) {
+         this.harvestListener.stop();
          HandlerList.unregisterAll(this.harvestListener);
       }
 

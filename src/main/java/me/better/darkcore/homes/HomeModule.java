@@ -62,6 +62,7 @@ public class HomeModule implements HuntModule {
       this.plugin.getServer().getPluginManager().registerEvents(this.guardListener, this.plugin);
       HomeCommand homeCommand = new HomeCommand(this);
       this.setExecutor("home", homeCommand);
+      this.setExecutor("adminhome", homeCommand);
       this.setExecutor("sethome", homeCommand);
       this.setExecutor("delhome", homeCommand);
    }

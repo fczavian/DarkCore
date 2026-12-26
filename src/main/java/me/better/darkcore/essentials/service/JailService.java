@@ -236,8 +236,27 @@ public class JailService implements Listener {
    private void sendToJail(Player player) {
       Location loc = this.loc();
       if (loc != null) {
-         player.getScheduler().run(this.module.getPlugin(), t -> TeleportBypass.adminTeleport(this.module.getPlugin(), player, loc), null);
+         player.getScheduler().run(this.module.getPlugin(), t -> {
+            if (!isJailed(player.getUniqueId())) return;
+            player.closeInventory();
+            TeleportBypass.adminTeleport(this.module.getPlugin(), player, loc);
+         }, null);
       }
+   }
+
+   @EventHandler(priority = EventPriority.LOWEST)
+   public void inventory(org.bukkit.event.inventory.InventoryOpenEvent event) {
+      if (isJailed(event.getPlayer().getUniqueId())) event.setCancelled(true);
+   }
+
+   @EventHandler(priority = EventPriority.LOWEST)
+   public void click(org.bukkit.event.inventory.InventoryClickEvent event) {
+      if (isJailed(event.getWhoClicked().getUniqueId())) event.setCancelled(true);
+   }
+
+   @EventHandler(priority = EventPriority.LOWEST)
+   public void drag(org.bukkit.event.inventory.InventoryDragEvent event) {
+      if (isJailed(event.getWhoClicked().getUniqueId())) event.setCancelled(true);
    }
 
    private boolean insideJail(Location at) {

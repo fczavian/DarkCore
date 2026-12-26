@@ -68,9 +68,9 @@ public class CrateDefinition {
       return !this.chances.isEmpty();
    }
 
-   /** Chance in percent; rewards added in-game with /crate additem have none (0) on a weighted crate. */
+   /** In-game rewards get one relative unit alongside declared rarity weights. */
    public double getChance(String encoded) {
-      return this.chances.getOrDefault(encoded, 0.0);
+      return this.chances.getOrDefault(encoded, 1.0);
    }
 
    public String getRarityName(String encoded) {

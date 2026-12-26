@@ -1,5 +1,7 @@
 package me.better.darkcore.crates.listener;
 
+import me.better.darkcore.protection.LandAccess;
+
 import java.util.HashMap;
 import java.util.Map;
 import java.util.Optional;
@@ -28,7 +30,7 @@ public class CrateInteractListener implements Listener {
    }
 
    @EventHandler(
-      priority = EventPriority.HIGH,
+      priority = EventPriority.HIGHEST,
       ignoreCancelled = true
    )
    public void onInteract(PlayerInteractEvent var1) {
@@ -37,13 +39,17 @@ public class CrateInteractListener implements Listener {
          if (var1.getAction() == Action.LEFT_CLICK_BLOCK || var1.getAction() == Action.RIGHT_CLICK_BLOCK) {
             Optional var3 = this.module.getRegistry().getByLocation(CrateModule.locationKey(var2));
             if (!var3.isEmpty()) {
+               boolean permitted = var1.getHand() == org.bukkit.inventory.EquipmentSlot.HAND
+                  && var1.useItemInHand() != org.bukkit.event.Event.Result.DENY
+                  && LandAccess.allows(var1.getPlayer(), var2.getLocation(), LandAccess.Action.INTERACT);
                var1.setCancelled(true);
+               if (!permitted) return;
                CrateDefinition var4 = (CrateDefinition)var3.get();
                Player var5 = var1.getPlayer();
                if (var1.getAction() == Action.LEFT_CLICK_BLOCK) {
                   this.handlePreview(var5, var4);
                } else {
-                  this.handleOpen(var5, var4);
+                  this.handleOpen(var5, var4, var2.getLocation());
                }
             }
          }
@@ -57,7 +63,7 @@ public class CrateInteractListener implements Listener {
       }
    }
 
-   private void handleOpen(Player var1, CrateDefinition var2) {
+   private void handleOpen(Player var1, CrateDefinition var2, org.bukkit.Location source) {
       if (this.module.tryOpenCooldown(var1)) {
          String var3 = var2.getKeyName();
          HashMap var4 = new HashMap();
@@ -71,7 +77,7 @@ public class CrateInteractListener implements Listener {
                var1.sendMessage(this.module.getMessages().get("open-no-rewards"));
                this.playSound(var1, "open-fail");
             } else if (this.module.getConfig().isSelection(var2.getName())) {
-               RewardPicker.open(this.module, var1, var2);
+               RewardPicker.open(this.module, var1, var2, source);
             } else if (var1.getInventory().firstEmpty() == -1) {
                this.sendLines(var1, "open-inventory-full", var4);
                this.playSound(var1, "open-fail");
@@ -111,7 +117,7 @@ public class CrateInteractListener implements Listener {
       }
    }
 
-   @EventHandler
+   @EventHandler(priority = EventPriority.HIGHEST, ignoreCancelled = true)
    public void onChoose(InventoryClickEvent var1) {
       if (var1.getView().getTopInventory().getHolder() instanceof RewardPicker var2) {
          var1.setCancelled(true);
@@ -119,7 +125,7 @@ public class CrateInteractListener implements Listener {
       }
    }
 
-   @EventHandler
+   @EventHandler(priority = EventPriority.HIGHEST, ignoreCancelled = true)
    public void onDrag(InventoryDragEvent var1) {
       InventoryHolder var2 = var1.getView().getTopInventory().getHolder();
       if (var2 instanceof RewardPicker || var2 instanceof CratePreviewGui.Holder) {
@@ -127,7 +133,7 @@ public class CrateInteractListener implements Listener {
       }
    }
 
-   @EventHandler
+   @EventHandler(priority = EventPriority.HIGHEST, ignoreCancelled = true)
    public void onPreviewClick(InventoryClickEvent var1) {
       if (var1.getInventory().getHolder() instanceof CratePreviewGui.Holder) {
          var1.setCancelled(true);

@@ -1,5 +1,9 @@
 package me.better.darkcore.rtp.service;
 
+import me.better.darkcore.protection.LandAccess;
+import me.better.darkcore.protection.SafeTravel;
+import me.better.darkcore.protection.SafeTravel.Outcome;
+
 import io.papermc.paper.threadedregions.scheduler.ScheduledTask;
 import java.util.Map;
 import java.util.Set;
@@ -39,7 +43,11 @@ public class RtpSearchService {
 
    public void requestRtp(Player player, World world) {
       UUID uuid = player.getUniqueId();
-      if (this.searching.contains(uuid)) {
+      if (!LandAccess.providersReady()) {
+         message(player, "protection-unavailable", "RTP protection is unavailable. Ask staff to run /darkcore claims.");
+      } else if (!LandAccess.active(player)) {
+         message(player, "unavailable", "You cannot use RTP in your current state.");
+      } else if (this.searching.contains(uuid)) {
          player.sendMessage(this.module.getConfig().getMessage("already-in-progress"));
       } else if (!this.module.getConfig().getAllowedWorlds().contains(world.getName())) {
          player.sendMessage(this.module.getConfig().getMessage("world-disabled"));
@@ -62,74 +70,144 @@ public class RtpSearchService {
             this.activeSearches.incrementAndGet();
             player.sendMessage(this.module.getConfig().getMessage("teleporting"));
             Location center = world.getSpawnLocation();
-            this.attempt(player, world, center.getBlockX(), center.getBlockZ(), 1);
+            this.attempt(player, world, center.getBlockX(), center.getBlockZ(), 1, false, new java.util.LinkedHashMap<>());
          }
       }
    }
 
-   private void attempt(Player player, World world, int centerX, int centerZ, int attemptNumber) {
-      UUID uuid = player.getUniqueId();
-      if (!player.isOnline()) {
-         this.finishSearch(uuid);
-      } else if (attemptNumber > this.module.getConfig().getMaxAttempts()) {
-         this.finishSearch(uuid);
-         player.sendMessage(this.module.getConfig().getMessage("failed", Map.of("%attempts%", String.valueOf(this.module.getConfig().getMaxAttempts()))));
-      } else {
-         int min = this.module.getConfig().getRadiusMin();
-         int max = Math.max(min, this.module.getConfig().getRadiusMax());
-         double angle = Math.random() * Math.PI * 2.0;
-         double distance = min + Math.random() * (max - min);
-         int x = centerX + (int)(Math.cos(angle) * distance);
-         int z = centerZ + (int)(Math.sin(angle) * distance);
-         boolean allowGeneration = this.module.getConfig().isAllowChunkGeneration();
-         if (!allowGeneration && !world.isChunkGenerated(x >> 4, z >> 4)) {
-            this.attempt(player, world, centerX, centerZ, attemptNumber + 1);
-         } else {
-            world.getChunkAtAsync(x >> 4, z >> 4, allowGeneration)
-               .thenAccept(chunk -> Bukkit.getRegionScheduler().execute(this.module.getPlugin(), world, x >> 4, z >> 4, () -> {
-                  Location safe = chunk == null ? null : this.findSafeLocation(world, x, z);
-                  if (safe != null) {
-                     this.finishSearch(uuid);
-                     FoliaTasks.entity(this.module.getPlugin(), player, () -> this.beginTeleportDelay(player, safe));
-                  } else {
-                     this.attempt(player, world, centerX, centerZ, attemptNumber + 1);
-                  }
-               }))
-               .exceptionally(throwable -> {
-                  FoliaTasks.entity(this.module.getPlugin(), player, () -> this.attempt(player, world, centerX, centerZ, attemptNumber + 1));
-                  return null;
-               });
-         }
+   private void message(Player player, String key, String fallback) {
+      player.sendMessage(module.getConfig().messageOrDefault(key, fallback));
+   }
+
+   private void attempt(Player player, World world, int centerX, int centerZ, int number, boolean warmed, Map<String,Integer> rejected) {
+      UUID id = player.getUniqueId();
+      if (!player.isOnline() || module.getSearchService() != this) {
+         finishSearch(id);
+         return;
       }
+      if (!LandAccess.providersReady()) {
+         finishSearch(id);
+         message(player, "protection-unavailable", "RTP protection is unavailable. Ask staff to run /darkcore claims.");
+         return;
+      }
+      if (number > module.getConfig().getMaxAttempts()) {
+         finishSearch(id);
+         report(player, world, rejected);
+         player.sendMessage(module.getConfig().getMessage("failed", Map.of("%attempts%", Integer.toString(number - 1))));
+         return;
+      }
+      var border = world.getWorldBorder();
+      var center = border.getCenter();
+      var bounds = new SearchBounds(centerX, centerZ, module.getConfig().getRadiusMin(),
+         module.getConfig().getRadiusMax(), center.getX(), center.getZ(), border.getSize()/2);
+      var column = bounds.sample(java.util.concurrent.ThreadLocalRandom.current());
+      if (column == null) {
+         finishSearch(id);
+         message(player, "radius-error", "No RTP position found within the world border and configured radius.");
+         module.getPlugin().getLogger().warning("RTP bounds in " + world.getName() + " " + bounds);
+         return;
+      }
+      int x = column.x(), z = column.z();
+      Runnable retry = () -> attempt(player, world, centerX, centerZ, number + 1, warmed, rejected);
+      try {
+         world.getChunkAtAsync(x >> 4, z >> 4, module.getConfig().isAllowChunkGeneration())
+            .whenComplete((chunk, error) -> {
+               if (error != null || chunk == null) {
+                  reject(rejected, error == null ? "chunk unavailable" : "chunk load error");
+                  if (error != null && rejected.get("chunk load error") == 1)
+                     module.getPlugin().getLogger().log(java.util.logging.Level.WARNING, "RTP chunk load", error);
+                  resume(player, retry);
+                  return;
+               }
+               try {
+                  Bukkit.getRegionScheduler().execute(module.getPlugin(), world, x >> 4, z >> 4, () -> {
+                     try {
+                        var candidates = new java.util.ArrayList<Location>();
+                        var blocks = module.getConfig().getBlockedBlocks();
+                        var biomes = module.getConfig().getBlockedBiomes();
+                        for (int i = 0; i < 9; i++) {
+                           int bx = (x & ~15) + ((x + 5 * (i % 3)) & 15);
+                           int bz = (z & ~15) + ((z + 5 * (i / 3)) & 15);
+                           if (!bounds.contains(bx, bz)) continue;
+                           Location at = terrain(world, bx, bz, rejected, blocks, biomes);
+                           if (at != null) candidates.add(at);
+                        }
+                        resume(player, () -> {
+                           for (var safe : candidates) {
+                              String denial = LandAccess.denial(player, safe, LandAccess.Action.RANDOM);
+                              if (denial != null) {
+                                 reject(rejected, denial);
+                                 continue;
+                              }
+                              Runnable travel = () -> doTeleport(player, safe, rejected,
+                                 () -> attempt(player, world, centerX, centerZ, number + 1, true, rejected));
+                              if (warmed) travel.run();
+                              else beginTeleportDelay(player, travel);
+                              return;
+                           }
+                           retry.run();
+                        });
+                     } catch (RuntimeException ex) { searchError(player, ex); }
+                  });
+               } catch (RuntimeException ex) { searchError(player, ex); }
+            });
+      } catch (RuntimeException ex) { searchError(player, ex); }
+   }
+
+   private void resume(Player player, Runnable action) {
+      Runnable retire = () -> finishSearch(player.getUniqueId());
+      if (player.getScheduler().run(module.getPlugin(), task -> {
+         if (module.getSearchService() == this && player.isOnline()) action.run();
+         else retire.run();
+      }, retire) == null) retire.run();
+   }
+
+   private void searchError(Player player, Throwable error) {
+      module.getPlugin().getLogger().log(java.util.logging.Level.WARNING, "RTP search failed", error);
+      resume(player, () -> {
+         finishSearch(player.getUniqueId());
+         message(player, "travel-error", "RTP could not load the destination. Please try again.");
+      });
+   }
+
+   private void report(Player player, World world, Map<String,Integer> rejected) {
+      String summary = "RTP checks " + rejected + ", generation=" + module.getConfig().isAllowChunkGeneration();
+      module.getPlugin().getLogger().warning(world.getName() + " " + summary);
+      player.sendMessage(summary);
+   }
+
+   private static Location reject(Map<String,Integer> counts, String reason) {
+      if (counts != null) counts.merge(reason, 1, Integer::sum);
+      return null;
    }
 
    private Location findSafeLocation(World world, int x, int z) {
-      int groundY = world.getHighestBlockYAt(x, z);
-      if (groundY > world.getMinHeight() && groundY < world.getMaxHeight() - 3) {
-         Block ground = world.getBlockAt(x, groundY, z);
-         Block feet = world.getBlockAt(x, groundY + 1, z);
-         Block head = world.getBlockAt(x, groundY + 2, z);
-         Material groundType = ground.getType();
-         if (!groundType.isSolid() || ground.isLiquid() || this.module.getConfig().getBlockedBlocks().contains(groundType)) {
-            return null;
-         } else if (this.isSafeAir(feet) && this.isSafeAir(head)) {
-            Biome biome = world.getBiome(x, groundY + 1, z);
-            return this.module.getConfig().getBlockedBiomes().contains(biome) ? null : new Location(world, x + 0.5, groundY + 1, z + 0.5);
-         } else {
-            return null;
-         }
-      } else {
-         return null;
-      }
+      Location at = terrain(world, x, z, null, module.getConfig().getBlockedBlocks(), module.getConfig().getBlockedBiomes());
+      return at != null && LandAccess.allows(null, at, LandAccess.Action.RANDOM) ? at : null;
    }
 
-   private boolean isSafeAir(Block block) {
-      return block.getType().isAir() && !block.isLiquid();
+   private Location terrain(World world, int x, int z, Map<String,Integer> counts, Set<Material> blocks, Set<Biome> biomes) {
+      int y = world.getHighestBlockYAt(x, z, org.bukkit.HeightMap.MOTION_BLOCKING_NO_LEAVES);
+      if (y < world.getMinHeight() || y + 2 >= world.getMaxHeight()) return reject(counts, "height");
+      Location at = new Location(world, x + .5, y + 1, z + .5);
+      if (!world.getWorldBorder().isInside(at)) return reject(counts, "border");
+      Block ground = world.getBlockAt(x, y, z);
+      if (!ground.getType().isSolid() || ground.isLiquid() || blocks.contains(ground.getType()))
+         return reject(counts, "floor");
+      if (!clear(world.getBlockAt(x,y+1,z)) || !clear(world.getBlockAt(x,y+2,z))) return reject(counts, "headroom");
+      if (biomes.contains(world.getBiome(x,y+1,z))) return reject(counts, "biome");
+      return at;
+   }
+
+   private boolean clear(Block block) {
+      return block.getType().isAir() || switch (block.getType()) {
+         case SHORT_GRASS, TALL_GRASS, FERN, LARGE_FERN -> block.isPassable() && !block.isLiquid();
+         default -> false;
+      };
    }
 
    private void finishSearch(UUID uuid) {
-      this.searching.remove(uuid);
-      this.activeSearches.decrementAndGet();
+      if (this.searching.remove(uuid)) this.activeSearches.decrementAndGet();
    }
 
    public void findSafeLocationAsync(World world, int centerX, int centerZ, int radiusMin, int radiusMax, int maxAttempts, Consumer<Location> callback) {
@@ -174,9 +252,8 @@ public class RtpSearchService {
       }
    }
 
-   private void beginTeleportDelay(Player player, Location destination) {
+   private void beginTeleportDelay(Player player, Runnable travel) {
       int delaySeconds = this.module.getConfig().getDelaySeconds();
-      this.cancelDelay(player, false);
       if (delaySeconds > 0 && !TeleportBypass.skipsWarmup(player)) {
          this.delayOrigins.put(player.getUniqueId(), player.getLocation().clone());
          int[] remaining = new int[]{delaySeconds};
@@ -191,38 +268,66 @@ public class RtpSearchService {
                } else {
                   remaining[0]--;
                   if (remaining[0] <= 0) {
-                     this.cancelDelay(player, false);
-                     this.doTeleport(player, destination);
+                     clearDelay(player);
+                     travel.run();
                   } else {
                      player.sendMessage(this.module.getConfig().getMessage("delay-started", Map.of("%time%", String.valueOf(remaining[0]))));
                   }
                }
             }
          }, 20L, 20L);
-         this.activeDelays.put(player.getUniqueId(), task);
+         if (task == null) {
+            delayOrigins.remove(player.getUniqueId());
+            finishSearch(player.getUniqueId());
+         } else activeDelays.put(player.getUniqueId(), task);
       } else {
-         this.doTeleport(player, destination);
+         travel.run();
       }
    }
 
    public void cancelDelay(Player player, boolean notify) {
-      ScheduledTask task = this.activeDelays.remove(player.getUniqueId());
-      this.delayOrigins.remove(player.getUniqueId());
-      if (task != null) {
-         task.cancel();
-         if (notify) {
-            player.sendMessage(this.module.getConfig().getMessage("moved"));
-         }
+      if (clearDelay(player)) {
+         finishSearch(player.getUniqueId());
+         if (notify) player.sendMessage(module.getConfig().getMessage("moved"));
       }
    }
 
-   private void doTeleport(Player player, Location destination) {
-      player.teleportAsync(destination).thenAccept(success -> {
-         if (success) {
-            player.sendMessage(this.module.getConfig().getMessage("success"));
-            long cooldownMs = this.module.getConfig().getCooldownSeconds() * 1000L;
-            this.module.getStorage().setNextAvailable(player.getUniqueId(), System.currentTimeMillis() + cooldownMs);
-         }
+   private boolean clearDelay(Player player) {
+      ScheduledTask timer = activeDelays.remove(player.getUniqueId());
+      delayOrigins.remove(player.getUniqueId());
+      if (timer == null) return false;
+      timer.cancel();
+      return true;
+   }
+
+   static boolean startsCooldown(Outcome outcome) {
+      return outcome == Outcome.SUCCESS;
+   }
+
+   static boolean retryable(Outcome outcome) {
+      return outcome == Outcome.UNSAFE || outcome == Outcome.DENIED;
+   }
+
+   private void doTeleport(Player player, Location destination, Map<String,Integer> rejected, Runnable retry) {
+      SafeTravel.checked(module.getPlugin(), player, destination, LandAccess.Action.RANDOM).whenComplete((outcome, error) -> {
+         if (error != null) { searchError(player, error); return; }
+         resume(player, () -> {
+            if (retryable(outcome) && LandAccess.active(player)) {
+               reject(rejected, "final " + outcome);
+               retry.run();
+               return;
+            }
+            finishSearch(player.getUniqueId());
+            if (startsCooldown(outcome)) {
+               player.sendMessage(module.getConfig().getMessage("success"));
+               long cooldownMs = module.getConfig().getCooldownSeconds() * 1000L;
+               module.getStorage().setNextAvailable(player.getUniqueId(), System.currentTimeMillis() + cooldownMs);
+            } else if (outcome == Outcome.CANCELLED) {
+               message(player, "travel-cancelled", "The server cancelled your teleport. No cooldown was applied.");
+            } else {
+               message(player, "travel-error", "RTP could not complete the teleport. Please try again.");
+            }
+         });
       });
    }
 

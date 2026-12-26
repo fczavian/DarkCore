@@ -1,5 +1,7 @@
 package me.better.darkcore.autofarm;
 
+import me.better.darkcore.protection.LandAccess;
+
 import java.util.ArrayList;
 import java.util.Iterator;
 import java.util.List;
@@ -18,6 +20,7 @@ public class AutoFarmCropTracker {
    private final Plugin plugin;
    private final Set<AutoFarmCropTracker.CropLocation> tracked = ConcurrentHashMap.newKeySet();
    private volatile List<WorldGuardHook.RegionBounds> bounds = new ArrayList<>();
+   private volatile List<String> regions = List.of();
    private volatile List<Material> managedCrops = List.of();
 
    public AutoFarmCropTracker(Plugin plugin) {
@@ -25,6 +28,7 @@ public class AutoFarmCropTracker {
    }
 
    public void refresh(AutoFarmConfig config) {
+      this.regions = config.getRegions();
       this.bounds = WorldGuardHook.resolveRegionBounds(config.getRegions());
       this.managedCrops = config.getManagedCrops();
       this.tracked.clear();
@@ -86,7 +90,7 @@ public class AutoFarmCropTracker {
       int maxZ = Math.min(region.maxZ(), baseZ + 15);
       if (minX <= maxX && minZ <= maxZ) {
          for (int x = minX; x <= maxX; x++) {
-            for (int y = region.minY(); y <= region.maxY(); y++) {
+            for (int y = Math.max(region.minY(), world.getMinHeight()); y <= region.maxY() && y < world.getMaxHeight(); y++) {
                for (int z = minZ; z <= maxZ; z++) {
                   Block block = world.getBlockAt(x, y, z);
                   if (this.managedCrops.contains(block.getType())) {
@@ -124,7 +128,7 @@ public class AutoFarmCropTracker {
                   Bukkit.getRegionScheduler().execute(this.plugin, world, chunkX, chunkZ, () -> {
                      if (this.tracked.contains(loc) && world.isChunkLoaded(chunkX, chunkZ)) {
                         Block block = world.getBlockAt(loc.x(), loc.y(), loc.z());
-                        if (!this.managedCrops.contains(block.getType())) {
+                        if (!this.managedCrops.contains(block.getType()) || !WorldGuardHook.isInAnyRegion(block.getLocation(), regions) || !LandAccess.allows(null, block.getLocation(), LandAccess.Action.GROW)) {
                            this.tracked.remove(loc);
                         } else if (block.getBlockData() instanceof Ageable ageable && ageable.getAge() < ageable.getMaximumAge()) {
                            ageable.setAge(Math.min(ageable.getMaximumAge(), ageable.getAge() + amountPerCycle));

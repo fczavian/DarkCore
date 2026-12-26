@@ -1,3 +1,11 @@
+# Required providers fail closed when missing. Set false only for an intentionally absent plugin.
+# A detected provider that stops continues to deny access until healthy again.
+access:
+  require-griefprevention: true
+  require-worldguard: false
+  protect-physical-storage: true
+  guard-automation: true
+
 messages:
   creative-block: "&a&lCREATIVE &7▶ &finventory is protected!"
   creative-place-blocked: "&a&lCREATIVE &7▶ &fYou cannot place blocks in creative!"

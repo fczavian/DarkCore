@@ -22,6 +22,7 @@ public class CrateCommand implements CommandExecutor, TabCompleter {
       "setlocation",
       "removelocation",
       "additem",
+      "edititem",
       "removeitem",
       "setkey",
       "removekey",
@@ -66,6 +67,9 @@ public class CrateCommand implements CommandExecutor, TabCompleter {
                break;
             case "removelocation":
                this.handleRemoveLocation(var1, var4);
+               break;
+            case "edititem":
+               handleEditItem(var1, var4);
                break;
             case "additem":
                this.handleAddItem(var1, var4);
@@ -208,6 +212,28 @@ public class CrateCommand implements CommandExecutor, TabCompleter {
       }
    }
 
+   private void handleEditItem(CommandSender sender, String[] args) {
+      if (!sender.hasPermission("darkcore.essentials.item")) {
+         sender.sendMessage(module.getMessages().get("no-permission"));
+         return;
+      }
+      Player player = requirePlayer(sender);
+      if (player == null) return;
+      if (args.length < 4) {
+         player.sendMessage("Usage: /crate edititem <crate> <item-id|#index> <hand|item command> [arguments]");
+         return;
+      }
+      var crate = requireCrate(player, args, 1).orElse(null);
+      if (crate == null) return;
+      var essentials = me.better.darkcore.util.DarkGuards.module("essentials", me.better.darkcore.essentials.EssentialsModule.class);
+      if (essentials == null) {
+         player.sendMessage("Item editor unavailable.");
+         return;
+      }
+      module.getRegistry().editReward(crate, player, args[2], new me.better.darkcore.essentials.command.ItemCommand(essentials),
+         Arrays.copyOfRange(args, 3, args.length));
+   }
+
    private void handleAddItem(CommandSender var1, String[] var2) {
       Player var3 = this.requirePlayer(var1);
       Optional var4 = this.requireCrate(var1, var2, 1);
@@ -217,9 +243,7 @@ public class CrateCommand implements CommandExecutor, TabCompleter {
             if (((CrateDefinition)var4.get()).getRewards().size() >= this.module.getConfig().getMaxRewardsPerCrate()) {
                var3.sendMessage(this.module.getMessages().get("open-error"));
             } else {
-               ((CrateDefinition)var4.get()).getRewards().add(ItemSerializer.serialize(var5));
-               this.module.getRegistry().save((CrateDefinition)var4.get());
-               var3.sendMessage(this.module.getMessages().get("crate-item-added"));
+               this.module.getRegistry().addHeldReward((CrateDefinition)var4.get(), var3);
             }
          } else {
             var3.sendMessage(this.module.getMessages().get("crate-hold-item"));
@@ -413,6 +437,17 @@ public class CrateCommand implements CommandExecutor, TabCompleter {
          }
 
          return var8;
+      } else if (var4.length >= 4 && var4[0].equalsIgnoreCase("edititem") && var1.hasPermission("darkcore.essentials.item")) {
+         var essentials = me.better.darkcore.util.DarkGuards.module("essentials", me.better.darkcore.essentials.EssentialsModule.class);
+         if (essentials == null) return List.of();
+         var completions = new me.better.darkcore.essentials.command.ItemCommand(essentials)
+            .onTabComplete(var1, var2, var3, Arrays.copyOfRange(var4, 3, var4.length));
+         if (var4.length == 4 && "hand".startsWith(var4[3].toLowerCase(java.util.Locale.ROOT))) {
+            var choices = new ArrayList<String>(completions);
+            choices.add("hand");
+            return choices;
+         }
+         return completions;
       } else if (var4.length == 3 && var4[0].equalsIgnoreCase("setmode")) {
          return List.of("random", "selection").stream().filter(var1x -> var1x.startsWith(var4[2].toLowerCase())).toList();
       } else if (var4.length == 3 && var4[0].equalsIgnoreCase("setkey")) {

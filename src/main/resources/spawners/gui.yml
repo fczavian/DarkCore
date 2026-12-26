@@ -1,7 +1,7 @@
 title: '%mob_name% &8(%spawner_amount%)'
 size: 54
 # Items render in rows 2-5 (slots 9-44). Row 1 (0-8) is the header: black-glass
-# corners + a centered DROP ITEMS button. Change start back to 0 to reclaim the top
+# corners + a centered COLLECT ITEMS button. Change start back to 0 to reclaim the top
 # row for items if you remove the header.
 items-area:
   start: 9
@@ -20,15 +20,15 @@ buttons:
   drop_items:
     slot: 4
     material: HOPPER
-    name: '&#06E1FC&lDROP ITEMS'
+    name: '&#06E1FC&lCOLLECT ITEMS'
     lore:
       - '&8ѕᴘᴀᴡɴᴇʀ'
       - ''
-      - '&fDrops every item stored in'
-      - '&fthis spawner onto the ground'
-      - '&fon top of the spawner block.'
+      - '&fMoves stored items into'
+      - '&fyour inventory. Excess items'
+      - '&fstay in storage.'
       - ''
-      - '&e▶ &l&nCLICK&e to drop ◀'
+      - '&e▶ &l&nCLICK&e to collect ◀'
   previous_page:
     slot: 47
     material: ARROW

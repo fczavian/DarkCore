@@ -40,7 +40,13 @@ public final class ItemSerializer {
       }
    }
 
+   public static String reward(ItemStack item) {
+      return "nbt:" + Base64.getEncoder().encodeToString(item.serializeAsBytes());
+   }
+
    public static ItemStack deserialize(String data) {
+      if (data.startsWith("built:")) data = data.substring(data.indexOf(':', 6) + 1);
+      if (data.startsWith("nbt:")) return ItemStack.deserializeBytes(Base64.getDecoder().decode(data.substring(4)));
       try {
          ItemStack var3;
          try (ByteArrayInputStream byteStream = new ByteArrayInputStream(Base64.getDecoder().decode(data))) {

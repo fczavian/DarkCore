@@ -7,32 +7,39 @@ import org.bukkit.OfflinePlayer;
 import org.bukkit.plugin.RegisteredServiceProvider;
 
 public final class EconomyHook {
-   private static Economy economy;
+
 
    private EconomyHook() {
    }
 
-   public static boolean isPresent() {
-      if (economy == null && Bukkit.getPluginManager().getPlugin("Vault") != null) {
+   public static boolean isPresent() { return provider() != null; }
+
+   private static Economy provider() {
+      if (Bukkit.getPluginManager().isPluginEnabled("Vault")) {
          RegisteredServiceProvider<Economy> provider = Bukkit.getServicesManager().getRegistration(Economy.class);
          if (provider != null) {
-            economy = (Economy)provider.getProvider();
+            return provider.getPlugin().isEnabled() && provider.getProvider().isEnabled() ? provider.getProvider() : null;
          }
       }
 
-      return economy != null;
+      return null;
    }
 
    public static double getBalance(OfflinePlayer player) {
-      return isPresent() ? economy.getBalance(player) : 0.0;
+      Economy economy = provider();
+      return economy != null ? economy.getBalance(player) : 0.0;
    }
 
    public static boolean has(OfflinePlayer player, double amount) {
-      return isPresent() && economy.has(player, amount);
+      if (!Double.isFinite(amount) || amount < 0) return false;
+      Economy economy = provider();
+      return economy != null && economy.has(player, amount);
    }
 
    public static boolean withdraw(OfflinePlayer player, double amount) {
-      if (!isPresent()) {
+      if (!Double.isFinite(amount) || amount < 0) return false;
+      Economy economy = provider();
+      if (economy == null) {
          return false;
       } else {
          return economy instanceof VaultEconomyProvider own
@@ -42,7 +49,9 @@ public final class EconomyHook {
    }
 
    public static boolean deposit(OfflinePlayer player, double amount) {
-      if (!isPresent()) {
+      if (!Double.isFinite(amount) || amount < 0) return false;
+      Economy economy = provider();
+      if (economy == null) {
          return false;
       } else {
          return economy instanceof VaultEconomyProvider own ? own.depositInternal(player, amount) : economy.depositPlayer(player, amount).transactionSuccess();

@@ -4,7 +4,6 @@ import java.io.File;
 import me.better.darkcore.module.HuntModule;
 import me.better.darkcore.rtp.command.RtpCommand;
 import me.better.darkcore.rtp.gui.RtpMenuGui;
-import me.better.darkcore.rtp.listener.CombatTagListener;
 import me.better.darkcore.rtp.listener.RtpMenuListener;
 import me.better.darkcore.rtp.listener.RtpTeleportGuardListener;
 import me.better.darkcore.rtp.queue.RtpQueueModule;
@@ -30,7 +29,6 @@ public class RtpModule implements HuntModule {
    private RtpMenuGui menuGui;
    private RtpMenuListener menuListener;
    private RtpTeleportGuardListener guardListener;
-   private CombatTagListener combatTagListener;
    private final RtpQueueModule queueModule;
 
    public RtpModule(JavaPlugin plugin) {
@@ -56,10 +54,9 @@ public class RtpModule implements HuntModule {
       this.menuGui = new RtpMenuGui(this);
       this.menuListener = new RtpMenuListener(this);
       this.guardListener = new RtpTeleportGuardListener(this);
-      this.combatTagListener = new CombatTagListener(this.combatService);
+      // Only guard pending teleports. Damage must not start a separate RTP combat timer.
       this.plugin.getServer().getPluginManager().registerEvents(this.menuListener, this.plugin);
       this.plugin.getServer().getPluginManager().registerEvents(this.guardListener, this.plugin);
-      this.plugin.getServer().getPluginManager().registerEvents(this.combatTagListener, this.plugin);
       RtpCommand rtpCommand = new RtpCommand(this);
       this.setExecutor("rtp", rtpCommand);
       this.queueModule.enable();
@@ -93,10 +90,6 @@ public class RtpModule implements HuntModule {
 
       if (this.guardListener != null) {
          HandlerList.unregisterAll(this.guardListener);
-      }
-
-      if (this.combatTagListener != null) {
-         HandlerList.unregisterAll(this.combatTagListener);
       }
 
       if (this.storage != null) {

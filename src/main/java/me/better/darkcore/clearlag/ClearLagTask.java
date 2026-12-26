@@ -135,6 +135,11 @@ public class ClearLagTask implements Runnable {
    }
 
    private boolean shouldRemove(Entity entity) {
+      if (!entity.getPassengers().isEmpty() || entity.customName() != null || !entity.getPersistentDataContainer().isEmpty()
+         || entity instanceof org.bukkit.inventory.InventoryHolder || entity instanceof Trident
+         || entity instanceof Item item && (item.getOwner() != null || item.getThrower() != null
+            || item.getItemStack().hasItemMeta() || item.getItemStack().getType().name().endsWith("SHULKER_BOX")
+            || !item.willAge())) return false;
       if (entity instanceof Item) {
          return this.module.isRemoveEnabled("dropped-items");
       } else if (entity instanceof AbstractArrow && !(entity instanceof Trident)) {

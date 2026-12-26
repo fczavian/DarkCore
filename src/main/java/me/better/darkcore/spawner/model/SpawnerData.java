@@ -7,6 +7,23 @@ import org.bukkit.inventory.ItemStack;
 
 public class SpawnerData {
    private final String locationKey;
+   private String worldId;
+   private String instanceId;
+   private volatile String pending;
+   private long revision;
+
+   public void bind(String worldId, String instanceId) {
+      this.worldId = worldId;
+      this.instanceId = instanceId;
+   }
+
+   public String getInstanceId() { return instanceId; }
+   public String getWorldId() { return worldId; }
+   public String getPending() { return pending; }
+   public void setPending(String pending) { this.pending = pending; }
+   public long revision() { return revision; }
+   public void changed() { revision++; }
+
    private String mobId;
    private int amount;
    private UUID owner;

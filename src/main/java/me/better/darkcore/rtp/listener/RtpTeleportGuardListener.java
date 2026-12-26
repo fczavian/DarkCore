@@ -27,7 +27,7 @@ public class RtpTeleportGuardListener implements Listener {
       }
    }
 
-   @EventHandler
+   @EventHandler(ignoreCancelled = true)
    public void onDamage(EntityDamageEvent event) {
       if (event.getEntity() instanceof Player player) {
          if (this.module.getSearchService().hasPendingDelay(player)) {

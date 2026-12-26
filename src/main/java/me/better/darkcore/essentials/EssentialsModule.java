@@ -79,6 +79,10 @@ public class EssentialsModule implements HuntModule {
       this.plugin = var1;
    }
 
+   public boolean isJailed(java.util.UUID id) {
+      return this.jailService == null || this.jailService.isJailed(id);
+   }
+
    @Override
    public String getName() {
       return "essentials";

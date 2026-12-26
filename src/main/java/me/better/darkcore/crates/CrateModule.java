@@ -231,7 +231,14 @@ public class CrateModule implements HuntModule {
                }
             }
          }
-         ItemStack item = ItemSerializer.deserialize(encoded).clone();
+         ItemStack item;
+         try {
+            item = ItemSerializer.deserialize(encoded);
+            if (item == null || item.getType().isAir() || item.getAmount() < 1 || item.getAmount() > item.getMaxStackSize()) return null;
+         } catch (RuntimeException invalid) {
+            getPlugin().getLogger().log(java.util.logging.Level.WARNING, "Invalid reward in " + crate.getName(), invalid);
+            return null;
+         }
          if (player.getInventory().firstEmpty() == -1) {
             DarkGuards.drop(player.getWorld(), player.getLocation(), item);
          } else {

@@ -67,35 +67,42 @@ public class HomeStorage extends OptimizedStorage {
    }
 
    public void setHome(UUID uuid, Home home) {
-      this.syncWrite(
-         "setHome:" + uuid + ":" + home.getSlot(),
-         writeConn -> {
-            String sql = "INSERT INTO homes (uuid, slot, world, x, y, z, yaw, pitch) VALUES (?, ?, ?, ?, ?, ?, ?, ?) ON CONFLICT(uuid, slot) DO UPDATE SET world = excluded.world, x = excluded.x, y = excluded.y, z = excluded.z, yaw = excluded.yaw, pitch = excluded.pitch";
+      confirmedWrite("setHome:" + uuid + ":" + home.getSlot(), db -> upsert(db, uuid, home));
+   }
 
-            try (PreparedStatement statement = writeConn.prepareStatement(sql)) {
-               statement.setString(1, uuid.toString());
-               statement.setInt(2, home.getSlot());
-               statement.setString(3, home.getWorld());
-               statement.setDouble(4, home.getX());
-               statement.setDouble(5, home.getY());
-               statement.setDouble(6, home.getZ());
-               statement.setFloat(7, home.getYaw());
-               statement.setFloat(8, home.getPitch());
-               statement.executeUpdate();
-            }
-         }
-      );
+   static void upsert(java.sql.Connection writeConn, UUID uuid, Home home) throws SQLException {
+      String sql = "INSERT INTO homes (uuid, slot, world, x, y, z, yaw, pitch) VALUES (?, ?, ?, ?, ?, ?, ?, ?) ON CONFLICT(uuid, slot) DO UPDATE SET world = excluded.world, x = excluded.x, y = excluded.y, z = excluded.z, yaw = excluded.yaw, pitch = excluded.pitch";
+
+      try (PreparedStatement statement = writeConn.prepareStatement(sql)) {
+         statement.setString(1, uuid.toString());
+         statement.setInt(2, home.getSlot());
+         statement.setString(3, home.getWorld());
+         statement.setDouble(4, home.getX());
+         statement.setDouble(5, home.getY());
+         statement.setDouble(6, home.getZ());
+         statement.setFloat(7, home.getYaw());
+         statement.setFloat(8, home.getPitch());
+         statement.executeUpdate();
+      }
    }
 
    public void deleteHome(UUID uuid, int slot) {
-      this.syncWrite("deleteHome:" + uuid + ":" + slot, writeConn -> {
-         String sql = "DELETE FROM homes WHERE uuid = ? AND slot = ?";
+      removeHomes(uuid, slot);
+   }
 
-         try (PreparedStatement statement = writeConn.prepareStatement(sql)) {
-            statement.setString(1, uuid.toString());
-            statement.setInt(2, slot);
-            statement.executeUpdate();
-         }
-      });
+   /** A null slot is reserved for the confirmed admin clear command. */
+   public int removeHomes(UUID uuid, Integer slot) {
+      int[] removed = {0};
+      confirmedWrite("deleteHome:" + uuid + ":" + slot, db -> removed[0] = remove(db, uuid, slot));
+      return removed[0];
+   }
+
+   static int remove(java.sql.Connection db, UUID uuid, Integer slot) throws SQLException {
+      String sql = "DELETE FROM homes WHERE uuid = ?" + (slot == null ? "" : " AND slot = ?");
+      try (PreparedStatement statement = db.prepareStatement(sql)) {
+         statement.setString(1, uuid.toString());
+         if (slot != null) statement.setInt(2, slot);
+         return statement.executeUpdate();
+      }
    }
 }

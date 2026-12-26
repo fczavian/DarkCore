@@ -63,7 +63,7 @@ public final class YamlSaver {
       }
    }
 
-   private void flushFromMainThread() {
+   private synchronized void flushFromMainThread() {
       this.scheduled = null;
       if (this.pending.getAndSet(false)) {
          String data = this.serialize();
@@ -73,7 +73,14 @@ public final class YamlSaver {
       }
    }
 
-   public void saveNow() {
+   /** Ordered with normal saves. Nothing may pay out until this snapshot was written. */
+   public synchronized java.util.concurrent.CompletableFuture<Boolean> checkpoint() {
+      String data = closed ? null : serialize();
+      if (data == null) return java.util.concurrent.CompletableFuture.completedFuture(false);
+      return java.util.concurrent.CompletableFuture.supplyAsync(() -> write(data), io);
+   }
+
+   public synchronized void saveNow() {
       this.pending.set(false);
       String data = this.serialize();
       if (data != null) {
@@ -114,7 +121,7 @@ public final class YamlSaver {
       return DarkGuards.serialize(this.beforeSave, this.yaml, this.name);
    }
 
-   private void write(String data) {
+   private boolean write(String data) {
       try {
          File parent = this.file.getParentFile();
          if (parent != null && !parent.exists()) {
@@ -129,8 +136,10 @@ public final class YamlSaver {
          } catch (AtomicMoveNotSupportedException var5) {
             Files.move(tmp.toPath(), this.file.toPath(), StandardCopyOption.REPLACE_EXISTING);
          }
+         return true;
       } catch (IOException var6) {
          this.plugin.getLogger().log(Level.SEVERE, "[" + this.name + "] failed to save " + this.file.getName(), (Throwable)var6);
+         return false;
       }
    }
 }

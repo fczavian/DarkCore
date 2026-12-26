@@ -9,6 +9,7 @@ import java.util.Map.Entry;
 import me.better.darkcore.shop.util.GzipItemCodec;
 import me.better.darkcore.util.ColorUtil;
 import org.bukkit.Material;
+import io.papermc.paper.datacomponent.DataComponentTypes;
 import org.bukkit.NamespacedKey;
 import org.bukkit.enchantments.Enchantment;
 import org.bukkit.inventory.ItemFlag;
@@ -92,6 +93,16 @@ public class ShopItem {
    }
 
    public ItemStack toGivableItem(int amount) {
+      ItemStack item = buildItem(amount);
+      // Reset only presentation components to their vanilla defaults.
+      item.resetData(DataComponentTypes.CUSTOM_NAME);
+      item.resetData(DataComponentTypes.ITEM_NAME);
+      item.resetData(DataComponentTypes.LORE);
+      item.resetData(DataComponentTypes.TOOLTIP_DISPLAY);
+      return item;
+   }
+
+   private ItemStack buildItem(int amount) {
       ItemStack decoded = GzipItemCodec.decode(this.serializedItem);
       if (decoded != null) {
          ItemStack clone = decoded.clone();
@@ -114,7 +125,7 @@ public class ShopItem {
    }
 
    public ItemStack toDisplayItem() {
-      return this.toGivableItem(this.quantity);
+      return buildItem(this.quantity);
    }
 
    private void applyEnchantsAndLore(ItemStack stack, ItemMeta meta) {

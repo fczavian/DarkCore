@@ -1,5 +1,7 @@
 package me.better.darkcore.rtp.queue;
 
+import me.better.darkcore.protection.LandAccess;
+
 import io.papermc.paper.threadedregions.scheduler.ScheduledTask;
 import java.util.Collections;
 import java.util.Iterator;
@@ -17,7 +19,32 @@ import org.bukkit.entity.Player;
 import org.bukkit.potion.PotionEffect;
 import org.bukkit.potion.PotionEffectType;
 
-public class RtpQueueService {
+public class RtpQueueService implements org.bukkit.event.Listener {
+   private volatile boolean stopped;
+   private final Map<UUID, ReturnTrip> returns = new ConcurrentHashMap<>();
+   private record ReturnTrip(Location arrival, Location origin) {}
+
+   @org.bukkit.event.EventHandler
+   public void onJoin(org.bukkit.event.player.PlayerJoinEvent event) {
+      var player = event.getPlayer();
+      player.getScheduler().runDelayed(rtpModule.getPlugin(), task -> restore(player), null, 10L);
+   }
+
+   private void restore(Player player) {
+      var id = player.getUniqueId();
+      var trip = returns.get(id);
+      if (trip == null || stopped || !player.isOnline()) return;
+      if (!player.getWorld().equals(trip.arrival().getWorld()) || player.getLocation().distanceSquared(trip.arrival()) >= 16) {
+         returns.remove(id, trip);
+         return;
+      }
+      me.better.darkcore.protection.SafeTravel.teleport(rtpModule.getPlugin(), player, trip.origin())
+         .thenAccept(ok -> {
+            if (ok) returns.remove(id, trip);
+            else rtpModule.getPlugin().getLogger().warning("Check failed RTP return for " + id);
+         });
+   }
+
    private final RtpModule rtpModule;
    private final RtpQueueModule queueModule;
    private final Map<UUID, Long> queue = Collections.synchronizedMap(new LinkedHashMap<>());
@@ -30,10 +57,14 @@ public class RtpQueueService {
    }
 
    public void start() {
+      Bukkit.getPluginManager().registerEvents(this, rtpModule.getPlugin());
       this.tickTask = FoliaTasks.globalTimer(this.rtpModule.getPlugin(), this::tick, 20L, 20L);
    }
 
    public void stop() {
+      stopped = true;
+      org.bukkit.event.HandlerList.unregisterAll(this);
+      if (!returns.isEmpty()) rtpModule.getPlugin().getLogger().warning("RTP returns pending at shutdown: " + returns.keySet());
       if (this.tickTask != null) {
          this.tickTask.cancel();
          this.tickTask = null;
@@ -52,6 +83,7 @@ public class RtpQueueService {
    }
 
    public void join(Player player) {
+      if (!eligible(player)) return;
       UUID uuid = player.getUniqueId();
       if (this.inMatch.contains(uuid)) {
          player.sendMessage(this.queueModule.getConfig().getMessage("already-in-match"));
@@ -98,12 +130,16 @@ public class RtpQueueService {
    }
 
    private void tryMatch() {
-      while (this.queue.size() >= 2) {
-         Iterator<UUID> iterator = this.queue.keySet().iterator();
-         UUID firstUuid = iterator.next();
-         iterator.remove();
-         UUID secondUuid = iterator.next();
-         iterator.remove();
+      while (!stopped) {
+         UUID firstUuid, secondUuid;
+         synchronized (queue) {
+            if (queue.size() < 2) return;
+            Iterator<UUID> iterator = this.queue.keySet().iterator();
+            firstUuid = iterator.next();
+            iterator.remove();
+            secondUuid = iterator.next();
+            iterator.remove();
+         }
          Player first = Bukkit.getPlayer(firstUuid);
          Player second = Bukkit.getPlayer(secondUuid);
          if (first != null && second != null) {
@@ -145,7 +181,9 @@ public class RtpQueueService {
                location -> {
                   this.inMatch.remove(player.getUniqueId());
                   if (location != null && player.isOnline()) {
-                     FoliaTasks.entity(this.rtpModule.getPlugin(), player, () -> player.teleportAsync(location));
+                     FoliaTasks.entity(this.rtpModule.getPlugin(), player, () -> {
+                        if (eligible(player) && LandAccess.allows(player, location, LandAccess.Action.RANDOM)) me.better.darkcore.protection.SafeTravel.teleport(rtpModule.getPlugin(), player, location, LandAccess.Action.RANDOM);
+                     });
                   } else {
                      if (player.isOnline()) {
                         player.sendMessage(this.queueModule.getConfig().getMessage("match-failed"));
@@ -191,7 +229,8 @@ public class RtpQueueService {
 
       for (Player player : new Player[]{first, second}) {
          this.inMatch.remove(player.getUniqueId());
-         if (requeue) {
+         if (!player.isOnline() || stopped) continue;
+         if (requeue && !returns.containsKey(player.getUniqueId())) {
             player.sendMessage(this.queueModule.getConfig().getMessage("match-failed-requeue"));
             this.queue.put(player.getUniqueId(), System.currentTimeMillis());
          } else {
@@ -200,12 +239,64 @@ public class RtpQueueService {
       }
    }
 
+   private boolean eligible(Player p) {
+      return !stopped && !returns.containsKey(p.getUniqueId()) && p.hasPermission("darkcore.rtp.queue.use") && LandAccess.active(p);
+   }
+
+   private java.util.concurrent.CompletableFuture<Location> move(Player player, Location target) {
+      var result = new java.util.concurrent.CompletableFuture<Location>();
+      Runnable fail = () -> result.complete(null);
+      if (player.getScheduler().run(rtpModule.getPlugin(), task -> {
+         try {
+            if (!eligible(player) || !isInMatch(player.getUniqueId())
+               || !LandAccess.allows(player, target, LandAccess.Action.MATCH)) {
+               fail.run();
+               return;
+            }
+            Location origin = player.getLocation();
+            me.better.darkcore.protection.SafeTravel.teleport(rtpModule.getPlugin(), player, target, LandAccess.Action.MATCH).whenComplete((ok, error) ->
+               result.complete(error == null && Boolean.TRUE.equals(ok) ? origin : null));
+         } catch (RuntimeException failure) {
+            fail.run();
+         }
+      }, fail) == null) fail.run();
+      return result;
+   }
+
+   private boolean safe(Location at) {
+      return Bukkit.isOwnedByCurrentRegion(at) && at.isChunkLoaded() && at.getWorld().getWorldBorder().isInside(at)
+         && at.getBlock().getType().isAir() && at.clone().add(0,1,0).getBlock().getType().isAir()
+         && at.clone().subtract(0,1,0).getBlock().getType().isSolid()
+         && !rtpModule.getConfig().getBlockedBlocks().contains(at.clone().subtract(0,1,0).getBlock().getType())
+         && LandAccess.allows(null, at, LandAccess.Action.RANDOM);
+   }
+
    private void teleportMatch(Player first, Player second, Location center) {
+      var a = center.clone().add(2,0,0);
+      var b = center.clone().subtract(2,0,0);
+      Bukkit.getRegionScheduler().execute(rtpModule.getPlugin(), center, () -> {
+         if (!safe(a) || !safe(b)) {
+            failMatch(first, second);
+            return;
+         }
+         move(first, a).thenAccept(origin -> {
+            if (origin == null) {
+               failMatch(first, second);
+               return;
+            }
+            move(second, b).thenAccept(other -> {
+               if (other == null) {
+                  returns.put(first.getUniqueId(), new ReturnTrip(a, origin));
+                  FoliaTasks.entity(rtpModule.getPlugin(), first, () -> restore(first));
+                  failMatch(first, second);
+               } else startCountdown(first, second);
+            });
+         });
+      });
+   }
+
+   private void startCountdown(Player first, Player second) {
       if (first.isOnline() && second.isOnline()) {
-         Location firstLocation = center.clone().add(1.5, 0.0, 0.0);
-         Location secondLocation = center.clone().add(-1.5, 0.0, 0.0);
-         FoliaTasks.entity(this.rtpModule.getPlugin(), first, () -> first.teleportAsync(firstLocation));
-         FoliaTasks.entity(this.rtpModule.getPlugin(), second, () -> second.teleportAsync(secondLocation));
          long levitationTicks = this.queueModule.getConfig().getLevitationTicks();
          int amplifier = this.queueModule.getConfig().getLevitationAmplifier();
          if (levitationTicks > 0L) {

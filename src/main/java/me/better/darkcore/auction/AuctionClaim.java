@@ -59,6 +59,7 @@ public class AuctionClaim {
 
    public static enum PayoutState {
       PENDING,
+      PAYING,
       CLAIMED;
    }
 

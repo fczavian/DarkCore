@@ -73,6 +73,7 @@ public class ShopModule implements HuntModule {
       this.setExecutor("shop", shopCommand);
       this.setExecutor("sellgui", shopCommand);
       this.setExecutor("sellall", shopCommand);
+      this.setExecutor("sellhand", shopCommand);
    }
 
    private void ensureResource(String relativePath) {

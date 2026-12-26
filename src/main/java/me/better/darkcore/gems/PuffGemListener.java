@@ -1,5 +1,7 @@
 package me.better.darkcore.gems;
 
+import me.better.darkcore.protection.LandAccess;
+
 import java.util.Map;
 import me.better.darkcore.combat.CombatModule;
 import me.better.darkcore.util.DarkGuards;
@@ -33,6 +35,12 @@ final class PuffGemListener implements Listener {
       }
       Player player = event.getPlayer();
       if (!this.module.isPuffGem(player.getInventory().getItemInMainHand())) {
+         return;
+      }
+      if (event.useItemInHand() == org.bukkit.event.Event.Result.DENY
+         || !LandAccess.allows(player, player.getLocation(), LandAccess.Action.INTERACT) || action == Action.RIGHT_CLICK_BLOCK && (event.isCancelled()
+         || !LandAccess.allows(player, event.getClickedBlock().getLocation(), LandAccess.Action.INTERACT))) {
+         event.setCancelled(true);
          return;
       }
       // Never let the gem act as a normal item (dyeing signs/sheep etc.).

@@ -31,7 +31,7 @@ public class AuctionService {
          return AuctionService.SellResult.CREATIVE_MODE;
       } else if (item == null || item.getType().isAir()) {
          return AuctionService.SellResult.NO_ITEM;
-      } else if (price < this.config.getMinPrice() || price > this.config.getMaxPrice()) {
+      } else if (!Double.isFinite(price) || price < this.config.getMinPrice() || price > this.config.getMaxPrice()) {
          return AuctionService.SellResult.INVALID_PRICE;
       } else if (this.blacklist.isBlacklisted(item)) {
          return AuctionService.SellResult.BLACKLISTED;
@@ -51,7 +51,7 @@ public class AuctionService {
                }
             }
 
-            String itemData = ItemSerializer.serialize(item.clone());
+            String itemData = ItemSerializer.reward(item.clone());
             long now = System.currentTimeMillis();
             this.storage.insertListing(seller.getUniqueId(), seller.getName(), itemData, price, now, now + this.config.getExpiryMillis());
             return AuctionService.SellResult.SUCCESS;
@@ -72,29 +72,26 @@ public class AuctionService {
    }
 
    public AuctionService.BuyResult buy(Player buyer, AuctionListing listing) {
-      if (listing != null && !listing.isSold()) {
+      if (listing != null && !listing.isSold() && !listing.isExpired()) {
+         ItemStack item = ItemSerializer.deserialize(listing.getItemData());
+         double payout = listing.getPrice() * (1 - config.getTaxPercent() / 100.0);
+         if (!Double.isFinite(payout) || payout < 0 || payout > listing.getPrice() || item == null
+            || item.getType().isAir() || item.getAmount() > item.getMaxStackSize()) return BuyResult.NOT_FOUND;
          if (listing.getSellerUuid().equals(buyer.getUniqueId())) {
             return AuctionService.BuyResult.OWN_LISTING;
          } else if (!EconomyHook.has(buyer, listing.getPrice())) {
             return AuctionService.BuyResult.INSUFFICIENT_FUNDS;
          } else if (!EconomyHook.withdraw(buyer, listing.getPrice())) {
             return AuctionService.BuyResult.INSUFFICIENT_FUNDS;
-         } else if (!this.storage.markSold(listing.getId())) {
-            EconomyHook.deposit(buyer, listing.getPrice());
-            return AuctionService.BuyResult.NOT_FOUND;
          } else {
-            double tax = listing.getPrice() * (this.config.getTaxPercent() / 100.0);
-            double payout = listing.getPrice() - tax;
-            this.storage.insertMoneyClaim(listing.getSellerUuid(), payout, this.config.getClaimReason("SOLD"), System.currentTimeMillis());
-            Player sellerOnline = Bukkit.getPlayer(listing.getSellerUuid());
-            ItemStack item = ItemSerializer.deserialize(listing.getItemData());
-            AuctionService.BuyResult result = AuctionService.BuyResult.SUCCESS;
-            if (buyer.getInventory().firstEmpty() == -1) {
-               this.storage.insertItemClaim(buyer.getUniqueId(), listing.getItemData(), this.config.getClaimReason("SOLD"), System.currentTimeMillis());
-               result = AuctionService.BuyResult.ITEM_SAVED_TO_CLAIMS;
-            } else {
-               buyer.getInventory().addItem(new ItemStack[]{item});
+            AuctionClaim receipt = storage.purchase(listing, buyer.getUniqueId(), payout, config.getClaimReason("SOLD"));
+            if (receipt == null) {
+               if (!EconomyHook.deposit(buyer, listing.getPrice()))
+                  storage.insertMoneyClaim(buyer.getUniqueId(), listing.getPrice(), "Refund", System.currentTimeMillis());
+               return BuyResult.NOT_FOUND;
             }
+            Player sellerOnline = Bukkit.getPlayer(listing.getSellerUuid());
+            BuyResult result = claim(buyer, receipt) == ClaimResult.ITEM_SUCCESS ? BuyResult.SUCCESS : BuyResult.ITEM_SAVED_TO_CLAIMS;
 
             if (sellerOnline != null) {
                String itemName = item.getItemMeta() != null && item.getItemMeta().hasDisplayName()
@@ -142,23 +139,25 @@ public class AuctionService {
    }
 
    public AuctionService.ClaimResult claim(Player player, AuctionClaim claim) {
-      if (claim == null) {
-         return AuctionService.ClaimResult.NOT_FOUND;
-      } else if (claim.getType() == AuctionClaim.Type.MONEY) {
-         if (!this.storage.markClaimed(claim.getId())) {
-            return AuctionService.ClaimResult.NOT_FOUND;
-         } else {
-            EconomyHook.deposit(player, claim.getAmount());
-            return AuctionService.ClaimResult.MONEY_SUCCESS;
-         }
-      } else if (player.getInventory().firstEmpty() == -1) {
-         return AuctionService.ClaimResult.INVENTORY_FULL;
-      } else if (!this.storage.markClaimed(claim.getId())) {
-         return AuctionService.ClaimResult.NOT_FOUND;
-      } else {
-         player.getInventory().addItem(new ItemStack[]{ItemSerializer.deserialize(claim.getItemData())});
-         return AuctionService.ClaimResult.ITEM_SUCCESS;
+      if (claim == null || !player.getUniqueId().equals(claim.getOwnerUuid())) return ClaimResult.NOT_FOUND;
+      boolean money = claim.getType() == AuctionClaim.Type.MONEY;
+      ItemStack item = money ? null : ItemSerializer.deserialize(claim.getItemData());
+      if (!money && (item == null || item.getType().isAir() || item.getAmount() > item.getMaxStackSize()
+         || player.getInventory().firstEmpty() == -1)) return ClaimResult.INVENTORY_FULL;
+      UUID token = UUID.randomUUID();
+      if (!storage.transition(claim, token, true, false)) return ClaimResult.NOT_FOUND;
+      // Exceptions leave PAYING for reconciliation. Only a definite rejection permits retry.
+      boolean delivered;
+      if (money) delivered = EconomyHook.deposit(player, claim.getAmount());
+      else {
+         player.getInventory().setItem(player.getInventory().firstEmpty(), item);
+         delivered = true;
       }
+      if (!storage.transition(claim, token, false, delivered)) {
+         Bukkit.getLogger().severe("Review auction claim " + claim.getId() + " token " + token + " delivered=" + delivered);
+      }
+      if (!delivered) return ClaimResult.NOT_FOUND;
+      return money ? ClaimResult.MONEY_SUCCESS : ClaimResult.ITEM_SUCCESS;
    }
 
    public int claimAll(Player player) {

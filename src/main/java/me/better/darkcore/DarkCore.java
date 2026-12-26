@@ -7,7 +7,6 @@ import me.better.darkcore.chatgames.ChatGamesModule;
 import me.better.darkcore.chats.ChatsModule;
 import me.better.darkcore.clearlag.ClearLagModule;
 import me.better.darkcore.coinflip.CoinflipModule;
-import me.better.darkcore.combat.CombatModule;
 import me.better.darkcore.commands.DarkMCCommand;
 import me.better.darkcore.cosmetics.chatcolor.ChatColorModule;
 import me.better.darkcore.cosmetics.tag.TagModule;
@@ -71,8 +70,7 @@ public class DarkCore extends JavaPlugin {
       this.moduleManager.register(new AutoFarmModule(this));
       this.moduleManager.register(new ClearLagModule(this));
 
-      // PvP
-      this.moduleManager.register(new CombatModule(this));
+      // Keep PvP rewards and abilities independent of combat tagging and logout penalties.
       this.moduleManager.register(new GemsModule(this));
       this.moduleManager.register(new KillStreakModule(this));
       this.moduleManager.register(new KillMessagesModule(this));

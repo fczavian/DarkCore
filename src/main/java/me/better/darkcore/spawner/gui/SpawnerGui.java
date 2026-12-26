@@ -50,6 +50,9 @@ public class SpawnerGui {
          titlePlaceholders.put("%spawner_amount%", String.valueOf(data.getAmount()));
          String title = ColorUtil.color(this.applyPlaceholders(yaml.getString("title", "Spawner"), titlePlaceholders));
          SpawnerGui.Holder holder = new SpawnerGui.Holder();
+         holder.viewer = viewer.getUniqueId();
+         holder.record = data;
+         holder.revision = data.revision();
          holder.locationKey = locationKey;
          holder.page = clampedPage;
          holder.maxPage = maxPage;
@@ -203,6 +206,9 @@ public class SpawnerGui {
    }
 
    public static class Holder implements InventoryHolder {
+      public java.util.UUID viewer;
+      public SpawnerData record;
+      public long revision;
       public String locationKey;
       public int page;
       public int maxPage;

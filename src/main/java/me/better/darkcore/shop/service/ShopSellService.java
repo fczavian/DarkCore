@@ -57,7 +57,10 @@ public class ShopSellService {
 
          for (ItemStack stackx : contents) {
             if (stackx != null && !stackx.getType().isAir()) {
-               if (unpackShulkers && this.isShulkerBox(stackx.getType())) {
+               if (this.isShulkerBox(stackx.getType()) && (stackx.getAmount() != 1
+                  || DarkGuards.sellType(stackx).isAir() || (!unpackShulkers && stackx.hasItemMeta()))) {
+                  toReturn.add(stackx);
+               } else if (unpackShulkers && this.isShulkerBox(stackx.getType())) {
                   candidates.addAll(this.unpackShulker(stackx, toReturn));
                } else {
                   candidates.add(new ShopSellService.SellCandidate(stackx, stackx.getAmount()));
@@ -80,7 +83,7 @@ public class ShopSellService {
                int amount = candidate.amount;
                if (amount > 0) {
                   double unitPrice = this.resolvePrice(DarkGuards.sellType(candidate.stack));
-                  if (unitPrice <= 0.0) {
+                  if (!Double.isFinite(unitPrice) || unitPrice <= 0.0 || DarkGuards.sellType(candidate.stack).isAir()) {
                      toReturn.add(this.withAmount(candidate.stack, amount));
                   } else {
                      if (limit > 0 && soldCount + amount > limit) {
@@ -104,12 +107,17 @@ public class ShopSellService {
                }
             }
 
+            if (soldCount > 0 && !EconomyHook.deposit(player, earnings)) {
+               // Restore original boxes and contents together, before returning any partial stacks.
+               this.returnItems(player, java.util.Arrays.stream(contents).filter(java.util.Objects::nonNull).toList());
+               player.sendMessage(this.module.getMessages().getRaw("shop.sell-failed", Map.of()));
+               return;
+            }
             this.returnItems(player, toReturn);
             if (soldCount == 0) {
                player.sendMessage(this.module.getMessages().getRaw("shop.nothing-to-sell", Map.of()));
                this.module.getConfig().playSellSound(player, "failed");
             } else {
-               EconomyHook.deposit(player, earnings);
                logSale(player, "Sell menu", soldCount, soldSummary, earnings);
                StringBuilder list = new StringBuilder();
 
@@ -152,73 +160,75 @@ public class ShopSellService {
 
    }
 
+   static int saleAmount(int held, int limit, double price) {
+      int count = limit > 0 ? Math.min(held, limit) : held;
+      return count > 0 && price > 0 && Double.isFinite(price * count) ? count : 0;
+   }
+
    public void sellAll(Player player) {
+      sellStacks(player, false);
+   }
+
+   public void sellHand(Player player) {
+      sellStacks(player, true);
+   }
+
+   static int[] saleSlots(boolean handOnly, int heldSlot, int storageSize) {
+      return handOnly ? new int[]{heldSlot} : java.util.stream.IntStream.range(0, storageSize).toArray();
+   }
+
+   private void sellStacks(Player player, boolean handOnly) {
       if (!EconomyHook.isPresent()) {
-         player.sendMessage(this.module.getMessages().getRaw("shop.sell-failed", Map.of()));
-         this.module.getConfig().playSellSound(player, "failed");
-      } else {
-         int limit = this.module.getConfig().getMaxSellPerTransaction();
-         int soldCount = 0;
-         double earnings = 0.0;
-         boolean limitExceeded = false;
-         Map<String, Integer> soldSummary = new LinkedHashMap<>();
-         PlayerInventory inventory = player.getInventory();
-         ItemStack[] storage = inventory.getStorageContents();
-
-         for (int slot = 0; slot < storage.length; slot++) {
-            ItemStack stack = storage[slot];
-            if (stack != null && !stack.getType().isAir() && !stack.hasItemMeta()) {
-               Optional<ShopItem> match = this.module.getRegistry().findSellableByMaterial(stack.getType());
-               if (!match.isEmpty() && !(match.get().getSellPrice() <= 0.0)) {
-                  int amount = stack.getAmount();
-                  if (limit > 0 && soldCount + amount > limit) {
-                     amount = Math.max(0, limit - soldCount);
-                     limitExceeded = true;
-                  }
-
-                  if (amount <= 0) {
-                     break;
-                  }
-
-                  if (amount >= stack.getAmount()) {
-                     inventory.setItem(slot, null);
-                  } else {
-                     ItemStack rest = stack.clone();
-                     rest.setAmount(stack.getAmount() - amount);
-                     inventory.setItem(slot, rest);
-                  }
-
-                  soldCount += amount;
-                  earnings += match.get().getSellPrice() * amount;
-                  soldSummary.merge(this.candidateLabel(stack), amount, Integer::sum);
-               }
-            }
-         }
-
-         if (soldCount == 0) {
-            player.sendMessage(this.module.getMessages().getRaw("shop.nothing-to-sell", Map.of()));
-            this.module.getConfig().playSellSound(player, "failed");
-         } else {
-            EconomyHook.deposit(player, earnings);
-            logSale(player, "/sellall", soldCount, soldSummary, earnings);
-            StringBuilder list = new StringBuilder();
-
-            for (Entry<String, Integer> entry : soldSummary.entrySet()) {
-               if (list.length() > 0) {
-                  list.append("&f, ");
-               }
-
-               list.append("&a").append(entry.getValue()).append("x &f").append(entry.getKey());
-            }
-
-            player.sendMessage(this.module.getMessages().getRaw("shop.items-sold", Map.of("%list%", list.toString(), "%earning%", this.format(earnings))));
-            if (limitExceeded) {
-               player.sendMessage(this.module.getMessages().getRaw("shop.sell-limit-exceeded", Map.of("%limit%", String.valueOf(limit))));
-            }
-
-            this.module.getConfig().playSellSound(player, "success");
-         }
+         player.sendMessage(module.getMessages().getRaw("shop.sell-failed", Map.of()));
+         module.getConfig().playSellSound(player, "failed");
+         return;
       }
+
+      PlayerInventory inventory = player.getInventory();
+      int limit = module.getConfig().getMaxSellPerTransaction();
+      int count = 0;
+      double earnings = 0;
+      boolean limitExceeded = false;
+      Map<Integer, ItemStack> originals = new LinkedHashMap<>();
+      Map<Integer, ItemStack> replacements = new LinkedHashMap<>();
+      Map<String, Integer> summary = new LinkedHashMap<>();
+      int size = handOnly ? 0 : inventory.getStorageContents().length;
+      for (int slot : saleSlots(handOnly, inventory.getHeldItemSlot(), size)) {
+         ItemStack stack = inventory.getItem(slot);
+         if (stack == null || stack.getType().isAir() || stack.hasItemMeta()) continue;
+         double price = module.getRegistry().findSellableByMaterial(stack.getType()).map(ShopItem::getSellPrice).orElse(0.0);
+         int amount = saleAmount(stack.getAmount(), limit, price);
+         if (amount == 0) continue;
+         if (limit > 0) amount = Math.min(amount, limit - count);
+         if (amount < stack.getAmount()) limitExceeded = true;
+         if (amount == 0) break;
+         originals.put(slot, stack.clone());
+         replacements.put(slot, amount == stack.getAmount() ? null : withAmount(stack, stack.getAmount() - amount));
+         summary.merge(candidateLabel(stack), amount, Integer::sum);
+         count += amount;
+         earnings += amount * price;
+      }
+      if (count == 0 || !Double.isFinite(earnings)) {
+         player.sendMessage(module.getMessages().getRaw(count == 0 ? "shop.nothing-to-sell" : "shop.sell-failed", Map.of()));
+         module.getConfig().playSellSound(player, "failed");
+         return;
+      }
+      replacements.forEach(inventory::setItem);
+      if (!EconomyHook.deposit(player, earnings)) {
+         originals.forEach(inventory::setItem);
+         player.sendMessage(module.getMessages().getRaw("shop.sell-failed", Map.of()));
+         module.getConfig().playSellSound(player, "failed");
+         return;
+      }
+      logSale(player, handOnly ? "/sellhand" : "/sellall", count, summary, earnings);
+      var list = new java.util.StringJoiner("&f, ");
+      summary.forEach((label, quantity) -> list.add("&a" + quantity + "x &f" + label));
+      player.sendMessage(module.getMessages().getRaw("shop.items-sold",
+         Map.of("%list%", list.toString(), "%earning%", format(earnings))));
+      if (limitExceeded) {
+         player.sendMessage(module.getMessages().getRaw("shop.sell-limit-exceeded", Map.of("%limit%", String.valueOf(limit))));
+      }
+      module.getConfig().playSellSound(player, "success");
    }
 
    private double resolvePrice(Material material) {

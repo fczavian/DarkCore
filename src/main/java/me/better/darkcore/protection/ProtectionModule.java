@@ -33,6 +33,9 @@ public class ProtectionModule implements HuntModule {
    @Override
    public void enable() {
       this.config = new ModuleConfig(this.plugin, "protection/config.yml");
+      LandAccess.configure(this);
+      this.plugin.getLogger().info(ClaimDiagnostics.summary());
+      this.register(new StorageProtectionListener(this));
       this.loadUniqueJoins();
       this.register(new CreativeProtectionListener(this));
       this.register(new WeaponRegionListener(this));

@@ -26,8 +26,11 @@ public class HomeCommand implements CommandExecutor, TabCompleter {
    }
 
    public boolean onCommand(CommandSender sender, Command command, String label, String[] args) {
-      String var5 = command.getName().toLowerCase();
+      String var5 = command.getName().toLowerCase(java.util.Locale.ROOT);
       switch (var5) {
+         case "adminhome":
+            manage(sender, args);
+            break;
          case "sethome":
             this.handleSetHome(sender, args);
             break;
@@ -41,6 +44,110 @@ public class HomeCommand implements CommandExecutor, TabCompleter {
       return true;
    }
 
+   private static final String ADMIN = "darkcore.homes.admin";
+   private static final List<String> ACTIONS = List.of("list", "tp", "set", "delete", "clear");
+
+   private void usage(CommandSender sender) {
+      sender.sendMessage("/adminhome <player|uuid> [list] | tp <slot> | set <slot> | delete <slot> | clear");
+   }
+
+   private OfflinePlayer resolve(String name) {
+      Player online = Bukkit.getPlayerExact(name);
+      if (online != null) return online;
+      if (name.length() == 36) {
+         try {
+            return Bukkit.getOfflinePlayer(java.util.UUID.fromString(name));
+         } catch (IllegalArgumentException ignored) {
+            return null;
+         }
+      }
+      return Bukkit.getOfflinePlayerIfCached(name);
+   }
+
+   private void manage(CommandSender sender, String[] args) {
+      if (!sender.hasPermission(ADMIN)) {
+         sendNoPermission(sender);
+         return;
+      }
+      if (args.length == 0) {
+         usage(sender);
+         return;
+      }
+      OfflinePlayer target = resolve(args[0]);
+      if (target == null) {
+         sender.sendMessage("Player not found in the server cache. Use their UUID for offline homes.");
+         return;
+      }
+      var id = target.getUniqueId();
+      String name = target.getName() == null ? id.toString() : target.getName();
+      String action = args.length == 1 ? "list" : args[1].toLowerCase(java.util.Locale.ROOT);
+      var storage = module.getStorage();
+      List<Home> homes = storage.getHomes(id);
+      if (action.equals("list") && args.length <= 2) {
+         sender.sendMessage(name + " has " + homes.size() + " saved homes.");
+         for (Home home : homes) sendHomeLine(sender, id.toString(), home);
+         return;
+      }
+      if (!ACTIONS.contains(action) || action.equals("list")) {
+         usage(sender);
+         return;
+      }
+      boolean clear = action.equals("clear");
+      Integer slot = clear || args.length < 3 ? null : parseNumber(args[2]);
+      if (!clear && (slot == null || slot < 1)) {
+         sender.sendMessage("Specify a positive home slot.");
+         return;
+      }
+      if (action.equals("tp")) {
+         if (args.length == 3) teleportToPlayerHome(sender, homes, args[2]);
+         else usage(sender);
+         return;
+      }
+      boolean exists = !clear && homes.stream().anyMatch(h -> h.getSlot() == slot);
+      if (action.equals("set")) {
+         if (!(sender instanceof Player)) {
+            sender.sendMessage("Run set in game at the new home location.");
+            return;
+         }
+         if (!exists && !target.hasPlayedBefore() && !target.isOnline() && homes.isEmpty()) {
+            sender.sendMessage("Unknown player. Cannot create a home for this UUID.");
+            return;
+         }
+         if (slot > module.getConfig().getMaxPages() * 7) {
+            sender.sendMessage("That slot exceeds the home menu capacity.");
+            return;
+         }
+      } else if (clear ? homes.isEmpty() : !exists) {
+         sender.sendMessage(module.getMessages().get("home-not-found"));
+         return;
+      }
+      int expected = clear ? 2 : 3;
+      if (args.length != expected + 1 || !args[expected].equalsIgnoreCase("confirm")) {
+         String cmd = "/adminhome " + id + " " + action + (clear ? "" : " " + slot) + " confirm";
+         String description = clear ? "delete all " + homes.size() + " homes" :
+            (action.equals("set") ? "set home #" + slot + " at your current location" : "delete home #" + slot);
+         sender.sendMessage(Component.text("Confirm for " + name + " to " + description + " with " + cmd, NamedTextColor.YELLOW)
+            .clickEvent(ClickEvent.suggestCommand(cmd)));
+         return;
+      }
+      try {
+         String result;
+         if (action.equals("set")) {
+            Home home = Home.fromLocation(slot, ((Player)sender).getLocation());
+            storage.setHome(id, home);
+            result = "Set home #" + slot + " for " + name + " in " + home.getWorld();
+         } else {
+            int removed = storage.removeHomes(id, slot);
+            result = "Deleted " + removed + " home(s) for " + name + (clear ? "" : " in slot " + slot);
+         }
+         module.getPlugin().getLogger().info("[Homes] " + sender.getName() + " " + result + " (" + id + ")");
+         sender.sendMessage(result);
+      } catch (RuntimeException failure) {
+         module.getPlugin().getLogger().log(java.util.logging.Level.SEVERE, "Home change unconfirmed for " + id, failure);
+         sender.sendMessage("Could not confirm the change. Check the home list and server log before retrying.");
+      }
+   }
+
    private void handleHome(CommandSender sender, String[] args) {
       if (args.length > 0 && args[0].equalsIgnoreCase("reload")) {
          if (!sender.hasPermission("darkcore.homes.admin")) {
@@ -50,25 +157,9 @@ public class HomeCommand implements CommandExecutor, TabCompleter {
             sender.sendMessage(this.module.getMessages().get("home-console-reloaded"));
          }
       } else if (args.length > 0 && args[0].equalsIgnoreCase("viewhome")) {
-         if (!sender.hasPermission("darkcore.homes.admin")) {
-            this.sendNoPermission(sender);
-         } else if (args.length < 2) {
-            sender.sendMessage(this.module.getMessages().get("home-admin-usage"));
-         } else {
-            OfflinePlayer target = Bukkit.getOfflinePlayer(args[1]);
-            List<Home> homes = this.module.getStorage().getHomes(target.getUniqueId());
-            if (homes.isEmpty()) {
-               sender.sendMessage(this.module.getMessages().get("home-player-not-found"));
-            } else if (args.length >= 3) {
-               this.teleportToPlayerHome(sender, target, homes, args[2]);
-            } else {
-               String targetName = target.getName() != null ? target.getName() : args[1];
-
-               for (Home home : homes) {
-                  this.sendHomeLine(sender, targetName, home);
-               }
-            }
-         }
+         if (args.length == 3) manage(sender, new String[]{args[1], "tp", args[2]});
+         else if (args.length == 2) manage(sender, new String[]{args[1]});
+         else sender.sendMessage("/home viewhome <player|uuid> [slot]");
       } else if (sender instanceof Player player) {
          if (!player.hasPermission("darkcore.homes.use")) {
             this.sendNoPermission(sender);
@@ -126,18 +217,20 @@ public class HomeCommand implements CommandExecutor, TabCompleter {
    }
 
    private void sendHomeLine(CommandSender sender, String targetName, Home home) {
-      String coords = "#" + home.getSlot() + " - " + home.getWorld() + " " + (int)home.getX() + ", " + (int)home.getY() + ", " + (int)home.getZ();
+      String coords = "#" + home.getSlot() + " - " + home.getWorld() + " " + (int)Math.floor(home.getX()) + ", " + (int)Math.floor(home.getY()) + ", " + (int)Math.floor(home.getZ());
       if (!(sender instanceof Player)) {
          sender.sendMessage(coords);
       } else {
          Component line = ((TextComponent)Component.text(coords, NamedTextColor.GRAY)
-               .clickEvent(ClickEvent.runCommand("/home viewhome " + targetName + " " + home.getSlot())))
+               .clickEvent(ClickEvent.runCommand("/adminhome " + targetName + " tp " + home.getSlot())))
             .hoverEvent(HoverEvent.showText(Component.text("Click to teleport", NamedTextColor.YELLOW)));
-         sender.sendMessage(line);
+         sender.sendMessage(line.append(Component.text("  [Delete]", NamedTextColor.RED)
+            .clickEvent(ClickEvent.runCommand("/adminhome " + targetName + " delete " + home.getSlot()))
+            .hoverEvent(HoverEvent.showText(Component.text("Review deletion")))));
       }
    }
 
-   private void teleportToPlayerHome(CommandSender sender, OfflinePlayer target, List<Home> homes, String rawNumber) {
+   private void teleportToPlayerHome(CommandSender sender, List<Home> homes, String rawNumber) {
       if (!(sender instanceof Player player)) {
          sender.sendMessage(this.module.getMessages().get("home-console-only-players"));
       } else {
@@ -179,6 +272,22 @@ public class HomeCommand implements CommandExecutor, TabCompleter {
 
    public List<String> onTabComplete(CommandSender sender, Command command, String alias, String[] args) {
       List<String> result = new ArrayList<>();
+      if (command.getName().equalsIgnoreCase("adminhome")) {
+         if (!sender.hasPermission(ADMIN)) return List.of();
+         if (args.length == 1) {
+            for (Player p : Bukkit.getOnlinePlayers()) result.add(p.getName());
+         } else if (args.length == 2) result.addAll(ACTIONS);
+         else if (args.length == 3 && !args[1].equalsIgnoreCase("clear") && !args[1].equalsIgnoreCase("list")) {
+            OfflinePlayer target = resolve(args[0]);
+            if (target != null) {
+               if (args[1].equalsIgnoreCase("set")) {
+                  for (int i = 1, max = module.getConfig().getMaxPages() * 7; i <= max; i++) result.add(String.valueOf(i));
+               } else for (Home h : module.getStorage().getHomes(target.getUniqueId())) result.add(String.valueOf(h.getSlot()));
+            }
+         }
+         if (args.length > 0) result.removeIf(value -> !value.regionMatches(true, 0, args[args.length-1], 0, args[args.length-1].length()));
+         return result;
+      }
       if (command.getName().equalsIgnoreCase("home") && args.length == 1) {
          if (sender.hasPermission("darkcore.homes.admin")) {
             if ("reload".startsWith(args[0].toLowerCase())) {
@@ -204,7 +313,8 @@ public class HomeCommand implements CommandExecutor, TabCompleter {
          && args.length == 3
          && args[0].equalsIgnoreCase("viewhome")
          && sender.hasPermission("darkcore.homes.admin")) {
-         OfflinePlayer target = Bukkit.getOfflinePlayer(args[1]);
+         OfflinePlayer target = resolve(args[1]);
+         if (target == null) return result;
 
          for (Home home : this.module.getStorage().getHomes(target.getUniqueId())) {
             String slot = String.valueOf(home.getSlot());
@@ -221,7 +331,7 @@ public class HomeCommand implements CommandExecutor, TabCompleter {
 
    private void addHomeNumbers(CommandSender sender, List<String> result, String prefix) {
       if (sender instanceof Player player) {
-         for (int i = 0; i < this.module.getConfig().getMaxHomes(player); i++) {
+         for (int i = 1, max = module.getConfig().getMaxHomes(player); i <= max; i++) {
             if (String.valueOf(i).startsWith(prefix)) {
                result.add(String.valueOf(i));
             }

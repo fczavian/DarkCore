@@ -52,7 +52,7 @@ public class RtpZoneService {
          List<String> regions = this.queueModule.getConfig().getZoneRegions();
 
          for (Player player : Bukkit.getOnlinePlayers()) {
-            if (!player.isDead()
+            if (player.hasPermission("darkcore.rtp.queue.use") && !player.isDead()
                && !this.queueModule.getQueueService().isInMatch(player.getUniqueId())
                && WorldGuardHook.isInAnyRegion(player.getLocation(), regions)) {
                inside.add(player);

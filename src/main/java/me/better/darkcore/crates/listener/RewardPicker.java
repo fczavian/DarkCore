@@ -1,5 +1,7 @@
 package me.better.darkcore.crates.listener;
 
+import me.better.darkcore.protection.LandAccess;
+import org.bukkit.Location;
 import java.util.List;
 import java.util.Objects;
 import java.util.UUID;
@@ -26,7 +28,23 @@ public final class RewardPicker implements InventoryHolder {
    private int page;
    private boolean redeemed;
 
-   private RewardPicker(Player var1, CrateDefinition var2) {
+   private final Location source;
+   private final String claim;
+   private final Material material;
+
+   private boolean authorized(CrateModule module, Player player) {
+      if (!LandAccess.active(player)) return false;
+      if (source == null) return player.hasPermission("darkcore.crate.admin");
+      return LandAccess.near(player, source) && source.getBlock().getType() == material
+         && module.getRegistry().getByLocation(CrateModule.locationKey(source.getBlock())).orElse(null) == crate
+         && claim.equals(LandAccess.claimIdentity(source))
+         && LandAccess.allows(player, source, LandAccess.Action.INTERACT);
+   }
+
+   private RewardPicker(Player var1, CrateDefinition var2, Location source, String claim) {
+      this.source = source;
+      this.claim = claim;
+      this.material = source == null ? null : source.getBlock().getType();
       this.owner = var1.getUniqueId();
       this.crate = var2;
       this.key = var2.getKeyName();
@@ -36,10 +54,16 @@ public final class RewardPicker implements InventoryHolder {
    }
 
    public static void open(CrateModule var0, Player var1, CrateDefinition var2) {
+      open(var0, var1, var2, null);
+   }
+
+   public static void open(CrateModule var0, Player var1, CrateDefinition var2, Location source) {
+      String claim = source == null ? "admin" : LandAccess.claimIdentity(source);
+      if (claim == null || !LandAccess.active(var1)) return;
       if (var2.getRewards().isEmpty()) {
          var1.sendMessage(var0.getMessages().get("open-no-rewards"));
       } else if (var2.getKeyName() != null && var0.getKeyCount(var1, var2.getKeyName()) >= 1) {
-         var1.openInventory((new RewardPicker(var1, var2)).inventory);
+         var1.openInventory((new RewardPicker(var1, var2, source, claim)).inventory);
       } else {
          var1.sendMessage("You need one matching crate key.");
       }
@@ -80,6 +104,13 @@ public final class RewardPicker implements InventoryHolder {
          && var2.getClickedInventory() == this.inventory
          && var2.getWhoClicked() instanceof Player var3
          && this.owner.equals(var3.getUniqueId())) {
+         if (!authorized(var1, var3)) {
+            redeemed = true;
+            var3.getScheduler().run(var1.getPlugin(), t -> {
+               if (var3.getOpenInventory().getTopInventory().getHolder() == this) var3.closeInventory();
+            }, null);
+            return;
+         }
          int var9 = var2.getRawSlot();
          if (var9 == 45 && this.page > 0) {
             this.page--;
@@ -94,7 +125,7 @@ public final class RewardPicker implements InventoryHolder {
                && Objects.equals(this.key, this.crate.getKeyName())
                && var5 < this.crate.getRewards().size()
                && this.rewards.get(var5).equals(this.crate.getRewards().get(var5))) {
-               ItemStack var6 = this.inventory.getItem(var9).clone();
+               ItemStack var6 = ItemSerializer.deserialize(this.rewards.get(var5));
                if (!fits(var3, var6)) {
                   var3.sendMessage("Make room in your inventory before choosing a reward.");
                } else if (!var1.consumeKey(var3, this.key)) {

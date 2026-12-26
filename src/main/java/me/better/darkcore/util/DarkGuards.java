@@ -278,30 +278,12 @@ public final class DarkGuards {
       return DRILLING.get();
    }
 
-   public static boolean mayDrill(Location var0, UUID var1) {
-      Player var2 = Bukkit.getPlayer(var1);
-      if (var2 != null && Bukkit.isOwnedByCurrentRegion(var2)) {
-         Block var3 = var0.getBlock();
-         if (var3.getType().isAir()) {
-            return true;
-         } else if (var3.getType().getHardness() < 0.0F) {
-            return false;
-         } else if (var3.getState() instanceof Container var4 && !var3.getType().name().endsWith("SHULKER_BOX") && !var4.getInventory().isEmpty()) {
-            return false;
-         } else {
-            DRILLING.set(true);
-
-            boolean var9;
-            try {
-               var9 = new BlockBreakEvent(var3, var2).callEvent();
-            } finally {
-               DRILLING.set(false);
-            }
-
-            return var9;
-         }
-      } else {
-         return false;
+   public static void drill(Player player, Block block) {
+      DRILLING.set(true);
+      try {
+         player.breakBlock(block);
+      } finally {
+         DRILLING.remove();
       }
    }
 

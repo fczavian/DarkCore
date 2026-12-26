@@ -42,7 +42,7 @@ public class AuctionStorage extends OptimizedStorage {
    }
 
    public void insertListing(UUID sellerUuid, String sellerName, String itemData, double price, long listedTime, long expireTime) {
-      this.syncWrite(
+      this.confirmedWrite(
          "insertListing:" + sellerUuid,
          writeConn -> {
             String sql = "INSERT INTO auction_listings (seller_uuid, seller_name, item_nbt, price, listed_time, expire_time, is_sold) VALUES (?, ?, ?, ?, ?, ?, 0)";
@@ -121,16 +121,45 @@ public class AuctionStorage extends OptimizedStorage {
       }
    }
 
-   public boolean markSold(int id) {
-      String sql = "UPDATE auction_listings SET is_sold = 1 WHERE id = ? AND is_sold = 0";
-      boolean[] changed = new boolean[]{false};
-      this.syncWrite("markSold:" + id, writeConn -> {
-         try (PreparedStatement statement = writeConn.prepareStatement(sql)) {
-            statement.setInt(1, id);
-            changed[0] = statement.executeUpdate() > 0;
-         }
+   public AuctionClaim purchase(AuctionListing listing, UUID buyer, double payout, String reason) {
+      AuctionClaim[] result = {null};
+      confirmedWrite("purchase:" + listing.getId() + ":" + buyer, db -> {
+         result[0] = purchase(db, listing, buyer, payout, reason, System.currentTimeMillis());
       });
-      return changed[0];
+      return result[0];
+   }
+
+   static AuctionClaim purchase(java.sql.Connection db, AuctionListing listing, UUID buyer, double payout,
+                                String reason, long now) throws SQLException {
+      try (var sale = db.prepareStatement("UPDATE auction_listings SET is_sold=1 WHERE id=? AND is_sold=0 "
+            + "AND expire_time>? AND seller_uuid=? AND price=? AND item_nbt=?")) {
+         sale.setInt(1, listing.getId());
+         sale.setLong(2, now);
+         sale.setString(3, listing.getSellerUuid().toString());
+         sale.setDouble(4, listing.getPrice());
+         sale.setString(5, listing.getItemData());
+         if (sale.executeUpdate() != 1) return null;
+      }
+      try (var insert = db.prepareStatement("INSERT INTO auction_claims(owner_uuid,type,item_nbt,amount,reason,created_at) "
+            + "VALUES(?,?,?,?,?,?)")) {
+         insert.setString(1, listing.getSellerUuid().toString());
+         insert.setString(2, "MONEY");
+         insert.setString(3, null);
+         insert.setDouble(4, payout);
+         insert.setString(5, reason);
+         insert.setLong(6, now);
+         insert.executeUpdate();
+         insert.setString(1, buyer.toString());
+         insert.setString(2, "ITEM");
+         insert.setString(3, listing.getItemData());
+         insert.setDouble(4, 0);
+         insert.executeUpdate();
+      }
+      try (var query = db.createStatement(); var row = query.executeQuery("SELECT last_insert_rowid()")) {
+         if (!row.next()) throw new SQLException("Missing buyer claim");
+         return new AuctionClaim(row.getInt(1), buyer, AuctionClaim.Type.ITEM, listing.getItemData(),
+            0, reason, now, AuctionClaim.PayoutState.PENDING);
+      }
    }
 
    public boolean deleteListingIfUnsold(int id) {
@@ -230,17 +259,23 @@ public class AuctionStorage extends OptimizedStorage {
       return claims;
    }
 
-   public boolean markClaimed(int id) {
-      String sql = "UPDATE auction_claims SET payout_state = 'CLAIMED', payout_updated_at = ? WHERE id = ? AND payout_state = 'PENDING'";
-      boolean[] result = new boolean[]{false};
-      this.syncWrite("markClaimed:" + id, writeConn -> {
-         try (PreparedStatement statement = writeConn.prepareStatement(sql)) {
-            statement.setLong(1, System.currentTimeMillis());
-            statement.setInt(2, id);
-            result[0] = statement.executeUpdate() > 0;
+   public boolean transition(AuctionClaim claim, UUID token, boolean reserve, boolean delivered) {
+      String sql = "UPDATE auction_claims SET payout_state=?, payout_token=?, payout_updated_at=? "
+         + "WHERE id=? AND owner_uuid=? AND payout_state=?"+ (reserve ? "" : " AND payout_token=?");
+      boolean[] changed = {false};
+      this.confirmedWrite("claim:" + claim.getId(), connection -> {
+         try (PreparedStatement statement = connection.prepareStatement(sql)) {
+            statement.setString(1, reserve ? "PAYING" : delivered ? "CLAIMED" : "PENDING");
+            statement.setString(2, reserve ? token.toString() : null);
+            statement.setLong(3, System.currentTimeMillis());
+            statement.setInt(4, claim.getId());
+            statement.setString(5, claim.getOwnerUuid().toString());
+            statement.setString(6, reserve ? "PENDING" : "PAYING");
+            if (!reserve) statement.setString(7, token.toString());
+            changed[0] = statement.executeUpdate() == 1;
          }
       });
-      return result[0];
+      return changed[0];
    }
 
    private AuctionClaim readClaim(ResultSet rs) throws SQLException {

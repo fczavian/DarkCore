@@ -77,7 +77,11 @@ public class HomeTeleportService {
    }
 
    private void doTeleport(Player player, Location destination) {
-      player.teleportAsync(destination).thenAccept(success -> {
+      me.better.darkcore.protection.SafeTravel.teleport(module.getPlugin(), player, destination).thenAccept(success -> {
+         if (!Boolean.TRUE.equals(success)) {
+            player.getScheduler().run(module.getPlugin(), task -> player.sendMessage("Home unavailable or unsafe."), null);
+            return;
+         }
          if (success) {
             player.getScheduler().run(this.module.getPlugin(), task -> {
                player.sendMessage(this.module.getMessages().get("home-teleported"));

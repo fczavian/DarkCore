@@ -86,19 +86,26 @@ public class RtpConfig {
       return this.config.yaml().getString("prefix", "");
    }
 
+   public String messageOrDefault(String key, String fallback) {
+      return ColorUtil.color(getPrefix() + " " + config.yaml().getString("messages." + key, fallback));
+   }
+
    public String getMessage(String key) {
       return this.getMessage(key, Map.of());
    }
 
    public String getMessage(String key, Map<String, String> placeholders) {
       String raw = this.config.yaml().getString("messages." + key, key);
-      String result = this.getPrefix() + " " + raw;
+      return ColorUtil.color(substitute(this.getPrefix() + " " + raw, placeholders));
+   }
+
+   static String substitute(String result, Map<String, String> placeholders) {
 
       for (Entry<String, String> entry : placeholders.entrySet()) {
          result = result.replace(entry.getKey(), entry.getValue());
       }
 
-      return ColorUtil.color(result);
+      return result;
    }
 
    public void reload() {
