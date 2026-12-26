@@ -212,6 +212,7 @@ public class SpawnerGui {
       public String locationKey;
       public int page;
       public int maxPage;
+      public boolean replacing;
       public final Map<Integer, Integer> slotToStorageIndex = new HashMap<>();
       public int sellAllSlot = -1;
       public int refreshSlot = -1;

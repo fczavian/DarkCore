@@ -11,6 +11,7 @@ import java.sql.Statement;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.UUID;
+import java.util.concurrent.CompletableFuture;
 import java.util.logging.Level;
 import me.better.darkcore.util.DatabaseFolder;
 import me.better.darkcore.util.async.OptimizedStorage;
@@ -72,7 +73,24 @@ public class PunishmentStorage extends OptimizedStorage {
    }
 
    public void addPunishment(UUID uuid, String name, String type, String reason, String staff, long expiresAt) {
-      this.syncWrite("addPunishment:" + uuid + ":" + type, writeConn -> {
+      this.syncWrite("addPunishment:" + uuid + ":" + type, insertPunishment(uuid, name, type, reason, staff, expiresAt));
+   }
+
+   public CompletableFuture<Void> recordBan(UUID uuid, String name, String reason, String staff, long expiresAt) {
+      var insert = insertPunishment(uuid, name, BAN, reason, staff, expiresAt);
+      return this.transaction("recordBan:" + uuid, connection -> {
+         // Minecraft replaces a profile's previous ban. Keep its history without reactivating it on expiry.
+         try (var statement = connection.prepareStatement("UPDATE punishments SET active=0 WHERE uuid=? AND type='BAN' AND active=1")) {
+            statement.setString(1, uuid.toString());
+            statement.executeUpdate();
+         }
+         insert.execute(connection);
+      });
+   }
+
+   private static WriteOperation insertPunishment(UUID uuid, String name, String type, String reason, String staff, long expiresAt) {
+      long now = System.currentTimeMillis();
+      return writeConn -> {
          String sql = "INSERT INTO punishments (uuid, name, type, reason, staff, created_at, expires_at, active) VALUES (?, ?, ?, ?, ?, ?, ?, 1)";
 
          try (PreparedStatement statement = writeConn.prepareStatement(sql)) {
@@ -81,11 +99,11 @@ public class PunishmentStorage extends OptimizedStorage {
             statement.setString(3, type);
             statement.setString(4, reason);
             statement.setString(5, staff);
-            statement.setLong(6, System.currentTimeMillis());
+            statement.setLong(6, now);
             statement.setLong(7, expiresAt);
             statement.executeUpdate();
          }
-      });
+      };
    }
 
    public void addKick(UUID uuid, String name, String reason, String staff) {

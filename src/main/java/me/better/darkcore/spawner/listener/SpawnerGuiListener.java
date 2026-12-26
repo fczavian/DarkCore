@@ -33,6 +33,14 @@ public class SpawnerGuiListener implements Listener {
          && (!(event.getPlayer() instanceof Player p) || !valid(p, h))) event.setCancelled(true);
    }
 
+   @EventHandler
+   public void onClose(InventoryCloseEvent event) {
+      if (event.getInventory().getHolder() instanceof SpawnerGui.Holder h && !h.replacing
+         && event.getPlayer() instanceof Player player && player.getUniqueId().equals(h.viewer)) {
+         module.getConfig().getSound("spawner-close").play(player);
+      }
+   }
+
    private boolean valid(Player player, SpawnerGui.Holder h) {
       return module.getStorage() == storage && player.getUniqueId().equals(h.viewer)
          && storage.get(h.locationKey) == h.record && SpawnerAccess.allowed(module, player, h.record, Action.STORAGE);
@@ -61,6 +69,7 @@ public class SpawnerGuiListener implements Listener {
       }
       if (slot == h.previousSlot || slot == h.nextSlot || slot == h.refreshSlot || h.revision != data.revision()) {
          int offset = slot == h.previousSlot ? -1 : slot == h.nextSlot ? 1 : 0;
+         module.getConfig().getSound(offset < 0 ? "previous-page" : offset > 0 ? "next-page" : "refresh").play(p);
          reopen(p, h, h.page + offset);
          return;
       }
@@ -115,8 +124,17 @@ public class SpawnerGuiListener implements Listener {
    }
 
    private void reopen(Player p, SpawnerGui.Holder h, int page) {
-      if (valid(p, h)) p.openInventory(module.getGui().build(p, h.locationKey, page));
-      else p.closeInventory();
+      if (!valid(p, h)) {
+         p.closeInventory();
+         return;
+      }
+      // Rebuilding this menu fires a close event for its old inventory.
+      h.replacing = true;
+      try {
+         p.openInventory(module.getGui().build(p, h.locationKey, page));
+      } finally {
+         h.replacing = false;
+      }
    }
 
    private void collect(Player player, SpawnerData data, Integer index) {
@@ -133,8 +151,12 @@ public class SpawnerGuiListener implements Listener {
             else stack.setAmount(left);
          }
       }
-      if (transferred == 0) player.sendMessage(module.getConfig().getMessage(items.isEmpty() ? "nothing-to-drop" : "inventory-full"));
-      else module.getConfig().getSound("collect-items").play(player);
+      if (transferred == 0) {
+         player.sendMessage(module.getConfig().getMessage(items.isEmpty() ? "nothing-to-drop" : "inventory-full"));
+         module.getConfig().getSound("error").play(player);
+      } else {
+         module.getConfig().getSound(index == null ? "drop-items" : "collect-items").play(player);
+      }
    }
 
    private void sell(Player player, SpawnerData data) {
@@ -150,6 +172,7 @@ public class SpawnerGuiListener implements Listener {
       }
       if (!Double.isFinite(total) || total <= 0 || !EconomyHook.deposit(player, total)) {
          player.sendMessage(module.getConfig().getMessage("sell-failed"));
+         module.getConfig().getSound("error").play(player);
          return;
       }
       synchronized (SpawnerData.class) {
@@ -161,7 +184,10 @@ public class SpawnerGuiListener implements Listener {
 
    private void collectExp(Player player, SpawnerData data) {
       int amount = data.getExp();
-      if (amount <= 0) return;
+      if (amount <= 0) {
+         module.getConfig().getSound("error").play(player);
+         return;
+      }
       player.giveExp(amount, true); // Let the server apply Mending and award the remaining XP.
       data.setExp(0);
       player.sendMessage(module.getConfig().getMessage("collected-exp", Map.of("%exp%", String.valueOf(amount))));
