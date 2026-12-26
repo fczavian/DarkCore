@@ -22,14 +22,32 @@ public class HomeCommand implements CommandExecutor, TabCompleter, org.bukkit.ev
    private final HomePlayerIndex players = new HomePlayerIndex();
 
    public void loadPlayers() {
-      for (OfflinePlayer p : Bukkit.getOfflinePlayers()) players.remember(p.getUniqueId(), p.getName());
-      for (Player p : Bukkit.getOnlinePlayers()) players.remember(p.getUniqueId(), p.getName());
+      var saved = module.getStorage().knownPlayers();
+      var names = new java.util.HashMap<>(saved);
+      var cache = java.nio.file.Path.of("usercache.json");
+      if (java.nio.file.Files.isRegularFile(cache)) {
+         try (var reader = java.nio.file.Files.newBufferedReader(cache)) {
+            HomePlayerIndex.importCache(reader, names);
+         } catch (java.io.IOException | RuntimeException ex) {
+            module.getPlugin().getLogger().warning("Cannot import usercache.json: " + ex.getMessage());
+         }
+      }
+      for (OfflinePlayer p : Bukkit.getOfflinePlayers()) {
+         String name = p.getName();
+         if (name != null && !name.isBlank()) names.put(p.getUniqueId(), name);
+      }
+      for (Player p : Bukkit.getOnlinePlayers()) names.put(p.getUniqueId(), p.getName());
+      names.forEach((id, name) -> players.remember(id, name == null ? id.toString() : name));
+      module.getPlugin().getLogger().info("Home directory loaded " + names.size() + " player records");
+      names.entrySet().removeIf(e -> e.getValue() == null || e.getValue().equals(saved.get(e.getKey())));
+      module.getStorage().savePlayers(names);
    }
 
    @org.bukkit.event.EventHandler
    public void joined(org.bukkit.event.player.PlayerJoinEvent event) {
       Player p = event.getPlayer();
       players.remember(p.getUniqueId(), p.getName());
+      module.getStorage().savePlayers(java.util.Map.of(p.getUniqueId(), p.getName()));
    }
 
    private final HomeModule module;
@@ -84,7 +102,21 @@ public class HomeCommand implements CommandExecutor, TabCompleter, org.bukkit.ev
          sender.sendMessage("Home management requires " + ADMIN + ".");
          return;
       }
-      if (args.length == 0) {
+      if (args.length == 0 || args[0].equalsIgnoreCase("--offline")) {
+         Integer page = args.length < 2 ? Integer.valueOf(1) : parseNumber(args[1]);
+         if (page == null || page < 1) { sender.sendMessage("/homeadmin --offline <page>"); return; }
+         var online = new java.util.HashSet<java.util.UUID>();
+         for (Player p : Bukkit.getOnlinePlayers()) online.add(p.getUniqueId());
+         var entries = players.offline(online, page);
+         sender.sendMessage("Offline players • Page " + page + " • Click a player to view homes");
+         if (entries.isEmpty()) sender.sendMessage("No offline players on this page.");
+         for (var entry : entries.subList(0, Math.min(10, entries.size()))) {
+            sender.sendMessage(Component.text(entry.getValue(), NamedTextColor.AQUA)
+               .hoverEvent(HoverEvent.showText(Component.text(entry.getKey().toString())))
+               .clickEvent(ClickEvent.runCommand("/homeadmin " + entry.getKey() + " list")));
+         }
+         if (page > 1) sender.sendMessage(Component.text("[Previous]").clickEvent(ClickEvent.runCommand("/homeadmin --offline " + (page - 1))));
+         if (entries.size() > 10) sender.sendMessage(Component.text("[Next]").clickEvent(ClickEvent.runCommand("/homeadmin --offline " + (page + 1))));
          usage(sender);
          return;
       }

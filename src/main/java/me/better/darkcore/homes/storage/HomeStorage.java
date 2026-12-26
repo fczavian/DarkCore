@@ -31,10 +31,40 @@ public class HomeStorage extends OptimizedStorage {
    @Override
    protected void createTables() throws SQLException {
       try (Statement statement = this.readConnection.createStatement()) {
+         statement.executeUpdate("CREATE TABLE IF NOT EXISTS home_players (uuid TEXT PRIMARY KEY, name TEXT NOT NULL)");
          statement.executeUpdate(
             "CREATE TABLE IF NOT EXISTS homes (\n    uuid  VARCHAR(36) NOT NULL,\n    slot  INTEGER     NOT NULL,\n    world VARCHAR(64) NOT NULL,\n    x     DOUBLE      NOT NULL,\n    y     DOUBLE      NOT NULL,\n    z     DOUBLE      NOT NULL,\n    yaw   FLOAT       NOT NULL,\n    pitch FLOAT       NOT NULL,\n    PRIMARY KEY (uuid, slot)\n)\n"
          );
       }
+   }
+
+   public synchronized java.util.Map<UUID,String> knownPlayers() {
+      var names = new java.util.HashMap<UUID,String>();
+      try (var sql = readConnection.createStatement();
+           var rows = sql.executeQuery("SELECT uuid, NULL FROM homes GROUP BY uuid UNION ALL SELECT uuid, name FROM home_players")) {
+         while (rows.next()) {
+            try { names.put(UUID.fromString(rows.getString(1)), rows.getString(2)); }
+            catch (IllegalArgumentException ignored) { /* Invalid legacy UUID */ }
+         }
+      } catch (SQLException e) {
+         plugin.getLogger().log(Level.WARNING, "Cannot read home player directory", e);
+      }
+      return names;
+   }
+
+   public void savePlayers(java.util.Map<UUID,String> names) {
+      if (names.isEmpty()) return;
+      var snapshot = java.util.Map.copyOf(names);
+      asyncWrite("home player names", db -> {
+         try (var sql = db.prepareStatement("INSERT OR REPLACE INTO home_players(uuid,name) VALUES (?,?)")) {
+            for (var entry : snapshot.entrySet()) {
+               sql.setString(1, entry.getKey().toString());
+               sql.setString(2, entry.getValue());
+               sql.addBatch();
+            }
+            sql.executeBatch();
+         }
+      });
    }
 
    public synchronized List<Home> getHomes(UUID uuid) {
