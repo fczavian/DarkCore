@@ -7,3 +7,6 @@
 #
 # Reload everything:   /darkcore reload
 # Reload one feature:  /darkcore reload <module>
+
+trade:
+  max-items: 12 # Per player, 1-12 stacks

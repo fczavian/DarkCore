@@ -18,6 +18,8 @@ import org.bukkit.event.EventPriority;
 import org.bukkit.event.Listener;
 import org.bukkit.event.inventory.*;
 import org.bukkit.inventory.ItemStack;
+import org.bukkit.inventory.EquipmentSlot;
+import org.bukkit.inventory.meta.Damageable;
 
 public class SpawnerGuiListener implements Listener {
    private final SpawnerModule module;
@@ -193,7 +195,20 @@ public class SpawnerGuiListener implements Listener {
          module.getConfig().getSound("error").play(player);
          return;
       }
-      player.giveExp(amount, true); // Let the server apply Mending and award the remaining XP.
+      int remaining = amount;
+      var inventory = player.getInventory();
+      for (var slot : List.of(EquipmentSlot.HAND, EquipmentSlot.OFF_HAND, EquipmentSlot.HEAD,
+                              EquipmentSlot.CHEST, EquipmentSlot.LEGS, EquipmentSlot.FEET)) {
+         if (remaining == 0) break;
+         ItemStack item = inventory.getItem(slot);
+         if (item == null || !(item.getItemMeta() instanceof Damageable meta) || !meta.hasDamage()) continue;
+         int repaired = (int)Math.min(meta.getDamage(), remaining * 2L);
+         meta.setDamage(meta.getDamage() - repaired);
+         item.setItemMeta(meta);
+         inventory.setItem(slot, item);
+         remaining -= repaired / 2 + repaired % 2;
+      }
+      if (remaining > 0) player.giveExp(remaining, false);
       data.setExp(0);
       player.sendMessage(module.getConfig().getMessage("collected-exp", Map.of("%exp%", String.valueOf(amount))));
       module.getConfig().getSound("collect-exp").play(player);

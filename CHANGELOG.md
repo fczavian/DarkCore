@@ -1,3 +1,11 @@
+## Trade and spawner repairs
+
+- Use /trade while looking at a player within six blocks, or /trade <player>. The recipient can use /trade within 30 seconds to accept. On Folia both players must stay in the same ticking region.
+- Left-click inventory stacks to offer them, then click your offered stacks to remove them. The default limit is 12 stacks per side (trade.max-items in config.yml, 1–12). Permission darkcore.trade defaults to everyone.
+- Click the gold nugget or XP bottle to enter whole money units or XP points on the first sign line. Zero clears the offer. Both players click red concrete to start a five-second countdown. Editing either side clears both confirmations.
+- Closing or leaving cancels the trade. Items remain in place until the final inventory, XP and money checks pass.
+- Spawner XP repairs main hand, offhand and worn armor in that order, even without Mending. Each XP repairs up to two durability on one item. Leftover XP goes to the player.
+
 # DarkCore 1.0.5 • Top countdown and sleeping appearance
 
 - `/top` waits five seconds for everyone, including operators and players with warmup bypass permissions. The existing movement limit applies. The command checks permission again and scans the current column when the countdown ends. Other teleport commands retain their existing delay settings.

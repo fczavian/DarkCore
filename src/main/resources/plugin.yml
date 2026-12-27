@@ -16,6 +16,9 @@ softdepend:
 - WorldGuard
 - PlaceholderAPI
 commands:
+  trade:
+    description: Request or accept a trade
+    permission: darkcore.trade
   darkcore:
     description: Main DarkCore command.
     usage: /darkcore reload [module]
@@ -494,6 +497,8 @@ commands:
     usage: /jaillist
     permission: darkcore.jail
 permissions:
+  darkcore.trade:
+    default: true
   darkcore.jail:
     description: Allows /jail, /unjail and /jaillist.
     default: op

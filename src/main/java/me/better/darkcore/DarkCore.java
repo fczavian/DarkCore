@@ -27,6 +27,7 @@ import me.better.darkcore.rtp.RtpModule;
 import me.better.darkcore.shop.ShopModule;
 import me.better.darkcore.socials.SocialsModule;
 import me.better.darkcore.spawner.SpawnerModule;
+import me.better.darkcore.trade.TradeModule;
 import me.better.darkcore.util.GuiDragGuard;
 import org.bukkit.Bukkit;
 import org.bukkit.plugin.java.JavaPlugin;
@@ -55,6 +56,7 @@ public class DarkCore extends JavaPlugin {
 
       // Economy
       this.moduleManager.register(new AuctionModule(this));
+      this.moduleManager.register(new TradeModule(this));
       this.moduleManager.register(new ShopModule(this));
       this.moduleManager.register(new KitModule(this));
       this.moduleManager.register(new CrateModule(this));
