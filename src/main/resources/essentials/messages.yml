@@ -65,6 +65,11 @@ teleport-delay: '&fTeleporting in &#0BE1FB%time% &fseconds! Do not move!'
 teleport-cancelled: '&fTeleportation cancelled!'
 teleport-success: '&fTeleport successful!'
 teleport-failed: '&fTeleport failed! Please try again!'
+tpa-unavailable: '&cThat player is no longer available.'
+tpa-disabled: '&cThat player has disabled teleport requests.'
+tpa-no-ground: '&cAsk the other player to stand on safe ground with room above them.'
+tpa-restricted: '&cYou cannot teleport to this location.'
+tpa-cancelled: '&cThe server cancelled this teleport.'
 
 # ###########################################################
 

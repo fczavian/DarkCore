@@ -17,14 +17,16 @@ public class TpaGuiListener implements Listener {
       this.module = module;
    }
 
-   @EventHandler
+   @EventHandler(ignoreCancelled = true)
    public void onClick(InventoryClickEvent event) {
       if (event.getInventory().getHolder() instanceof TpaMenuGui.Holder holder) {
          event.setCancelled(true);
          if (event.getWhoClicked() instanceof Player viewer && viewer.getUniqueId().equals(holder.viewerUuid)) {
             int slot = event.getRawSlot();
-            if (slot == 15 || slot == 11) {
-               boolean positive = slot == 15;
+            if (slot < 0 || slot >= event.getInventory().getSize() || slot != holder.positiveSlot && slot != holder.negativeSlot) return;
+            boolean positive = slot == holder.positiveSlot;
+            me.better.darkcore.util.FoliaTasks.entity(module.getPlugin(), viewer, () -> {
+               if (viewer.getOpenInventory().getTopInventory().getHolder() != holder) return;
                viewer.closeInventory();
                Player other = Bukkit.getPlayer(holder.otherUuid);
                if (other != null && (!module.canView(viewer, other) || !module.canView(other, viewer))) {
@@ -37,9 +39,9 @@ public class TpaGuiListener implements Listener {
                      this.handleSendCancel(viewer, other, holder.kind == TpaMenuGui.Kind.TPAHERE, positive);
                      break;
                   case TPACCEPT:
-                     this.handleAcceptDeny(viewer, other, positive);
+                     this.handleAcceptDeny(viewer, other, positive, holder.request);
                }
-            }
+            });
          }
       }
    }
@@ -48,14 +50,14 @@ public class TpaGuiListener implements Listener {
       if (send) {
          if (target != null && target.isOnline()) {
             TeleportService service = this.module.getTeleportService();
-            if (service.hasSentRequestTo(sender.getUniqueId(), target.getUniqueId())) {
+            if (!module.getDataStorage().isAcceptingTeleports(target.getUniqueId())) {
+               sender.sendMessage(module.getMessages().getOrDefault("tpa-disabled", "&cThat player has disabled teleport requests.", Map.of()));
+            } else if (service.hasSentRequestTo(sender.getUniqueId(), target.getUniqueId())) {
                sender.sendMessage(this.module.getMessages().get("tpa-already-sent", Map.of("%player%", target.getName())));
             } else {
                service.addRequest(target, sender, here);
                sender.sendMessage(this.module.getMessages().get(here ? "tpa-here-sent" : "tpa-sent", Map.of("%player%", target.getName())));
-               if (this.module.getDataStorage().isAcceptingTeleports(target.getUniqueId())) {
-                  target.sendMessage(this.module.getMessages().get(here ? "tpa-here-received" : "tpa-received", Map.of("%player%", sender.getName())));
-               }
+               target.sendMessage(this.module.getMessages().get(here ? "tpa-here-received" : "tpa-received", Map.of("%player%", sender.getName())));
             }
          } else {
             sender.sendMessage(this.module.getMessages().get("player-not-found", Map.of("%player%", "?")));
@@ -63,11 +65,10 @@ public class TpaGuiListener implements Listener {
       }
    }
 
-   private void handleAcceptDeny(Player receiver, Player sender, boolean accept) {
+   private void handleAcceptDeny(Player receiver, Player sender, boolean accept, TeleportService.TpaRequest request) {
       TeleportService service = this.module.getTeleportService();
-      TeleportService.TpaRequest request = service.getRequest(receiver.getUniqueId());
-      if (request != null && sender != null && request.senderUuid().equals(sender.getUniqueId())) {
-         service.clearRequest(receiver.getUniqueId());
+      if (request != null && sender != null && request.senderUuid().equals(sender.getUniqueId())
+         && service.consumeRequest(receiver.getUniqueId(), request)) {
          if (!accept) {
             receiver.sendMessage(this.module.getMessages().get("tpa-denied"));
             sender.sendMessage(this.module.getMessages().get("tpa-denied-sender", Map.of("%player%", receiver.getName())));

@@ -40,12 +40,14 @@ fill-item:
 # ----- Active Listing Lore -----
 # Placeholders: {price} {expires}
 active-lore:
+  shift-preview-hint: '&bShift + left: &f4s preview &8| &bShift + right: &fPin'
   price: '&fPrice: &#FF003E${price}'
   expires: '&fExpires: &#FF003E{expires}'
   cancel-hint: '&e▶ &l&nCLICK&e to remove'
 # ----- Expired / Cancelled Item Lore -----
 # Placeholders: {reason}
 item-claim-lore:
+  shift-preview-hint: '&bShift + left: &f4s preview &8| &bShift + right: &fPin'
   reason: '&fReason: &#FF003E{reason}'
   claim-hint: '&e▶ &l&nCLICK&e to take'
 # ----- Money Claim Lore -----

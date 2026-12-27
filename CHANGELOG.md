@@ -1,4 +1,67 @@
-# DarkCore 1.0.5 • Stacked spawner holograms
+# DarkCore 1.0.5 • Public Essentials commands
+
+This build includes the previous TPA and shulker preview update. Back up the server data, stop the server, replace the old DarkCore JAR and restart. No new dependencies or configuration reset are needed.
+
+All eight commands are available to players by default. Each permission can be denied individually.
+
+| Command | Permission | Effect |
+| --- | --- | --- |
+| `/sit` | `darkcore.essentials.sit` | Sit on the ground using a temporary invisible seat. |
+| `/lay` | `darkcore.essentials.lay` | Lie down in a sleeping pose without a bed. |
+| `/top` | `darkcore.essentials.top` | Travel up to the highest suitable surface in your column. |
+| `/ping` | `darkcore.essentials.ping` | Check your latency in milliseconds. |
+| `/coords` | `darkcore.essentials.coords` | See your current world and block coordinates privately. |
+| `/compass` | `darkcore.essentials.compass` | See which of eight directions you face. |
+| `/biome` | `darkcore.essentials.biome` | Identify the biome at your feet. |
+| `/playtime` | `darkcore.essentials.playtime` | Read your Minecraft playtime in days, hours and minutes. |
+
+Sneak or repeat a rest command to stand up. Movement ends the lying pose. Taking damage, teleporting and logging out also end resting.
+
+`/top` skips air, bedrock and hazardous floors. It requires two clear blocks above the surface, respects destination access checks and stays below the Nether roof. It never searches below the player's feet. Because this is public, players can use it to reach rooftops wherever entry is allowed.
+
+### Changed files
+
+Java paths are relative to `src/main/java/me/better/darkcore/essentials/`. Updated `EssentialsModule.java` and added `command/PublicCommand.java` and `command/RestCommand.java`. Also updated `src/main/resources/plugin.yml` and `CHANGELOG.md` and added `tools/PublicCommandChecks.java`.
+
+### Verification
+
+Compiled 302 source files with Java 25 against Paper API 1.21.11. The compiler reported 27 warnings and zero errors. The new checks cover permission defaults, compass directions, playtime conversion and unsafe floor exclusions. Live player poses, dismounts, protected areas and terrain still need in-game verification.
+
+---
+
+# Previous DarkCore 1.0.5 • Teleport requests and auction shulker previews
+
+Back up your server data, stop the server, replace the existing DarkCore JAR and restart. Existing configurations use the built-in defaults for missing message and preview keys. No new dependencies or permissions are required.
+
+## Teleport requests
+
+- `/tpa` and `/tpahere` now resolve the destination after the countdown. The traveler must still stay within the warmup movement limit.
+- If the exact position lacks safe footing, DarkCore checks block centers under the target's footprint, up to 1.5 blocks below their feet. Hazard, headroom, world border, visibility and entry checks still apply. The server can still cancel teleports during combat.
+- Different messages explain when a target becomes unavailable, the landing is unsafe, access is restricted or the server cancels a teleport. Unexpected asynchronous teleport failures are logged.
+- Confirmation menus use the configured button slots and apply only to the displayed request. Expired, replaced or already handled requests cannot be accepted. Logging out clears pending requests. Disabling incoming requests clears the current one and tells future senders that requests are disabled.
+
+## Auction house
+
+- Shift + left-click a shulker for an 80-tick preview, about four seconds at 20 TPS. Shift + right-click opens a pinned preview or pins an open quick preview. Hover over the contents to inspect item details. Ordinary right-click on a main listing still opens the persistent preview.
+- Shift previews work in the main auction, search results, admin view, and My Items listings and item claims. They display copies of up to 27 items. The Back button restores your previous view. A quick preview's timer leaves other menus alone.
+- These controls work with the unmodified client. Keyboard-only hover shortcuts are unavailable to the plugin.
+
+## Files changed
+
+Java files below start at `src/main/java/me/better/darkcore/`.
+
+- `essentials/command/TpaCommand.java`, `essentials/gui/TpaMenuGui.java`, `essentials/listener/EssentialsPlayerListener.java`, `essentials/listener/TpaGuiListener.java`, `essentials/service/TeleportService.java`, `protection/SafeTravel.java`
+- `auction/gui/AuctionGui.java`, `auction/gui/AuctionGuiListener.java`
+- `src/main/resources/essentials/messages.yml`, `src/main/resources/auction/menu/main.yml`, `src/main/resources/auction/menu/myitems.yml`
+- `tools/TpaChecks.java`, `tools/PreviewChecks.java`, `CHANGELOG.md`
+
+## Verification
+
+Built with Java 25 against Paper API 1.21.11. The compiler reported 27 warnings and no errors. Parsed 92 packaged YAML files. Added standalone checks for block-edge coordinates, stale and duplicate confirmations, logout cleanup, shulker detection, preview timeout and pin state. No live multiplayer server was available to verify the original intermittent failure, GUI input, real terrain or interactions with other plugins.
+
+---
+
+# Previous DarkCore 1.0.5 • Stacked spawner holograms
 
 - Aim at the cage you want to inspect. The selected label moves above stacked cages, including cages in the adjacent row that would cut through the text. Moving the label keeps it linked to the original cage and its own XP and inventory.
 - If a ceiling or another block prevents the text from fitting, the selected cage's stats appear in the action bar while you point directly at it. This shares the action bar with other server messages. The fallback uses the configured lines and colors, with blank rows removed.

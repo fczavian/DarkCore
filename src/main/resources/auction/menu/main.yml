@@ -85,3 +85,4 @@ listing-lore:
   buy-hint: '&e▶ &l&nCLICK&e to purchase'
   admin-hint: '&c▶ Click to remove listing #{id}'
   preview-hint: '&e▶ &l&nRIGHT CLICK&e to preview'
+  shift-preview-hint: '&bShift + left: &f4s preview &8| &bShift + right: &fPin'

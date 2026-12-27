@@ -75,20 +75,21 @@ public class TpaCommand implements CommandExecutor, TabCompleter {
       } else {
          Player requester = Bukkit.getPlayer(request.senderUuid());
          if (requester != null && requester.isOnline() && module.canView(receiver, requester) && module.canView(requester, receiver)) {
-            receiver.openInventory(this.module.getTpaMenuGui().build(TpaMenuGui.Kind.TPACCEPT, receiver, requester, request.here()));
+            var menu = module.getTpaMenuGui().build(TpaMenuGui.Kind.TPACCEPT, receiver, requester, request.here());
+            ((TpaMenuGui.Holder)menu.getHolder()).request = request;
+            receiver.openInventory(menu);
          } else {
             receiver.sendMessage(this.module.getMessages().get("tpa-no-pending"));
-            this.module.getTeleportService().clearRequest(receiver.getUniqueId());
+            this.module.getTeleportService().consumeRequest(receiver.getUniqueId(), request);
          }
       }
    }
 
    private void deny(Player receiver) {
       TeleportService.TpaRequest request = this.module.getTeleportService().getRequest(receiver.getUniqueId());
-      if (request == null) {
+      if (request == null || !module.getTeleportService().consumeRequest(receiver.getUniqueId(), request)) {
          receiver.sendMessage(this.module.getMessages().get("tpa-no-pending"));
       } else {
-         this.module.getTeleportService().clearRequest(receiver.getUniqueId());
          receiver.sendMessage(this.module.getMessages().get("tpa-denied"));
          Player requester = Bukkit.getPlayer(request.senderUuid());
          if (requester != null) {
@@ -100,6 +101,7 @@ public class TpaCommand implements CommandExecutor, TabCompleter {
    private void toggle(Player player) {
       boolean now = !this.module.getDataStorage().isAcceptingTeleports(player.getUniqueId());
       this.module.getDataStorage().setAcceptingTeleports(player.getUniqueId(), now);
+      if (!now) module.getTeleportService().clearRequest(player.getUniqueId());
       player.sendMessage(this.module.getMessages().get(now ? "tptoggle-enabled" : "tptoggle-disabled"));
    }
 

@@ -37,21 +37,43 @@ public class AuctionGuiListener implements Listener {
          || holder instanceof ConfirmGui.ConfirmHolder
          || holder instanceof AuctionGui.ShulkerPreviewHolder) {
          event.setCancelled(true);
-         if (!(event.getWhoClicked() instanceof Player player) || event.getClickedInventory() != event.getInventory()
-            || (event.getClick() != ClickType.LEFT && event.getClick() != ClickType.RIGHT) || !this.module.tryClick(player)) return;
-         int slot = event.getSlot();
-         boolean rightClick = event.isRightClick();
+         if (!(event.getWhoClicked() instanceof Player player) || event.getRawSlot() < 0
+            || event.getRawSlot() >= event.getInventory().getSize()) return;
+         int slot = event.getRawSlot();
+         ClickType click = event.getClick();
+         boolean shifted = click == ClickType.SHIFT_LEFT || click == ClickType.SHIFT_RIGHT;
+         if (!shifted && click != ClickType.LEFT && click != ClickType.RIGHT) return;
+         if (!(holder instanceof AuctionGui.ShulkerPreviewHolder) && !module.tryClick(player)) return;
          FoliaTasks.entity(this.module.getPlugin(), player, () -> {
             if (player.getOpenInventory().getTopInventory().getHolder() != holder) return;
             boolean adminOnly = holder instanceof AuctionGui.MainHolder main && main.view.admin()
+               || holder instanceof AuctionGui.ShulkerPreviewHolder preview && preview.back != null && preview.back.admin()
                || holder instanceof ConfirmGui.ConfirmHolder confirm && confirm.type == ConfirmGui.Type.ADMIN_REMOVE;
             if (!player.hasPermission("darkcore.auction.use") || adminOnly && !player.hasPermission("darkcore.auction.admin")) {
                player.closeInventory();
                player.sendMessage(this.module.getMessages().get("admin.no-permission"));
                return;
             }
+            if (shifted) {
+               if (holder instanceof AuctionGui.ShulkerPreviewHolder preview) {
+                  if (click == ClickType.SHIFT_RIGHT) {
+                     preview.pinned = true;
+                     player.sendActionBar(net.kyori.adventure.text.Component.text("Preview pinned • Hover to inspect", net.kyori.adventure.text.format.NamedTextColor.AQUA));
+                  }
+               } else if (holder instanceof AuctionGui.MainHolder main) {
+                  var listing = main.slotListings.get(slot);
+                  if (listing != null) openPreview(player, listing.getItemData(), main.view, -1, click == ClickType.SHIFT_RIGHT);
+               } else if (holder instanceof AuctionGui.MyItemsHolder items) {
+                  var listing = items.slotListings.get(slot);
+                  var claim = items.slotClaims.get(slot);
+                  if (listing != null) openPreview(player, listing.getItemData(), items.back, items.page, click == ClickType.SHIFT_RIGHT);
+                  else if (claim != null && claim.getType() != AuctionClaim.Type.MONEY)
+                     openPreview(player, claim.getItemData(), items.back, items.page, click == ClickType.SHIFT_RIGHT);
+               }
+               return;
+            }
             if (holder instanceof AuctionGui.MainHolder main) {
-               this.handleMainClick(player, main, slot, rightClick);
+               this.handleMainClick(player, main, slot, click == ClickType.RIGHT);
             } else if (holder instanceof AuctionGui.MyItemsHolder items) {
                this.handleMyItemsClick(player, items, slot);
             } else if (holder instanceof ConfirmGui.ConfirmHolder confirm) {
@@ -109,10 +131,7 @@ public class AuctionGuiListener implements Listener {
          AuctionListing listing = holder.slotListings.get(slot);
          if (listing != null) {
             if (rightClick) {
-               ItemStack item = ItemSerializer.deserialize(listing.getItemData());
-               if (AuctionGui.isShulker(item.getType())) {
-                  player.openInventory(AuctionGui.buildShulkerPreview(this.module, item, holder.view));
-               }
+               openPreview(player, listing.getItemData(), holder.view, -1, true);
             } else if (holder.view.admin()) {
                ConfirmGui.openRemoval(this.module, player, listing, holder.view);
             } else {
@@ -295,14 +314,39 @@ public class AuctionGuiListener implements Listener {
       }
    }
 
+   private void openPreview(Player player, String data, AuctionGui.View back, int myPage, boolean pinned) {
+      ItemStack item = ItemSerializer.deserialize(data);
+      if (item == null || !AuctionGui.isShulker(item.getType())) return;
+      var inventory = AuctionGui.buildShulkerPreview(module, item, back);
+      var preview = (AuctionGui.ShulkerPreviewHolder)inventory.getHolder();
+      preview.myPage = myPage;
+      preview.pinned = pinned;
+      if (player.openInventory(inventory) == null || pinned) return;
+      player.sendActionBar(net.kyori.adventure.text.Component.text("Quick preview • Shift + right-click to pin", net.kyori.adventure.text.format.NamedTextColor.YELLOW));
+      FoliaTasks.entityLater(module.getPlugin(), player, () -> {
+         if (preview.shouldReturn(player.getOpenInventory().getTopInventory().getHolder())) {
+            returnFromPreview(player, preview);
+         }
+      }, 80L);
+   }
+
+   private void returnFromPreview(Player player, AuctionGui.ShulkerPreviewHolder holder) {
+      if (!player.hasPermission("darkcore.auction.use") || holder.back != null && holder.back.admin()
+         && !player.hasPermission("darkcore.auction.admin")) {
+         player.closeInventory();
+         return;
+      }
+      if (holder.myPage >= 0) player.openInventory(AuctionGui.buildMyItems(module, player, holder.myPage, holder.back));
+      else if (holder.back != null) player.openInventory(AuctionGui.buildMain(module, player, holder.back));
+      else player.openInventory(AuctionGui.buildMain(module, player, module.getLastMainPage(player.getUniqueId())));
+   }
+
    private void handleShulkerPreviewClick(Player player, AuctionGui.ShulkerPreviewHolder holder, int slot) {
       ConfigurationSection cfg = this.module.menu("shulkerpreview");
       String action = this.buttonAction(cfg, slot);
       if ("BACK".equals(action)) {
          this.module.playSound(player, "button-click");
-         player.openInventory(holder.back == null
-            ? AuctionGui.buildMain(this.module, player, this.module.getLastMainPage(player.getUniqueId()))
-            : AuctionGui.buildMain(this.module, player, holder.back));
+         returnFromPreview(player, holder);
       }
    }
 

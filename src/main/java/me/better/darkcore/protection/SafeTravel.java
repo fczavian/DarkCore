@@ -35,24 +35,7 @@ public final class SafeTravel {
             try {
                Bukkit.getRegionScheduler().execute(plugin, to, () -> {
                   try {
-                     if (!to.isChunkLoaded() || !world.getWorldBorder().isInside(to)
-                        || to.getY() < world.getMinHeight() + 1 || to.getY() + 1.8 >= world.getMaxHeight()) {
-                        deny.run();
-                        return;
-                     }
-                     for (double dx : new double[]{-.3, .3}) for (double dz : new double[]{-.3, .3}) {
-                        Location corner = to.clone().add(dx, 0, dz);
-                        if (!Bukkit.isOwnedByCurrentRegion(corner) || !corner.isChunkLoaded()
-                           || !world.getWorldBorder().isInside(corner)) { deny.run(); return; }
-                        for (double dy : new double[]{-.01, 0, .9, 1.79}) {
-                           var block = corner.clone().add(0, dy, 0).getBlock();
-                           if (dangerous(block.getType().name()) || (dy < 0 ? !block.getType().isSolid()
-                              : !block.isPassable() && block.getBoundingBox().getMaxY() > to.getY() + .001)) {
-                              deny.run();
-                              return;
-                           }
-                        }
-                     }
+                     if (!safeLanding(to)) { deny.run(); return; }
                      if (player.getScheduler().run(plugin, task -> {
                         try {
                            if (!LandAccess.allows(player, to, action)) { result.complete(Outcome.DENIED); return; }
@@ -65,6 +48,54 @@ public final class SafeTravel {
          });
       } catch (RuntimeException ex) { result.completeExceptionally(ex); }
       return result;
+   }
+
+   private static boolean safeLanding(Location to) {
+      var world = to.getWorld();
+      if (!to.isChunkLoaded() || !world.getWorldBorder().isInside(to)
+         || to.getY() < world.getMinHeight() + 1 || to.getY() + 1.8 >= world.getMaxHeight()) return false;
+      for (double dx : new double[]{-.3, .3}) for (double dz : new double[]{-.3, .3}) {
+         Location corner = to.clone().add(dx, 0, dz);
+         if (!Bukkit.isOwnedByCurrentRegion(corner) || !corner.isChunkLoaded()
+            || !world.getWorldBorder().isInside(corner)) return false;
+         for (double dy : new double[]{-.01, 0, .9, 1.79}) {
+            var block = corner.clone().add(0, dy, 0).getBlock();
+            if (dangerous(block.getType().name()) || (dy < 0 ? !block.getType().isSolid()
+               : !block.isPassable() && block.getBoundingBox().getMaxY() > to.getY() + .001)) return false;
+         }
+      }
+      return true;
+   }
+
+   // Called on the target's region after the warmup. Restrict fallback to the target's footprint.
+   public static Location playerLanding(Location feet) {
+      if (safeLanding(feet)) return feet;
+      for (int x : footingColumns(feet.getX())) for (int z : footingColumns(feet.getZ())) {
+         Location center = feet.clone();
+         center.setX(x + 0.5);
+         center.setZ(z + 0.5);
+         if (!Bukkit.isOwnedByCurrentRegion(center) || !center.isChunkLoaded()) continue;
+         for (int y = feet.getBlockY(); y >= feet.getBlockY() - 2; y--) {
+            if (y < feet.getWorld().getMinHeight() || y >= feet.getWorld().getMaxHeight()) break;
+            var floor = feet.getWorld().getBlockAt(x, y, z);
+            if (dangerous(floor.getType().name())) break;
+            if (floor.isPassable()) continue;
+            double top = floor.getBoundingBox().getMaxY();
+            if (top > feet.getY() + 0.01 || feet.getY() - top > 1.5) break;
+            center.setY(top);
+            if (safeLanding(center)) return center;
+            break;
+         }
+      }
+      return null;
+   }
+
+   static int[] footingColumns(double coordinate) {
+      int base = (int) Math.floor(coordinate);
+      double fraction = coordinate - base;
+      if (fraction < 0.3) return new int[]{base, base - 1};
+      if (fraction > 0.7) return new int[]{base, base + 1};
+      return new int[]{base};
    }
 
    public static boolean dangerous(String name) {

@@ -242,6 +242,38 @@ commands:
     aliases:
     - players
     permission: darkcore.essentials.online
+  sit:
+    description: Sit down or stand up.
+    usage: /sit
+    permission: darkcore.essentials.sit
+  lay:
+    description: Lie down or stand up.
+    usage: /lay
+    permission: darkcore.essentials.lay
+  top:
+    description: Move to the highest safe surface above you.
+    usage: /top
+    permission: darkcore.essentials.top
+  ping:
+    description: Check your connection latency.
+    usage: /ping
+    permission: darkcore.essentials.ping
+  coords:
+    description: Show your world and block coordinates.
+    usage: /coords
+    permission: darkcore.essentials.coords
+  compass:
+    description: Show the direction you are facing.
+    usage: /compass
+    permission: darkcore.essentials.compass
+  biome:
+    description: Identify your current biome.
+    usage: /biome
+    permission: darkcore.essentials.biome
+  playtime:
+    description: Show your total time played.
+    usage: /playtime
+    permission: darkcore.essentials.playtime
   hat:
     description: Wear the item in your hand.
     usage: /hat
@@ -624,6 +656,30 @@ permissions:
     default: true
   darkcore.essentials.warp:
     description: Allows using /warp and /warps.
+    default: true
+  darkcore.essentials.sit:
+    description: Allows using /sit.
+    default: true
+  darkcore.essentials.lay:
+    description: Allows using /lay.
+    default: true
+  darkcore.essentials.top:
+    description: Allows using /top.
+    default: true
+  darkcore.essentials.ping:
+    description: Allows using /ping.
+    default: true
+  darkcore.essentials.coords:
+    description: Allows using /coords.
+    default: true
+  darkcore.essentials.compass:
+    description: Allows using /compass.
+    default: true
+  darkcore.essentials.biome:
+    description: Allows using /biome.
+    default: true
+  darkcore.essentials.playtime:
+    description: Allows using /playtime.
     default: true
   darkcore.essentials.hat:
     description: Allows using /hat. Sold in /creditshop.

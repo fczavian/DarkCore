@@ -39,6 +39,8 @@ public class TpaMenuGui {
       int size = yaml.getInt("size", 27);
       String title = ColorUtil.color(yaml.getString("menu_title", "Teleport"));
       TpaMenuGui.Holder holder = new TpaMenuGui.Holder(kind, viewer.getUniqueId(), other.getUniqueId());
+      holder.positiveSlot = yaml.getInt("items." + kind.positiveKey + ".slot", POSITIVE_SLOT);
+      holder.negativeSlot = yaml.getInt("items." + kind.negativeKey + ".slot", NEGATIVE_SLOT);
       Inventory inventory = Bukkit.createInventory(holder, size, title);
       holder.inventory = inventory;
       Map<String, String> placeholders = new HashMap<>();
@@ -119,6 +121,9 @@ public class TpaMenuGui {
    }
 
    public static class Holder implements InventoryHolder {
+      public int positiveSlot;
+      public int negativeSlot;
+      public me.better.darkcore.essentials.service.TeleportService.TpaRequest request;
       public final TpaMenuGui.Kind kind;
       public final UUID viewerUuid;
       public final UUID otherUuid;

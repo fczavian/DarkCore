@@ -137,6 +137,7 @@ public class EssentialsPlayerListener implements Listener {
 
       this.module.getDataStorage().setLastLocation(player.getUniqueId(), player.getName(), player.getLocation());
       this.module.getTeleportService().cancelDelay(player);
+      this.module.getTeleportService().clearRequestsFor(player.getUniqueId());
    }
 
    @EventHandler

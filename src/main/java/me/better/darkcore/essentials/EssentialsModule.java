@@ -16,6 +16,8 @@ import me.better.darkcore.essentials.command.AnnouncementCommand;
 import me.better.darkcore.essentials.command.BaltopCommand;
 import me.better.darkcore.essentials.command.ItemCommand;
 import me.better.darkcore.essentials.command.ModerationCommand;
+import me.better.darkcore.essentials.command.PublicCommand;
+import me.better.darkcore.essentials.command.RestCommand;
 import me.better.darkcore.essentials.command.OnlineCommand;
 import me.better.darkcore.essentials.command.RankWorkstationCommand;
 import me.better.darkcore.essentials.command.ResetStatsCommand;
@@ -72,6 +74,7 @@ public class EssentialsModule implements HuntModule {
    private BaltopGuiListener baltopGuiListener;
    private NickFeature nickFeature;
    private TrashCommand trashCommand;
+   private RestCommand restCommand;
    private JailService jailService;
    private final Set<UUID> godPlayers = new HashSet<>();
    private final Set<UUID> vanishedPlayers = ConcurrentHashMap.newKeySet();
@@ -142,6 +145,14 @@ public class EssentialsModule implements HuntModule {
    }
 
    private void registerCommands() {
+      this.restCommand = new RestCommand(this);
+      this.plugin.getServer().getPluginManager().registerEvents(restCommand, plugin);
+      this.setExecutor("sit", restCommand);
+      this.setExecutor("lay", restCommand);
+      PublicCommand utilities = new PublicCommand(this);
+      for (String name : new String[]{"top", "ping", "coords", "compass", "biome", "playtime"}) {
+         this.setExecutor(name, utilities);
+      }
       TpaCommand var1 = new TpaCommand(this);
       this.setExecutor("tpa", var1);
       this.setExecutor("tpahere", var1);
@@ -237,6 +248,10 @@ public class EssentialsModule implements HuntModule {
 
    @Override
    public void disable() {
+      if (restCommand != null) {
+         HandlerList.unregisterAll(restCommand);
+         restCommand.shutdown();
+      }
       FoliaSpawnRepair.uninstall(this);
       if (this.playerListener != null) {
          HandlerList.unregisterAll(this.playerListener);
