@@ -1,3 +1,10 @@
+## Trade safety and interface
+
+- Each player sees their own offer on the left. Sneak-right-click a player to invite them, then use the chat Accept button or /trade accept <player>.
+- Offer changes invalidate the countdown. Disconnects and closed windows cancel the session. Insufficient space, money or XP keeps the offers open for correction and requires new confirmations.
+- Added rollback for interrupted transfers and a simulated regression check in tools/TradeChecks.ps1.
+- Operators and darkcore.trade.admin holders can use /trade admin list, /trade admin inspect <player> and /trade admin cancel <player>.
+
 ## Trade and spawner repairs
 
 - Use /trade while looking at a player within six blocks, or /trade <player>. The recipient can use /trade within 30 seconds to accept. On Folia both players must stay in the same ticking region.

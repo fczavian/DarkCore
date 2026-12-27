@@ -497,6 +497,8 @@ commands:
     usage: /jaillist
     permission: darkcore.jail
 permissions:
+  darkcore.trade.admin:
+    default: op
   darkcore.trade:
     default: true
   darkcore.jail:
