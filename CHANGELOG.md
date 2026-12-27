@@ -1,3 +1,9 @@
+## Combat and trade interactions
+
+- A combat hit on a player cancels active trades for the victim and the responsible player, including projectile shooters. Cancelled hits are ignored.
+- Sneak-right-click with either hand and any held item. Trade invitations and acceptance have distinct sounds. The player permission remains enabled by default.
+- Auction shulkers show only the right-click preview hint. Right-click also previews shulkers in My Items. Shift shortcuts still work.
+
 ## Trade safety and interface
 
 - Each player sees their own offer on the left. Sneak-right-click a player to invite them, then use the chat Accept button or /trade accept <player>.

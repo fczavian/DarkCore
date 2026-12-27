@@ -5,6 +5,7 @@ import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.event.ClickEvent;
 import net.kyori.adventure.text.event.HoverEvent;
 import net.kyori.adventure.text.format.NamedTextColor;
+import org.bukkit.event.entity.EntityDamageByEntityEvent;
 import org.bukkit.event.player.PlayerInteractEntityEvent;
 import java.util.concurrent.ConcurrentHashMap;
 import me.better.darkcore.DarkCore;
@@ -88,11 +89,26 @@ public final class TradeModule implements HuntModule, Listener, CommandExecutor 
    @EventHandler(ignoreCancelled = true)
    public synchronized void interact(PlayerInteractEntityEvent event) {
       Player p = event.getPlayer();
-      if (event.getHand() == EquipmentSlot.HAND && p.isSneaking() && p.hasPermission("darkcore.trade")
+      if (p.isSneaking() && p.hasPermission("darkcore.trade")
             && event.getRightClicked() instanceof Player other) {
          event.setCancelled(true);
+         if (event.getHand() == EquipmentSlot.OFF_HAND && (invitations.get(other) == p || active.containsKey(p))) return;
          request(p, other);
       }
+   }
+
+   @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
+   public void onCombat(EntityDamageByEntityEvent event) {
+      if (!(event.getEntity() instanceof Player victim)) return;
+      cancelForCombat(victim);
+      if (event.getDamageSource().getCausingEntity() instanceof Player attacker && attacker != victim) {
+         cancelForCombat(attacker);
+      }
+   }
+
+   private void cancelForCombat(Player player) {
+      Session session = active.get(player);
+      if (session != null) session.end("§cTrade cancelled §8• §e" + player.getName() + " §7entered combat.");
    }
 
    private void clearRequests(Player player) {
@@ -115,10 +131,11 @@ public final class TradeModule implements HuntModule, Listener, CommandExecutor 
          for (Offer side : session.sides) {
             if (session.done) break;
             side.player.openInventory(side.gui);
-            side.sound(Sound.BLOCK_CHEST_OPEN);
+            side.sound(Sound.BLOCK_AMETHYST_BLOCK_CHIME);
          }
          session.monitor();
       } else if (invitations.putIfAbsent(other, p) == null) {
+         p.playSound(p.getLocation(), Sound.ENTITY_ENDER_EYE_LAUNCH, 0.7f, 1.3f);
          p.sendMessage(PREFIX + "Invitation sent to §b" + other.getName() + "§7. Expires in §f30s§7.");
          other.sendMessage(Component.text("Trade ◆ ", NamedTextColor.AQUA)
                .append(Component.text(p.getName(), NamedTextColor.GOLD))

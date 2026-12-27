@@ -54,7 +54,9 @@ public class AuctionGuiListener implements Listener {
                player.sendMessage(this.module.getMessages().get("admin.no-permission"));
                return;
             }
-            if (shifted) {
+            boolean myShulker = click == ClickType.RIGHT && holder instanceof AuctionGui.MyItemsHolder
+               && holder.getInventory().getItem(slot) != null && AuctionGui.isShulker(holder.getInventory().getItem(slot).getType());
+            if (shifted || myShulker) {
                if (holder instanceof AuctionGui.ShulkerPreviewHolder preview) {
                   if (click == ClickType.SHIFT_RIGHT) {
                      preview.pinned = true;
@@ -66,9 +68,9 @@ public class AuctionGuiListener implements Listener {
                } else if (holder instanceof AuctionGui.MyItemsHolder items) {
                   var listing = items.slotListings.get(slot);
                   var claim = items.slotClaims.get(slot);
-                  if (listing != null) openPreview(player, listing.getItemData(), items.back, items.page, click == ClickType.SHIFT_RIGHT);
+                  if (listing != null) openPreview(player, listing.getItemData(), items.back, items.page, myShulker || click == ClickType.SHIFT_RIGHT);
                   else if (claim != null && claim.getType() != AuctionClaim.Type.MONEY)
-                     openPreview(player, claim.getItemData(), items.back, items.page, click == ClickType.SHIFT_RIGHT);
+                     openPreview(player, claim.getItemData(), items.back, items.page, myShulker || click == ClickType.SHIFT_RIGHT);
                }
                return;
             }

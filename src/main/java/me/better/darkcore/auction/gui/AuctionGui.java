@@ -105,7 +105,6 @@ public class AuctionGui {
             : loreCfg.getString("buy-hint", "")));
          if (isShulker(item.getType())) {
             lore.add(ColorUtil.color(loreCfg.getString("preview-hint", "")));
-            lore.add(ColorUtil.color(loreCfg.getString("shift-preview-hint", "&bShift + left: &f4s preview &8| &bShift + right: &fPin")));
          }
       }
 
@@ -178,7 +177,7 @@ public class AuctionGui {
          lore.add(ColorUtil.color(loreCfg.getString("expires", "").replace("{expires}", EXPIRES_FORMAT.format(Instant.ofEpochMilli(listing.getExpireTime())))));
          lore.add("");
          lore.add(ColorUtil.color(loreCfg.getString("cancel-hint", "")));
-         if (isShulker(item.getType())) lore.add(ColorUtil.color(loreCfg.getString("shift-preview-hint", "&bShift + left: &f4s preview &8| &bShift + right: &fPin")));
+         if (isShulker(item.getType())) lore.add(ColorUtil.color(loreCfg.getString("preview-hint", "&e▶ &l&nRIGHT CLICK&e to preview")));
       }
 
       if (meta != null) {
@@ -214,7 +213,7 @@ public class AuctionGui {
          if (loreCfg != null) {
             lore.add(ColorUtil.color(loreCfg.getString("reason", "").replace("{reason}", claim.getReason())));
             lore.add(ColorUtil.color(loreCfg.getString("claim-hint", "")));
-            if (isShulker(item.getType())) lore.add(ColorUtil.color(loreCfg.getString("shift-preview-hint", "&bShift + left: &f4s preview &8| &bShift + right: &fPin")));
+            if (isShulker(item.getType())) lore.add(ColorUtil.color(loreCfg.getString("preview-hint", "&e▶ &l&nRIGHT CLICK&e to preview")));
          }
 
          if (meta != null) {
