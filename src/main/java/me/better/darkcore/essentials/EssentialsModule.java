@@ -379,6 +379,7 @@ public class EssentialsModule implements HuntModule {
    }
 
    public void setVanished(Player var1, boolean var2) {
+      if (var2 && restCommand != null) restCommand.stand(var1);
       if (var2) {
          if (this.vanishedPlayers.add(var1.getUniqueId())) {
             this.flightBeforeVanish.put(var1.getUniqueId(), var1.getAllowFlight());

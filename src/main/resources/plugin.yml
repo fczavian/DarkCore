@@ -251,7 +251,7 @@ commands:
     usage: /lay
     permission: darkcore.essentials.lay
   top:
-    description: Move to the highest safe surface above you.
+    description: Move to the highest safe surface above you after five seconds.
     usage: /top
     permission: darkcore.essentials.top
   ping:

@@ -83,9 +83,14 @@ public class TeleportService {
    }
 
    private void startDelay(Player player, Runnable complete) {
-      int delaySeconds = this.module.getConfig().getTeleportDelay();
+      int delay = player.hasPermission("darkcore.essentials.teleport.bypass") || TeleportBypass.skipsWarmup(player)
+         ? 0 : module.getConfig().getTeleportDelay();
+      startDelay(player, delay, complete);
+   }
+
+   public void startDelay(Player player, int delaySeconds, Runnable complete) {
       this.cancelDelay(player);
-      if (delaySeconds > 0 && !player.hasPermission("darkcore.essentials.teleport.bypass") && !TeleportBypass.skipsWarmup(player)) {
+      if (delaySeconds > 0) {
          Location origin = player.getLocation().clone();
          int[] remaining = new int[]{delaySeconds};
          player.sendMessage(this.module.getMessages().get("teleport-delay", Map.of("%time%", String.valueOf(delaySeconds))));

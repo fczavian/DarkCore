@@ -40,7 +40,9 @@ public final class PublicCommand implements TabExecutor {
          case "compass" -> tell(player, "Facing", direction(at.getYaw()));
          case "biome" -> tell(player, "Biome", at.getBlock().getBiome().getKey().getKey().replace('_', ' '));
          case "playtime" -> tell(player, "Playtime", duration(player.getStatistic(Statistic.PLAY_ONE_MINUTE)));
-         case "top" -> top(player, at);
+         case "top" -> module.getTeleportService().startDelay(player, 5, () -> {
+            if (player.hasPermission("darkcore.essentials.top")) top(player, player.getLocation());
+         });
          default -> { return false; }
       }
       return true;
@@ -60,7 +62,7 @@ public final class PublicCommand implements TabExecutor {
    }
 
    static boolean allowedFloor(Material type) {
-      return type != Material.BEDROCK && type != Material.AIR && type != Material.CAVE_AIR
+      return type != Material.BARRIER && type != Material.BEDROCK && type != Material.AIR && type != Material.CAVE_AIR
          && type != Material.VOID_AIR && !SafeTravel.dangerous(type.name());
    }
 

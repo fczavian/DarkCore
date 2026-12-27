@@ -1,4 +1,19 @@
-# DarkCore 1.0.5 • Public Essentials commands
+# DarkCore 1.0.5 • Top countdown and sleeping appearance
+
+- `/top` waits five seconds for everyone, including operators and players with warmup bypass permissions. The existing movement limit applies. The command checks permission again and scans the current column when the countdown ends. Other teleport commands retain their existing delay settings.
+- Barrier blocks, air and bedrock cannot serve as landing surfaces. A barrier occupying the player's feet or head space still blocks that landing.
+- `/lay` now shows a temporary sleeping mannequin with the player's profile and skin layers. The real player stays in place with a short invisibility effect that refreshes while lying down. No bed is placed and no spawn point is changed. Players who are already invisible or vanished must become visible first.
+- Sneak, move, take damage, teleport or repeat the command to stand. Vanishing also ends the pose. The sleeping model does not copy equipment. Check the appearance with armor and custom skins on your server.
+
+No permission or configuration changes are required. Replace the old JAR while the server is stopped and restart.
+
+Changed files under `src/main/java/me/better/darkcore/essentials/` are `EssentialsModule.java`, `command/PublicCommand.java`, `command/RestCommand.java` and `service/TeleportService.java`. Other changes are in `src/main/resources/plugin.yml`, `tools/PublicCommandChecks.java` and this changelog.
+
+The command tests check barrier exclusion and the fixed delay requested by an operator. In-game pose rendering, movement cancellation and actual teleport timing require a live server.
+
+---
+
+# Previous DarkCore 1.0.5 • Public Essentials commands
 
 This build includes the previous TPA and shulker preview update. Back up the server data, stop the server, replace the old DarkCore JAR and restart. No new dependencies or configuration reset are needed.
 
