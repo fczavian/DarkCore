@@ -102,7 +102,7 @@ public class SpawnerGui {
          holder.dropItemsSlot = this.placeButton(inventory, yaml, size, "drop_items", Map.of());
          Map<String, String> sellPlaceholders = new HashMap<>();
          sellPlaceholders.put("%slots_used%", String.valueOf(data.getItems().size()));
-         sellPlaceholders.put("%slots_max%", String.valueOf(mob != null ? mob.getMaxSlots() : data.getItems().size()));
+         sellPlaceholders.put("%slots_max%", String.valueOf(mob != null ? mob.slotsFor(data.getAmount()) : data.getItems().size()));
          sellPlaceholders.put("%sell_price%", this.format(this.totalSellValue(data, mob)));
          holder.sellAllSlot = this.placeButton(inventory, yaml, size, "sell_all", sellPlaceholders);
          Map<String, String> expPlaceholders = Map.of("%exp_amount%", String.valueOf(data.getExp()));

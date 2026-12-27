@@ -4,6 +4,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 import me.better.darkcore.spawner.SpawnerModule;
+import me.better.darkcore.spawner.gui.SpawnerBrowser;
 import me.better.darkcore.spawner.model.MobDefinition;
 import me.better.darkcore.util.DarkGuards;
 import org.bukkit.Bukkit;
@@ -22,8 +23,15 @@ public class SpawnerCommand implements CommandExecutor, TabCompleter {
    }
 
    public boolean onCommand(CommandSender sender, Command command, String label, String[] args) {
-      if (args.length == 0) {
-         sender.sendMessage(this.module.getConfig().getMessage("usage-main"));
+      if (args.length == 0 || args[0].equalsIgnoreCase("list")) {
+         if (!(sender instanceof Player player)) sender.sendMessage("Use /spawners list in-game.");
+         else if (args.length > 2) sender.sendMessage("/spawners list [player]");
+         else if (args.length == 2) {
+            org.bukkit.OfflinePlayer owner = Bukkit.getPlayerExact(args[1]);
+            if (owner == null) owner = Bukkit.getOfflinePlayerIfCached(args[1]);
+            if (owner == null) sender.sendMessage(module.getConfig().getMessage("player-not-found", Map.of("%player%", args[1])));
+            else SpawnerBrowser.open(module, player, 0, owner.getUniqueId());
+         } else SpawnerBrowser.open(this.module, player, 0, null);
          return true;
       } else {
          String var5 = args[0].toLowerCase();
@@ -100,12 +108,12 @@ public class SpawnerCommand implements CommandExecutor, TabCompleter {
          return out;
       } else {
          if (args.length == 1) {
-            for (String option : List.of("give", "reload")) {
+            for (String option : List.of("list", "give", "reload")) {
                if (option.startsWith(args[0].toLowerCase())) {
                   out.add(option);
                }
             }
-         } else if (args.length == 2 && args[0].equalsIgnoreCase("give")) {
+         } else if (args.length == 2 && (args[0].equalsIgnoreCase("give") || args[0].equalsIgnoreCase("list"))) {
             for (Player online : Bukkit.getOnlinePlayers()) {
                if (online.getName().toLowerCase().startsWith(args[1].toLowerCase())) {
                   out.add(online.getName());

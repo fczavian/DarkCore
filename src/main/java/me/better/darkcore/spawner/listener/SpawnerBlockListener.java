@@ -211,6 +211,7 @@ public class SpawnerBlockListener implements Listener {
                remaining -= amount;
             }
             storage.remove(data.getLocationKey());
+            module.removeLabel(data);
             storage.save();
             module.getConfig().getSound("spawner-broken").play(player);
          }, abort) == null) abort.run();

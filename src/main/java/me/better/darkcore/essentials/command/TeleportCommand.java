@@ -77,7 +77,7 @@ public class TeleportCommand implements CommandExecutor, TabCompleter {
    private void tp(CommandSender sender, String[] args) {
       if (args.length == 1) {
          if (sender instanceof Player player) {
-            Player target = Bukkit.getPlayerExact(args[0]);
+            Player target = this.module.visiblePlayer(sender, args[0]);
             if (target == null) {
                sender.sendMessage(this.module.getMessages().get("player-not-found", Map.of("%player%", args[0])));
             } else {
@@ -88,8 +88,8 @@ public class TeleportCommand implements CommandExecutor, TabCompleter {
             sender.sendMessage(this.module.getMessages().get("player-only"));
          }
       } else if (args.length >= 2) {
-         Player from = Bukkit.getPlayerExact(args[0]);
-         Player to = Bukkit.getPlayerExact(args[1]);
+         Player from = this.module.visiblePlayer(sender, args[0]);
+         Player to = this.module.visiblePlayer(sender, args[1]);
          if (from == null) {
             sender.sendMessage(this.module.getMessages().get("player-not-found", Map.of("%player%", args[0])));
          } else if (to == null) {
@@ -108,7 +108,7 @@ public class TeleportCommand implements CommandExecutor, TabCompleter {
          if (args.length < 1) {
             sender.sendMessage(this.module.getMessages().get("invalid-usage", Map.of("%usage%", "/tphere <player>")));
          } else {
-            Player target = Bukkit.getPlayerExact(args[0]);
+            Player target = this.module.visiblePlayer(sender, args[0]);
             if (target == null) {
                sender.sendMessage(this.module.getMessages().get("player-not-found", Map.of("%player%", args[0])));
             } else {
@@ -124,7 +124,7 @@ public class TeleportCommand implements CommandExecutor, TabCompleter {
    private void tpall(CommandSender sender) {
       if (sender instanceof Player player) {
          for (Player online : Bukkit.getOnlinePlayers()) {
-            if (!online.getUniqueId().equals(player.getUniqueId())) {
+            if (!online.getUniqueId().equals(player.getUniqueId()) && module.canView(sender, online)) {
                TeleportBypass.adminTeleport(this.module.getPlugin(), online, player);
             }
          }
@@ -153,7 +153,7 @@ public class TeleportCommand implements CommandExecutor, TabCompleter {
       if (spawn == null) {
          sender.sendMessage(this.module.getMessages().get("spawn-not-set"));
       } else if (args.length >= 1) {
-         Player target = Bukkit.getPlayerExact(args[0]);
+         Player target = this.module.visiblePlayer(sender, args[0]);
          if (target == null) {
             sender.sendMessage(this.module.getMessages().get("player-not-found", Map.of("%player%", args[0])));
          } else {
@@ -181,7 +181,8 @@ public class TeleportCommand implements CommandExecutor, TabCompleter {
          sender.sendMessage(this.module.getMessages().get("otp-usage"));
       } else if (sender instanceof Player player) {
          OfflinePlayer target = Bukkit.getOfflinePlayer(args[0]);
-         if (!target.hasPlayedBefore() && !target.isOnline()) {
+         Player online = target.getPlayer();
+         if (online == null ? !target.hasPlayedBefore() : !module.canView(sender, online)) {
             sender.sendMessage(this.module.getMessages().get("otp-never-joined", Map.of("%player%", args[0])));
          } else {
             Location location = this.module.getDataStorage().getLastLocation(target.getUniqueId());
@@ -268,7 +269,7 @@ public class TeleportCommand implements CommandExecutor, TabCompleter {
          } else {
             Location destination = LegacyWorldLocations.destination(world);
             if (args.length >= 2) {
-               Player target = Bukkit.getPlayerExact(args[1]);
+               Player target = this.module.visiblePlayer(sender, args[1]);
                if (target == null) {
                   sender.sendMessage(this.module.getMessages().get("player-not-found", Map.of("%player%", args[1])));
                } else {
@@ -306,7 +307,7 @@ public class TeleportCommand implements CommandExecutor, TabCompleter {
             String partial = args[1].toLowerCase();
             return Bukkit.getOnlinePlayers()
                .stream()
-               .<String>map(Player::getName)
+               .filter(p -> module.canView(sender, p)).map(Player::getName)
                .filter(n -> n.toLowerCase().startsWith(partial))
                .collect(Collectors.toList());
          } else {
@@ -316,7 +317,7 @@ public class TeleportCommand implements CommandExecutor, TabCompleter {
          String second = args[1].toLowerCase();
          return Bukkit.getOnlinePlayers()
             .stream()
-            .<String>map(Player::getName)
+            .filter(p -> module.canView(sender, p)).map(Player::getName)
             .filter(n -> n.toLowerCase().startsWith(second) && !n.equalsIgnoreCase(args[0]))
             .collect(Collectors.toList());
       } else if (args.length != 1) {
@@ -330,7 +331,7 @@ public class TeleportCommand implements CommandExecutor, TabCompleter {
             case "otp":
                return Bukkit.getOnlinePlayers()
                   .stream()
-                  .<String>map(Player::getName)
+                  .filter(p -> module.canView(sender, p)).map(Player::getName)
                   .filter(n -> n.toLowerCase().startsWith(partial))
                   .collect(Collectors.toList());
             case "warp":

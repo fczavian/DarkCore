@@ -9,6 +9,7 @@ import me.better.darkcore.protection.LandAccess.Action;
 import me.better.darkcore.spawner.SpawnerAccess;
 import me.better.darkcore.spawner.SpawnerModule;
 import me.better.darkcore.spawner.gui.SpawnerGui;
+import me.better.darkcore.spawner.gui.SpawnerBrowser;
 import me.better.darkcore.spawner.model.SpawnerData;
 import me.better.darkcore.spawner.storage.SpawnerStorage;
 import org.bukkit.entity.Player;
@@ -48,6 +49,10 @@ public class SpawnerGuiListener implements Listener {
 
    @EventHandler(priority = EventPriority.HIGHEST)
    public void onClick(InventoryClickEvent event) {
+      if (event.getView().getTopInventory().getHolder() instanceof SpawnerBrowser browser) {
+         browser.click(module, event);
+         return;
+      }
       if (!(event.getView().getTopInventory().getHolder() instanceof SpawnerGui.Holder h)) return;
       boolean cancelled = event.isCancelled();
       event.setCancelled(true);

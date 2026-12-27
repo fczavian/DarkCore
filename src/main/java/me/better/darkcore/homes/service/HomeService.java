@@ -4,6 +4,8 @@ import java.util.List;
 import java.util.Optional;
 import me.better.darkcore.homes.Home;
 import me.better.darkcore.homes.HomeModule;
+import me.better.darkcore.protection.LandAccess;
+import me.better.darkcore.protection.SafeTravel;
 import org.bukkit.Location;
 import org.bukkit.entity.Player;
 
@@ -34,11 +36,33 @@ public class HomeService {
          player.sendMessage(this.module.getMessages().get("home-max-homes"));
          this.module.getConfig().getSound("error").play(player);
       } else {
-         Home home = Home.fromLocation(targetSlot, player.getLocation());
+         Location at = player.getLocation();
+         if (!canSetHome(player, at)) return;
+         Home home = Home.fromLocation(targetSlot, at);
          this.module.getStorage().setHome(player.getUniqueId(), home);
          player.sendMessage(this.module.getMessages().get("home-set"));
          this.module.getConfig().getSound("ui-click").play(player);
       }
+   }
+
+   public static boolean canSetHome(Player player, Location at) {
+      if (!LandAccess.allows(player, at, LandAccess.Action.ENTER) || !at.getWorld().getWorldBorder().isInside(at)) {
+         player.sendMessage("§c⚠ You cannot set a home here.");
+         return false;
+      }
+      if (!player.isOnGround() || at.getY() <= at.getWorld().getMinHeight() || at.getY() + 1.8 >= at.getWorld().getMaxHeight()) {
+         player.sendMessage("§c⚠ Stand on safe ground to set a home.");
+         return false;
+      }
+      for (double dy : new double[]{-0.05, 0, 0.9, 1.79}) {
+         var block = at.clone().add(0, dy, 0).getBlock();
+         if (SafeTravel.dangerous(block.getType().name()) || dy > 0 && !block.isPassable()
+            && block.getBoundingBox().getMaxY() > at.getY() + 0.01) {
+            player.sendMessage("§c⚠ Choose a safe spot with more headroom.");
+            return false;
+         }
+      }
+      return true;
    }
 
    private boolean isTaken(List<Home> homes, int slot) {

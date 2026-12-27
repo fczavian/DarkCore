@@ -27,6 +27,10 @@ public class TpaGuiListener implements Listener {
                boolean positive = slot == 15;
                viewer.closeInventory();
                Player other = Bukkit.getPlayer(holder.otherUuid);
+               if (other != null && (!module.canView(viewer, other) || !module.canView(other, viewer))) {
+                  viewer.sendMessage(module.getMessages().get("tpa-no-pending"));
+                  return;
+               }
                switch (holder.kind) {
                   case TPA:
                   case TPAHERE:

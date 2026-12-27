@@ -180,7 +180,10 @@ public class HomeCommand implements CommandExecutor, TabCompleter, org.bukkit.ev
       try {
          String result;
          if (action.equals("set")) {
-            Home home = Home.fromLocation(slot, ((Player)sender).getLocation());
+            Player admin = (Player)sender;
+            var at = admin.getLocation();
+            if (!me.better.darkcore.homes.service.HomeService.canSetHome(admin, at)) return;
+            Home home = Home.fromLocation(slot, at);
             storage.setHome(id, home);
             result = "Set home #" + slot + " for " + name + " in " + home.getWorld();
          } else {

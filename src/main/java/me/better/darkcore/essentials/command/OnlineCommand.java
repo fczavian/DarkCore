@@ -18,11 +18,10 @@ public class OnlineCommand implements CommandExecutor {
    }
 
    public boolean onCommand(CommandSender sender, Command command, String label, String[] args) {
-      boolean seesVanished = !(sender instanceof Player) || sender.hasPermission("darkcore.essentials.vanish");
       List<Player> shown = new ArrayList<>();
 
       for (Player online : Bukkit.getOnlinePlayers()) {
-         if (!this.module.isVanished(online.getUniqueId()) || seesVanished) {
+         if (this.module.canView(sender, online)) {
             shown.add(online);
          }
       }

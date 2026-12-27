@@ -55,8 +55,8 @@ public class TpaCommand implements CommandExecutor, TabCompleter {
       if (args.length < 1) {
          sender.sendMessage(this.module.getMessages().get("invalid-usage", Map.of("%usage%", "/" + (here ? "tpahere" : "tpa") + " <player>")));
       } else {
-         Player target = Bukkit.getPlayerExact(args[0]);
-         if (target != null && target.isOnline()) {
+         Player target = this.module.visiblePlayer(sender, args[0]);
+         if (target != null && target.isOnline() && this.module.canView(target, sender)) {
             if (target.getUniqueId().equals(sender.getUniqueId())) {
                sender.sendMessage(this.module.getMessages().get("tpa-self"));
             } else {
@@ -74,7 +74,7 @@ public class TpaCommand implements CommandExecutor, TabCompleter {
          receiver.sendMessage(this.module.getMessages().get("tpa-no-pending"));
       } else {
          Player requester = Bukkit.getPlayer(request.senderUuid());
-         if (requester != null && requester.isOnline()) {
+         if (requester != null && requester.isOnline() && module.canView(receiver, requester) && module.canView(requester, receiver)) {
             receiver.openInventory(this.module.getTpaMenuGui().build(TpaMenuGui.Kind.TPACCEPT, receiver, requester, request.here()));
          } else {
             receiver.sendMessage(this.module.getMessages().get("tpa-no-pending"));
@@ -108,7 +108,8 @@ public class TpaCommand implements CommandExecutor, TabCompleter {
          return new ArrayList<>();
       } else {
          String partial = args[0].toLowerCase();
-         return Bukkit.getOnlinePlayers().stream().<String>map(Player::getName).filter(n -> n.toLowerCase().startsWith(partial)).collect(Collectors.toList());
+         return Bukkit.getOnlinePlayers().stream().filter(p -> module.canView(sender, p))
+            .map(Player::getName).filter(n -> n.toLowerCase().startsWith(partial)).collect(Collectors.toList());
       }
    }
 }

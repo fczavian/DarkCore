@@ -5,6 +5,7 @@ import java.util.Map;
 import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
 import me.better.darkcore.homes.HomeModule;
+import me.better.darkcore.protection.LandAccess;
 import me.better.darkcore.util.TeleportBypass;
 import net.md_5.bungee.api.ChatMessageType;
 import net.md_5.bungee.api.chat.TextComponent;
@@ -77,18 +78,20 @@ public class HomeTeleportService {
    }
 
    private void doTeleport(Player player, Location destination) {
-      me.better.darkcore.protection.SafeTravel.teleport(module.getPlugin(), player, destination).thenAccept(success -> {
-         if (!Boolean.TRUE.equals(success)) {
-            player.getScheduler().run(module.getPlugin(), task -> player.sendMessage("Home unavailable or unsafe."), null);
-            return;
-         }
-         if (success) {
-            player.getScheduler().run(this.module.getPlugin(), task -> {
-               player.sendMessage(this.module.getMessages().get("home-teleported"));
-               this.module.getConfig().getSound("teleported").play(player);
-            }, null);
-         }
-      });
+      if (destination == null || !destination.isWorldLoaded() || !destination.getWorld().getWorldBorder().isInside(destination)
+         || !LandAccess.allows(player, destination, LandAccess.Action.ENTER)) {
+         player.sendMessage("§c⚠ This home is unavailable or access is restricted.");
+         return;
+      }
+      player.teleportAsync(destination).whenComplete((success, error) ->
+         player.getScheduler().run(module.getPlugin(), task -> {
+            if (error != null || !Boolean.TRUE.equals(success)) {
+               player.sendMessage("§c⚠ Home teleport cancelled.");
+               return;
+            }
+            player.sendMessage(module.getMessages().get("home-teleported"));
+            module.getConfig().getSound("teleported").play(player);
+         }, null));
    }
 
    private boolean moved(Location a, Location b) {

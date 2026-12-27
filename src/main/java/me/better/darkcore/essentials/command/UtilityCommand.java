@@ -101,7 +101,7 @@ public class UtilityCommand implements CommandExecutor, TabCompleter {
       args = DarkGuards.enderArgs(sender, args);
       if (sender instanceof Player player) {
          if (args.length >= 1) {
-            Player target = Bukkit.getPlayerExact(args[0]);
+            Player target = this.module.visiblePlayer(sender, args[0]);
             if (target == null) {
                sender.sendMessage(this.module.getMessages().get("player-not-found", Map.of("%player%", args[0])));
             } else {
@@ -119,7 +119,7 @@ public class UtilityCommand implements CommandExecutor, TabCompleter {
 
    private void feed(CommandSender sender, String[] args) {
       if (args.length >= 1) {
-         Player target = Bukkit.getPlayerExact(args[0]);
+         Player target = this.module.visiblePlayer(sender, args[0]);
          if (target == null) {
             sender.sendMessage(this.module.getMessages().get("player-not-found", Map.of("%player%", args[0])));
          } else {
@@ -141,7 +141,7 @@ public class UtilityCommand implements CommandExecutor, TabCompleter {
 
    private void heal(CommandSender sender, String[] args) {
       if (args.length >= 1) {
-         Player target = Bukkit.getPlayerExact(args[0]);
+         Player target = this.module.visiblePlayer(sender, args[0]);
          if (target == null) {
             sender.sendMessage(this.module.getMessages().get("player-not-found", Map.of("%player%", args[0])));
          } else {
@@ -163,7 +163,7 @@ public class UtilityCommand implements CommandExecutor, TabCompleter {
 
    private void clearinventory(CommandSender sender, String[] args) {
       if (args.length >= 1) {
-         Player target = Bukkit.getPlayerExact(args[0]);
+         Player target = this.module.visiblePlayer(sender, args[0]);
          if (target == null) {
             sender.sendMessage(this.module.getMessages().get("player-not-found", Map.of("%player%", args[0])));
          } else {
@@ -187,7 +187,7 @@ public class UtilityCommand implements CommandExecutor, TabCompleter {
       if (args.length < 1) {
          sender.sendMessage(this.module.getMessages().get("whois-usage"));
       } else {
-         Player target = Bukkit.getPlayerExact(args[0]);
+         Player target = this.module.visiblePlayer(sender, args[0]);
          if (target == null) {
             sender.sendMessage(this.module.getMessages().get("player-not-found", Map.of("%player%", args[0])));
          } else {
@@ -266,7 +266,7 @@ public class UtilityCommand implements CommandExecutor, TabCompleter {
          } else if (mode == null) {
             sender.sendMessage(this.module.getMessages().get("gamemode-invalid", Map.of("%mode%", args[0])));
          } else if (args.length >= 2) {
-            Player target = Bukkit.getPlayerExact(args[1]);
+            Player target = this.module.visiblePlayer(sender, args[1]);
             if (target == null) {
                sender.sendMessage(this.module.getMessages().get("player-not-found", Map.of("%player%", args[1])));
             } else {
@@ -286,7 +286,7 @@ public class UtilityCommand implements CommandExecutor, TabCompleter {
       if (!this.canUseGameMode(sender, mode)) {
          sender.sendMessage(this.module.getMessages().get("no-permission"));
       } else if (args.length >= 1) {
-         Player target = Bukkit.getPlayerExact(args[0]);
+         Player target = this.module.visiblePlayer(sender, args[0]);
          if (target == null) {
             sender.sendMessage(this.module.getMessages().get("player-not-found", Map.of("%player%", args[0])));
          } else {
@@ -321,7 +321,7 @@ public class UtilityCommand implements CommandExecutor, TabCompleter {
       Player target;
       boolean self;
       if (args.length >= 1) {
-         target = Bukkit.getPlayerExact(args[0]);
+         target = this.module.visiblePlayer(sender, args[0]);
          self = false;
       } else {
          if (!(sender instanceof Player player)) {
@@ -350,7 +350,7 @@ public class UtilityCommand implements CommandExecutor, TabCompleter {
       Player target;
       boolean self;
       if (args.length >= 1) {
-         target = Bukkit.getPlayerExact(args[0]);
+         target = this.module.visiblePlayer(sender, args[0]);
          self = false;
       } else {
          if (!(sender instanceof Player player)) {
@@ -395,7 +395,7 @@ public class UtilityCommand implements CommandExecutor, TabCompleter {
          if (speed >= 1 && speed <= max) {
             float bukkitSpeed = speed / 10.0F;
             if (args.length >= 2) {
-               Player target = Bukkit.getPlayerExact(args[1]);
+               Player target = this.module.visiblePlayer(sender, args[1]);
                if (target == null) {
                   sender.sendMessage(this.module.getMessages().get("player-not-found", Map.of("%player%", args[1])));
                } else {
@@ -432,14 +432,14 @@ public class UtilityCommand implements CommandExecutor, TabCompleter {
 
       return switch (name) {
          case "enderchest", "feed", "heal", "clearinventory", "whois", "god", "fly", "gmc", "gms", "gmsp" -> args.length == 1
-            ? onlinePlayers(partial)
+            ? onlinePlayers(sender, partial)
             : List.of();
          case "gamemode" -> {
             switch (args.length) {
                case 1:
                   yield startsWith(List.of("survival", "creative", "adventure", "spectator"), partial);
                case 2:
-                  yield onlinePlayers(partial);
+                  yield onlinePlayers(sender, partial);
                default:
                   yield List.of();
             }
@@ -449,7 +449,7 @@ public class UtilityCommand implements CommandExecutor, TabCompleter {
                case 1:
                   yield startsWith(List.of("1", "2", "3", "4", "5", "6", "7", "8", "9", "10"), partial);
                case 2:
-                  yield onlinePlayers(partial);
+                  yield onlinePlayers(sender, partial);
                default:
                   yield List.of();
             }
@@ -458,8 +458,8 @@ public class UtilityCommand implements CommandExecutor, TabCompleter {
       };
    }
 
-   private static List<String> onlinePlayers(String partial) {
-      return Bukkit.getOnlinePlayers().stream().<String>map(Player::getName).filter(n -> n.toLowerCase().startsWith(partial)).collect(Collectors.toList());
+   private List<String> onlinePlayers(CommandSender sender, String partial) {
+      return Bukkit.getOnlinePlayers().stream().filter(p -> module.canView(sender, p)).map(Player::getName).filter(n -> n.toLowerCase().startsWith(partial)).collect(Collectors.toList());
    }
 
    private static List<String> startsWith(List<String> options, String partial) {

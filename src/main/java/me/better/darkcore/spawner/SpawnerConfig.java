@@ -1,5 +1,8 @@
 package me.better.darkcore.spawner;
 
+import java.io.IOException;
+import java.nio.file.Files;
+import java.nio.file.StandardOpenOption;
 import java.util.List;
 import java.util.Map;
 import java.util.Map.Entry;
@@ -9,15 +12,63 @@ import me.better.darkcore.util.ModuleConfig;
 
 public class SpawnerConfig {
    private final ModuleConfig config;
+   private String hologram;
+   private int hopperInterval;
+   private int hopperAmount;
+   private double xpMultiplier;
 
    public SpawnerConfig(ModuleConfig config) {
       this.config = config;
-      this.soundDefaults();
+      this.loadSettings();
    }
 
-   private void soundDefaults() {
+   private void loadSettings() {
+      var yaml = config.yaml();
+      var lines = yaml.isList("hologram.lines") ? yaml.getStringList("hologram.lines") : List.of(
+         "&#64E9FF&l%mob_name% &#FFD166&l%amount%x",
+         "&#78F5AA&lXP &f%xp%&7/&f%max_xp%",
+         "&#FFC66D&lɪᴛᴇᴍѕ &f%items%&7/&f%max_items%");
+      var section = new org.bukkit.configuration.file.YamlConfiguration();
+      if (!yaml.contains("xp-multiplier")) section.set("xp-multiplier", 10.0);
+      if (!yaml.contains("hopper")) {
+         section.set("hopper.enabled", true);
+         section.set("hopper.interval-ticks", 20);
+         section.set("hopper.amount", 64);
+      }
+      if (!yaml.contains("hologram")) {
+         section.set("hologram.enabled", true);
+         section.set("hologram.height", 0.25);
+         section.set("hologram.spacing", 0);
+         section.set("hologram.lines", lines);
+      }
+      if (!section.getKeys(false).isEmpty() && yaml.isConfigurationSection("general")) {
+         var file = config.plugin().getDataFolder().toPath().resolve("spawners/config.yml");
+         try {
+            Files.writeString(file, "\n" + section.saveToString(), StandardOpenOption.APPEND);
+         } catch (IOException ex) {
+            config.plugin().getLogger().warning("Could not append spawner defaults: " + ex.getMessage());
+         }
+      }
+      hopperInterval = yaml.getBoolean("hopper.enabled", true) ? Math.max(4, yaml.getInt("hopper.interval-ticks", 20)) : 0;
+      hopperAmount = Math.clamp(yaml.getInt("hopper.amount", 64), 1, 320);
+      double multiplier = yaml.getDouble("xp-multiplier", 10.0);
+      xpMultiplier = Double.isFinite(multiplier) && multiplier >= 0 ? multiplier : 10.0;
+      int gap = Math.clamp(yaml.getInt("hologram.spacing", 0), 0, 10);
+      hologram = yaml.getBoolean("hologram.enabled", true) ? String.join("\n".repeat(gap + 1), lines) : "";
       this.config.yaml().addDefault("sounds.spawner-close.sound", "BLOCK_ENDER_CHEST_CLOSE");
       this.config.yaml().addDefault("sounds.error.sound", "BLOCK_NOTE_BLOCK_BASS");
+   }
+
+   public String hologram() {
+      return hologram;
+   }
+
+   public int hopperInterval() { return hopperInterval; }
+   public int hopperAmount() { return hopperAmount; }
+   public double xpMultiplier() { return xpMultiplier; }
+
+   public double hologramOffset() {
+      return 0.5 + Math.clamp(config.yaml().getDouble("hologram.height", 0.25), -5.0, 16.0);
    }
 
    public boolean isAllowNaturalSpawner() {
@@ -77,6 +128,6 @@ public class SpawnerConfig {
 
    public void reload() {
       this.config.reload();
-      this.soundDefaults();
+      this.loadSettings();
    }
 }

@@ -57,8 +57,22 @@ public class MobDefinition {
       return this.drops;
    }
 
-   public int getExpAmount() {
-      return this.expAmount;
+   public int getExpAmount(double multiplier) {
+      return Math.clamp(Math.round(multiplier * expAmount), 0, Integer.MAX_VALUE);
+   }
+
+   public int slotsFor(int amount) {
+      return Math.clamp((long) maxSlots * amount, 1, Integer.MAX_VALUE);
+   }
+
+   public int xpCapacity(int amount) {
+      return Math.clamp((long) maxExp * amount, 0, Integer.MAX_VALUE);
+   }
+
+   public int nextXp(int current, int amount, double multiplier) {
+      int limit = xpCapacity(amount);
+      long generated = (long) getExpAmount(multiplier) * amount;
+      return Math.clamp(current + generated, current, Math.max(current, limit == 0 ? Integer.MAX_VALUE : limit));
    }
 
    public int getMaxExp() {

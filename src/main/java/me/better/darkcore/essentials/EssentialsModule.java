@@ -7,6 +7,10 @@ import java.util.HashSet;
 import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
+import java.util.concurrent.ConcurrentHashMap;
+import me.better.darkcore.util.FoliaTasks;
+import org.bukkit.Bukkit;
+import org.bukkit.command.CommandSender;
 import me.better.darkcore.essentials.command.AdminCommand;
 import me.better.darkcore.essentials.command.AnnouncementCommand;
 import me.better.darkcore.essentials.command.BaltopCommand;
@@ -46,8 +50,6 @@ import org.bukkit.command.TabCompleter;
 import org.bukkit.entity.Player;
 import org.bukkit.event.HandlerList;
 import org.bukkit.plugin.java.JavaPlugin;
-import org.bukkit.potion.PotionEffect;
-import org.bukkit.potion.PotionEffectType;
 
 public class EssentialsModule implements HuntModule {
    private final JavaPlugin plugin;
@@ -72,7 +74,7 @@ public class EssentialsModule implements HuntModule {
    private TrashCommand trashCommand;
    private JailService jailService;
    private final Set<UUID> godPlayers = new HashSet<>();
-   private final Set<UUID> vanishedPlayers = new HashSet<>();
+   private final Set<UUID> vanishedPlayers = ConcurrentHashMap.newKeySet();
    private final Map<UUID, Boolean> flightBeforeVanish = Collections.synchronizedMap(new HashMap<>());
 
    public EssentialsModule(JavaPlugin var1) {
@@ -370,15 +372,7 @@ public class EssentialsModule implements HuntModule {
          this.vanishedPlayers.remove(var1.getUniqueId());
       }
 
-      for (Player var4 : this.plugin.getServer().getOnlinePlayers()) {
-         if (!var4.getUniqueId().equals(var1.getUniqueId())) {
-            if (var2) {
-               var4.hidePlayer(this.plugin, var1);
-            } else {
-               var4.showPlayer(this.plugin, var1);
-            }
-         }
-      }
+      this.updateViewers(var1);
 
       if (var2) {
          this.applyVanishEffects(var1);
@@ -388,7 +382,6 @@ public class EssentialsModule implements HuntModule {
    }
 
    public void applyVanishEffects(Player var1) {
-      var1.addPotionEffect(new PotionEffect(PotionEffectType.INVISIBILITY, -1, 0, false, false, true));
       var1.setAllowFlight(true);
       if (!var1.isOnGround()) {
          var1.setFlying(true);
@@ -396,7 +389,6 @@ public class EssentialsModule implements HuntModule {
    }
 
    private void removeVanishEffects(Player var1) {
-      var1.removePotionEffect(PotionEffectType.INVISIBILITY);
       boolean var2 = this.flightBeforeVanish.getOrDefault(var1.getUniqueId(), false);
       this.flightBeforeVanish.remove(var1.getUniqueId());
       GameMode var3 = var1.getGameMode();
@@ -408,22 +400,40 @@ public class EssentialsModule implements HuntModule {
 
    public void reapplyVanish(Player var1) {
       if (this.isVanished(var1.getUniqueId())) {
-         for (Player var3 : this.plugin.getServer().getOnlinePlayers()) {
-            if (!var3.getUniqueId().equals(var1.getUniqueId())) {
-               var3.hidePlayer(this.plugin, var1);
-            }
-         }
-
+         this.updateViewers(var1);
          this.applyVanishEffects(var1);
       }
    }
 
-   public void hideVanishedFrom(Player var1) {
-      for (UUID var3 : this.vanishedPlayers) {
-         Player var4;
-         if (!var3.equals(var1.getUniqueId()) && (var4 = this.plugin.getServer().getPlayer(var3)) != null) {
-            var1.hidePlayer(this.plugin, var4);
-         }
+   public boolean canView(CommandSender viewer, Player target) {
+      return !isVanished(target.getUniqueId()) || !(viewer instanceof Player player)
+         || player.getUniqueId().equals(target.getUniqueId()) || player.isOp()
+         || player.hasPermission("darkcore.essentials.vanish.see");
+   }
+
+   public Player visiblePlayer(CommandSender viewer, String name) {
+      Player target = Bukkit.getPlayerExact(name);
+      return target != null && canView(viewer, target) ? target : null;
+   }
+
+   private void updateViewers(Player target) {
+      for (Player viewer : Bukkit.getOnlinePlayers()) {
+         if (viewer == target) continue;
+         if (Bukkit.isOwnedByCurrentRegion(viewer)) updateVisibility(viewer, target);
+         else FoliaTasks.entity(plugin, viewer, () -> updateVisibility(viewer, target));
+      }
+   }
+
+   private void updateVisibility(Player viewer, Player target) {
+      if (!target.isOnline()) return;
+      if (canView(viewer, target)) viewer.showPlayer(plugin, target);
+      else viewer.hidePlayer(plugin, target);
+   }
+
+   public void hideVanishedFrom(Player viewer) {
+      for (UUID id : vanishedPlayers) {
+         Player target = Bukkit.getPlayer(id);
+         if (target != null && target != viewer) updateVisibility(viewer, target);
       }
    }
 }

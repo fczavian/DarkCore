@@ -1,4 +1,22 @@
 # DarkCore Spawner Configuration
+# Multiply each mob's exp.amount before applying stack size. 0 disables XP production.
+xp-multiplier: 10.0
+hopper:
+  enabled: true
+  # 20 server ticks = 1 second at normal speed. Minimum 4 ticks.
+  interval-ticks: 20
+  # Maximum items per hopper transfer (1-320), across stored stacks.
+  amount: 64
+hologram:
+  enabled: true
+  # Height in blocks above the top face. Spacing adds blank rows between lines.
+  height: 0.25
+  spacing: 0
+  # Use & formatting, &#RRGGBB colors, or '' for an extra blank line.
+  lines:
+    - '&#64E9FF&l%mob_name% &#FFD166&l%amount%x'
+    - '&#78F5AA&lXP &f%xp%&7/&f%max_xp%'
+    - '&#FFC66D&lɪᴛᴇᴍѕ &f%items%&7/&f%max_items%'
 general:
   Allow-Natural-Spawner: true
   Allow-Break-Natural-Spawner: true
@@ -39,7 +57,7 @@ messages:
   stack-added: '&fAdded &#FF003E%amount% &fspawner(s) to the stack!'
   player-not-found: '&fPlayer &#FF003E%player% &fwas not found!'
   invalid-mob: '&fInvalid mob type! Valid types: &#FF003E%types%'
-  usage-main: '&fUsage &#FF003E- &f/spawners <give|reload>'
+  usage-main: '&fUsage &#FF003E- &f/spawners <list [player]|give|reload>'
   usage-give: '&fUsage &#FF003E- &f/spawners give <player> <mob_type> [amount]'
   gave-spawner: '&fGave &#FF003E%amount% %mob_type% &fspawner(s) to %player%!'
   max-spawners-reached: '&fYou have reached your spawner limit of &#FF003E%max% &fspawners!'

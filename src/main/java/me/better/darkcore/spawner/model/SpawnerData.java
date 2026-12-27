@@ -25,7 +25,7 @@ public class SpawnerData {
    public void changed() { revision++; }
 
    private String mobId;
-   private int amount;
+   private volatile int amount;
    private UUID owner;
    private int exp;
    private long lastProductionMillis;

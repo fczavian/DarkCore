@@ -35,7 +35,7 @@ public class SpawnerItemFactory {
             "%interval%",
             String.valueOf(mob.getIntervalSeconds()),
             "%exp_amount%",
-            String.valueOf(mob.getExpAmount()),
+            String.valueOf(mob.getExpAmount(module.getConfig().xpMultiplier())),
             "%max_exp%",
             String.valueOf(mob.getMaxExp()),
             "%max_slots%",

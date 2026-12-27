@@ -122,4 +122,8 @@ public class SpawnerModule implements HuntModule {
    public SpawnerGui getGui() {
       return this.gui;
    }
+
+   public void removeLabel(me.better.darkcore.spawner.model.SpawnerData data) {
+      this.productionTask.removeLabel(data);
+   }
 }

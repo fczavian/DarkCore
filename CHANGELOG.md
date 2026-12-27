@@ -1,4 +1,127 @@
-# DarkCore 1.0.5 update
+# DarkCore 1.0.5 • Stacked spawner holograms
+
+- Aim at the cage you want to inspect. The selected label moves above stacked cages, including cages in the adjacent row that would cut through the text. Moving the label keeps it linked to the original cage and its own XP and inventory.
+- If a ceiling or another block prevents the text from fitting, the selected cage's stats appear in the action bar while you point directly at it. This shares the action bar with other server messages. The fallback uses the configured lines and colors, with blank rows removed.
+- The plugin rechecks clearance during scheduled spawner updates. Removing the obstruction restores the normal label. The check considers the configured height and line count, including blank lines, and looks up to 24 blocks above the cage.
+
+Replace the previous JAR while the server is stopped and restart. No configuration changes, new dependencies, permissions or data migration are required.
+
+Changed files are `src/main/java/me/better/darkcore/spawner/service/SpawnerProductionTask.java`, `tools/SpawnerLabelChecks.java` and `CHANGELOG.md`.
+
+The automated checks cover clear space, stacked and adjacent rows, low ceilings, taller labels and vertical target selection. Check actual rendering and action bar messages in game, especially with custom fonts or unusually long lines.
+
+---
+
+# Previous DarkCore 1.0.5 • Hopper controls, XP and hologram visibility
+
+Back up your data, stop the server, replace the old DarkCore JAR and start the server. No new permissions, dependencies or database changes are required. The plugin appends the missing hopper section and XP multiplier to existing standard spawner configs without replacing custom values.
+
+## Settings
+
+Edit `plugins/DarkCore/spawners/config.yml` and run `/spawners reload`.
+
+```yaml
+xp-multiplier: 10.0
+hopper:
+  enabled: true
+  interval-ticks: 20
+  amount: 64
+```
+
+- Set `hopper.enabled` to `false` to disable extraction. Normal loot production continues.
+- Lower `interval-ticks` for faster transfers. The minimum is 4 ticks. At 20 TPS, 10 ticks is half a second. The interval controls the scan schedule. The existing spawner processing budget, chunk availability and pending saves can slow individual transfers.
+- `amount` limits how many items a hopper can receive per visit, from 1 to 320. One transfer can use multiple stored stacks. Only accepted items are deducted. Redstone locks and protection boundaries still apply.
+- `xp-multiplier` scales each mob's base XP. The result is rounded to the nearest whole XP per spawner and multiplied by the stack count, subject to the existing XP storage cap. Use 1 for the base rate or 0 to pause XP generation. Newly created spawner items show the adjusted rate.
+
+## Hologram visibility
+
+Each player sees one DarkCore spawner label at a time. Aim at a spawner to select it. When the crosshair falls between spawners, the plugin favors a nearby block close to the viewing direction. Selection updates every five ticks within 24 blocks. Players can inspect different spawners at the same time. Existing hologram formatting, position and enable settings still apply.
+
+## Verification
+
+Compiled 300 Java sources with Java 25 against Paper API 1.21.11. The compiler reported 27 warnings and zero errors. Parsed all 92 packaged YAML files and checked the new defaults. Automated tests covered a row of nine spawners, depth ordering, targets behind the viewer, XP multipliers, capped storage, partial transfers and limits across stacks.
+
+Live client rendering, simultaneous viewers, actual hopper timing, reload and redstone behavior still need an in-game check.
+
+## Modified files
+
+- Under `src/main/java/me/better/darkcore/spawner/` the changes are in `SpawnerConfig.java`, `SpawnerItemFactory.java`, `model/MobDefinition.java` and `service/SpawnerProductionTask.java`.
+- Also updated `src/main/resources/spawners/config.yml`, `tools/SpawnerLabelChecks.java` and `CHANGELOG.md`.
+
+---
+
+# Previous DarkCore 1.0.5 • Spawner storage, hoppers and homes
+
+Back up your plugin data, stop the server, replace the existing DarkCore JAR and start the server. No database reset is required. The plugin version and permission defaults are unchanged.
+
+## What changed
+
+- `/spawners list <player>` filters the admin browser by placer UUID. It accepts online players and names in the server cache. Refresh, pagination and totals retain the filter. Use `/spawners list` for all locations. The existing permission is `darkcore.spawner.admin`.
+- The spawner browser first checks above the spawner, then searches loaded space within three blocks. Clicking an entry still checks its block identity, permission, border and entry restrictions. Missing spawners, blocked landings, denied access and cancelled teleports have distinct messages.
+- Home safety checks now run when saving a home, including admin placement. Saved homes use their exact coordinates after the existing countdown and access checks. If terrain changes later, the plugin does not check footing again. Reset any home that has become hazardous.
+- XP per production cycle is the mob's configured `exp.amount` × 10 × stack size. Stored XP is capped at `exp.max` × stack size, with zero meaning unlimited. Existing stored balances remain intact. A base rate of 15 gives 150 XP per cycle or 450 for a stack of three, subject to the cap.
+- Item capacity is `production.max-slots` × stack size. Each spawner still rolls its own drops. The hologram counts items and shows the maximum using the stack sizes of stored items and the largest configured drop size for empty slots. A three-stack with 45 slots per unit and standard 64-item drops holds 8,640 items.
+- An enabled hopper directly below a loaded spawner receives up to one stored stack per scheduled visit. Full hoppers leave items in storage. Partial transfers leave the remainder. Redstone locks and claim and region boundaries are respected. XP stays in the spawner. Transfers reserve storage before delivery. An interrupted transfer can leave a pending record for manual reconciliation after a crash.
+
+## Hologram settings
+
+Edit `plugins/DarkCore/spawners/config.yml` and run `/spawners reload`. Existing standard configs receive the missing section automatically. Colors support legacy formatting and hex codes. Use empty lines for individual gaps. Height is measured in blocks above the top face. Spacing adds blank rows between each pair of lines. The display has a transparent background and no shadow.
+
+```yaml
+hologram:
+  enabled: true
+  height: 0.25
+  spacing: 0
+  lines:
+    - '&#64E9FF&l%mob_name% &#FFD166&l%amount%x'
+    - '&#78F5AA&lXP &f%xp%&7/&f%max_xp%'
+    - '&#FFC66D&lɪᴛᴇᴍѕ &f%items%&7/&f%max_items%'
+```
+
+## Build and checks
+
+Compiled 300 Java sources against Paper API 1.21.11 using JDK 25. The compiler reported 27 warnings and zero errors. Parsed 92 packaged YAML files and checked the hologram settings and plugin permissions. The standalone spawner checks cover label replacement, XP scaling, capacity, and simulated full, partial and complete hopper transfers.
+
+No live server was available. Check home placement and return, protected regions, name filtering, hologram rendering, blocked spawner landings and real hopper behavior on staging before deploying.
+
+## Modified files
+
+Java paths are relative to `src/main/java/me/better/darkcore/`.
+
+- `spawner/SpawnerConfig.java`, `spawner/command/SpawnerCommand.java`, `spawner/gui/SpawnerBrowser.java`, `spawner/gui/SpawnerGui.java`, `spawner/model/MobDefinition.java`, `spawner/service/SpawnerProductionTask.java`
+- `homes/command/HomeCommand.java`, `homes/service/HomeService.java`, `homes/service/HomeTeleportService.java`
+- `src/main/resources/plugin.yml`, `src/main/resources/spawners/config.yml`, `tools/SpawnerLabelChecks.java`, `CHANGELOG.md`
+
+---
+
+# Previous DarkCore 1.0.5 • Spawner browser, holograms and vanish
+
+Built from `DarkCore-main (2).zip`. Back up the plugin data, stop the server, replace the previous JAR with `build/DarkCore.jar` and start the server. Keep existing configs and storage.
+
+## Using this build
+
+- Run `/spawners` or `/spawners list` in game. The existing `darkcore.spawner.admin` permission defaults to operators and also grants give and reload. Each page holds 45 DarkCore locations. Each entry shows mob, stack size, placer, world and XYZ. If the player's name is unavailable, the entry shows their UUID or Unknown. Arrows switch pages. The compass shows totals and refreshes the list.
+- Left-click an entry to load the existing chunk and teleport above the spawner. DarkCore checks the permission, block identity, landing space and access restrictions. Unavailable worlds, unsafe landings and missing or mismatched spawners can prevent travel. Legacy records may require an authorized interaction to link the block first.
+- Loaded, linked spawners display a bold cyan name and gold stack count above a separate XP and storage section. XP shows the configured cap or ∞. Storage shows item count and occupied slots out of total slots because stacks can have different limits. Labels refresh on the existing spawner schedule and are not saved in world data.
+- Operators and players with `darkcore.essentials.vanish.see` can see DarkCore-vanished players in the world, Tab, `/online` and teleport suggestions. Normal players cannot target them through DarkCore's teleport commands. Teleporting still needs the usual command permissions. After changing staff permissions, rejoin to refresh world and Tab visibility. Other plugins can independently control visibility.
+
+## Verification
+
+Compiled 300 Java files using JDK 25 and Paper API 1.21.11 with 27 warnings and no errors. Checked 380 packaged classes by count, parsed all 92 YAML files and checked permission defaults and command registration. The 16 standalone checks cover spawner labels and mob displays, vanish permissions with proxy players, auctions and recovery, crates, homes, protection, random teleportation, messages, sales, storage and travel.
+
+Live multiplayer testing remains outstanding. On staging, check navigation with more than 45 locations, teleport with clear and blocked landings, collect XP and items, stack and break a spawner, then unload and reload its chunk. Compare world visibility, Tab and both arguments of `/tp` as an operator and a regular player during vanish and after reconnecting.
+
+## Files changed in this update
+
+Java paths start at `src/main/java/me/better/darkcore/`.
+
+- `spawner/SpawnerModule.java`, `spawner/command/SpawnerCommand.java`, `spawner/gui/SpawnerBrowser.java`, `spawner/listener/SpawnerBlockListener.java`, `spawner/listener/SpawnerGuiListener.java`, `spawner/model/SpawnerData.java`, `spawner/service/SpawnerProductionTask.java`
+- `essentials/EssentialsModule.java`, `essentials/command/OnlineCommand.java`, `essentials/command/TeleportCommand.java`, `essentials/command/TpaCommand.java`, `essentials/command/UtilityCommand.java`, `essentials/listener/EssentialsPlayerListener.java`, `essentials/listener/TpaGuiListener.java`
+- `src/main/resources/plugin.yml`, `src/main/resources/spawners/config.yml`, `tools/SpawnerLabelChecks.java`, `tools/VanishChecks.java`, `CHANGELOG.md`
+
+---
+
+# Previous DarkCore 1.0.5 update
 
 This build keeps the existing plugin version and permissions. The installable file is `build/DarkCore.jar`. Back up your plugin data, stop the server, replace the old JAR and start the server. No database migration or config reset is required for these changes.
 

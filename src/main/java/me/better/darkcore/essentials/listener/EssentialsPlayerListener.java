@@ -10,15 +10,12 @@ import me.better.darkcore.util.FoliaTasks;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.serializer.legacy.LegacyComponentSerializer;
 import org.bukkit.Location;
-import org.bukkit.entity.LivingEntity;
 import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.EventPriority;
 import org.bukkit.event.Listener;
-import org.bukkit.event.entity.EntityPotionEffectEvent;
+import org.bukkit.event.server.TabCompleteEvent;
 import org.bukkit.event.entity.PlayerDeathEvent;
-import org.bukkit.event.entity.EntityPotionEffectEvent.Action;
-import org.bukkit.event.entity.EntityPotionEffectEvent.Cause;
 import org.bukkit.event.player.AsyncPlayerPreLoginEvent;
 import org.bukkit.event.player.PlayerGameModeChangeEvent;
 import org.bukkit.event.player.PlayerJoinEvent;
@@ -58,7 +55,8 @@ public class EssentialsPlayerListener implements Listener {
    @EventHandler
    public void onJoin(PlayerJoinEvent event) {
       Player player = event.getPlayer();
-      if (this.module.getConfig().isDisableJoinMessage()) {
+      if (this.module.getConfig().isDisableJoinMessage()
+         || this.module.isVanished(player.getUniqueId()) && this.module.getConfig().isVanishHideJoinMessage()) {
          event.joinMessage(null);
       } else {
          event.joinMessage(this.buildStatusMessage(player, "join-format"));
@@ -99,19 +97,14 @@ public class EssentialsPlayerListener implements Listener {
       }
    }
 
-   @EventHandler(
-      ignoreCancelled = true
-   )
-   public void onEffectChange(EntityPotionEffectEvent event) {
-      LivingEntity action = (LivingEntity)event.getEntity();
-      if (action instanceof Player player && this.module.isVanished(player.getUniqueId())) {
-         if (event.getModifiedType() == PotionEffectType.INVISIBILITY) {
-            Action actionx = event.getAction();
-            if ((actionx == Action.REMOVED || actionx == Action.CLEARED) && event.getCause() != Cause.PLUGIN) {
-               event.setCancelled(true);
-            }
-         }
-      }
+   @EventHandler(priority = EventPriority.HIGHEST, ignoreCancelled = true)
+   public void onComplete(TabCompleteEvent event) {
+      if (!(event.getSender() instanceof Player player) || module.getVanishedPlayers().isEmpty()) return;
+      var suggestions = new java.util.ArrayList<>(event.getCompletions());
+      if (suggestions.removeIf(name -> {
+         Player target = org.bukkit.Bukkit.getPlayerExact(name);
+         return target != null && !module.canView(player, target);
+      })) event.setCompletions(suggestions);
    }
 
    @EventHandler
@@ -135,7 +128,8 @@ public class EssentialsPlayerListener implements Listener {
    @EventHandler
    public void onQuit(PlayerQuitEvent event) {
       Player player = event.getPlayer();
-      if (this.module.getConfig().isDisableQuitMessage()) {
+      if (this.module.getConfig().isDisableQuitMessage()
+         || this.module.isVanished(player.getUniqueId()) && this.module.getConfig().isVanishHideQuitMessage()) {
          event.quitMessage(null);
       } else {
          event.quitMessage(this.buildStatusMessage(player, "quit-format"));
