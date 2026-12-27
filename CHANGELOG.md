@@ -1,3 +1,9 @@
+## Held trade items and amount entry
+
+- Offering a stack removes it immediately. Click it on the left to take it back. Cancellation returns held items. If inventory space runs out, free space and use /trade to recover saved items. Login also retries pending returns.
+- Money accepts whole units and shorthand such as 24k, 1.5K and 2m. XP still uses whole points.
+- Insufficient money or XP appears in the trade window. Both players hear the standard level-up sound on completion.
+
 ## Combat and trade interactions
 
 - A combat hit on a player cancels active trades for the victim and the responsible player, including projectile shooters. Cancelled hits are ignored.
