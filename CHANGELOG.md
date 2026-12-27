@@ -1,3 +1,8 @@
+## Long-distance trading
+
+- /trade <player> now sends invitations across Folia regions and worlds. Each player's GUI, held items and XP are handled on their own region.
+- Added simulated checks for successful remote settlement, repeated delivery attempts and a disconnect between the two players' checks.
+
 ## Held trade items and amount entry
 
 - Offering a stack removes it immediately. Click it on the left to take it back. Cancellation returns held items. If inventory space runs out, free space and use /trade to recover saved items. Login also retries pending returns.

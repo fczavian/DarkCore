@@ -29,10 +29,11 @@ public final class TradeModule implements HuntModule, Listener, CommandExecutor 
    private final Map<Player, Session> active = new ConcurrentHashMap<>();
    private final Map<Player, Player> invitations = new ConcurrentHashMap<>();
    private int limit;
-   private final NamespacedKey heldItems;
+   private final NamespacedKey heldItems, heldXp;
 
    public TradeModule(DarkCore plugin) {
       this.plugin = plugin;
+      heldXp = new NamespacedKey(plugin, "trade_held_xp");
       heldItems = new NamespacedKey(plugin, "trade_held_items");
       signs = new SignPromptService(plugin);
    }
@@ -78,8 +79,9 @@ public final class TradeModule implements HuntModule, Listener, CommandExecutor 
       }
       if (!(sender instanceof Player p)) return true;
       if (!active.containsKey(p) && p.getPersistentDataContainer().has(heldItems)) {
-         if (refund(p)) p.sendMessage(PREFIX + "§aYour remaining trade items were returned.");
-         return true;
+         if (!refund(p)) return true;
+         p.sendMessage(PREFIX + "§aYour remaining trade items were returned.");
+         if (args.length == 0) return true;
       }
       if (args.length == 2 && args[0].equalsIgnoreCase("accept")) {
          Player invitedBy = invitations.get(p);
@@ -136,6 +138,11 @@ public final class TradeModule implements HuntModule, Listener, CommandExecutor 
 
    private boolean refund(Player player) {
       var data = player.getPersistentDataContainer();
+      int xp = data.getOrDefault(heldXp, PersistentDataType.INTEGER, 0);
+      if (xp > 0) {
+         player.setExperienceLevelAndProgress(Math.addExact(player.calculateTotalExperiencePoints(), xp));
+      }
+      data.remove(heldXp);
       byte[] bytes = data.get(heldItems, PersistentDataType.BYTE_ARRAY);
       if (bytes == null) return true;
       var items = ItemStack.deserializeItemsFromBytes(bytes);
@@ -154,37 +161,47 @@ public final class TradeModule implements HuntModule, Listener, CommandExecutor 
       invitations.values().removeIf(player::equals);
    }
 
+   private void onPlayer(Player p, Runnable work) {
+      if (Bukkit.isOwnedByCurrentRegion(p)) work.run();
+      else if (plugin.isEnabled()) FoliaTasks.entity(plugin, p, work);
+   }
+
    private void request(Player p, Player other) {
-      if (other == null || other == p || !Bukkit.isOwnedByCurrentRegion(other) || !other.isOnline()
-            || !p.canSee(other) || !other.canSee(p) || !other.hasPermission("darkcore.trade")) {
-         p.sendMessage(PREFIX + "Choose an available player using §f/trade <player> §7or §bsneak + right-click§7.");
+      if (other == null || !other.isOnline() || !p.canSee(other)) {
+         p.sendMessage(PREFIX + "§ePlayer unavailable. §7Use §f/trade <online player>§7.");
+      } else if (p.equals(other)) {
+         p.sendMessage(PREFIX + "§eChoose someone other than yourself.");
       } else if (active.containsKey(p) || active.containsKey(other)) {
          p.sendMessage(PREFIX + "§eOne of you is already trading.");
-      } else if (!refund(p) || !refund(other)) {
+      } else if (!refund(p)) {
          p.sendMessage(PREFIX + "§eCollect pending items before starting another trade.");
-      } else if (invitations.get(p) == other) {
+      } else if (other.equals(invitations.get(p))) {
          clearRequests(p);
          clearRequests(other);
          Session session = new Session(other, p);
          for (Offer side : session.sides) active.put(side.player, session);
-         session.draw();
-         for (Offer side : session.sides) {
-            if (session.done) break;
-            side.player.openInventory(side.gui);
-            side.sound(Sound.BLOCK_AMETHYST_BLOCK_CHIME);
-         }
-         session.monitor();
+         for (Offer side : session.sides) onPlayer(side.player, () -> session.open(side));
       } else if (invitations.putIfAbsent(other, p) == null) {
-         p.playSound(p.getLocation(), Sound.ENTITY_ENDER_EYE_LAUNCH, 0.7f, 1.3f);
-         p.sendMessage(PREFIX + "Invitation sent to §b" + other.getName() + "§7. Expires in §f30s§7.");
-         other.sendMessage(Component.text("Trade ◆ ", NamedTextColor.AQUA)
-               .append(Component.text(p.getName(), NamedTextColor.GOLD))
-               .append(Component.text(" invited you to trade. ", NamedTextColor.GRAY))
-               .append(Component.text("[Accept]", NamedTextColor.GREEN)
-                     .hoverEvent(HoverEvent.showText(Component.text("Trade with " + p.getName() + " • 30s", NamedTextColor.YELLOW)))
-                     .clickEvent(ClickEvent.runCommand("/trade accept " + p.getName()))));
-         other.playSound(other.getLocation(), Sound.BLOCK_NOTE_BLOCK_PLING, 1, 1);
-         FoliaTasks.globalLater(plugin, () -> invitations.remove(other, p), 600);
+         onPlayer(other, () -> {
+            if (invitations.get(other) != p) return;
+            if (!other.canSee(p) || !other.hasPermission("darkcore.trade")) {
+               invitations.remove(other, p);
+               p.sendMessage(PREFIX + "§eThat player is unavailable for trading.");
+               return;
+            }
+            onPlayer(p, () -> {
+               p.playSound(p.getLocation(), Sound.ENTITY_ENDER_EYE_LAUNCH, 0.7f, 1.3f);
+               p.sendMessage(PREFIX + "Invitation sent to §b" + other.getName() + "§7. Expires in §f30s§7.");
+            });
+            other.sendMessage(Component.text("Trade ◆ ", NamedTextColor.AQUA)
+                  .append(Component.text(p.getName(), NamedTextColor.GOLD))
+                  .append(Component.text(" invited you to trade. ", NamedTextColor.GRAY))
+                  .append(Component.text("[Accept]", NamedTextColor.GREEN)
+                        .hoverEvent(HoverEvent.showText(Component.text("Trade with " + p.getName() + " • 30s", NamedTextColor.YELLOW)))
+                        .clickEvent(ClickEvent.runCommand("/trade accept " + p.getName()))));
+            other.playSound(other.getLocation(), Sound.BLOCK_NOTE_BLOCK_PLING, 1, 1);
+            FoliaTasks.globalLater(plugin, () -> invitations.remove(other, p), 600);
+         });
       } else p.sendMessage(PREFIX + "§eThat player already has a pending invitation.");
    }
 
@@ -194,7 +211,10 @@ public final class TradeModule implements HuntModule, Listener, CommandExecutor 
       invitations.remove(p);
       invitations.values().removeIf(p::equals);
       Session s = active.get(p);
-      if (s != null) s.end("§eYour trading partner disconnected.");
+      if (s != null) {
+         s.end("§eYour trading partner disconnected.");
+         s.settle(s.side(p));
+      }
    }
 
    @EventHandler
@@ -247,7 +267,9 @@ public final class TradeModule implements HuntModule, Listener, CommandExecutor 
 
       final Map<Integer, ItemStack> items = new LinkedHashMap<>();
       int money, xp;
-      boolean ready;
+      boolean ready, opened, prepared;
+      int displayedRevision;
+      byte[] outgoing;
       volatile boolean editing;
       volatile int prompt;
 
@@ -285,6 +307,24 @@ public final class TradeModule implements HuntModule, Listener, CommandExecutor 
       int seconds, revision;
       String issue;
       volatile boolean done;
+      boolean remote, committing, success;
+
+      synchronized void open(Offer o) {
+         if (done) return;
+         Player p = o.player;
+         if (!p.isOnline() || !p.hasPermission("darkcore.trade") || !refund(p)) {
+            end("§eOne player is unavailable or has items waiting for collection.");
+            return;
+         }
+         draw(o);
+         if (p.openInventory(o.gui) == null) {
+            end("§eCould not open the trade window.");
+            return;
+         }
+         o.opened = true;
+         o.sound(Sound.BLOCK_AMETHYST_BLOCK_CHIME);
+         if (sides[0].opened && sides[1].opened) monitor();
+      }
 
       Session(Player a, Player b) {
          sides = new Offer[]{new Offer(a, b), new Offer(b, a)};
@@ -303,7 +343,7 @@ public final class TradeModule implements HuntModule, Listener, CommandExecutor 
 
       String fundsIssue() {
          for (Offer o : sides) {
-            if (o.xp > 0 && o.player.calculateTotalExperiencePoints() < o.xp)
+            if (o.xp > 0 && Bukkit.isOwnedByCurrentRegion(o.player) && o.player.calculateTotalExperiencePoints() < o.xp)
                return o.player.getName() + " needs more XP";
             if (o.money > 0) {
                var economy = (EconomyModule)plugin.getModuleManager().get("economy").orElseThrow();
@@ -318,10 +358,15 @@ public final class TradeModule implements HuntModule, Listener, CommandExecutor 
 
       void draw() {
          if (issue == null && seconds == 0) issue = fundsIssue();
-         for (Offer viewer : sides) draw(viewer);
+         for (Offer viewer : sides) onPlayer(viewer.player, () -> {
+            synchronized (this) {
+               if (!done && viewer.opened) draw(viewer);
+            }
+         });
       }
 
       void draw(Offer viewer) {
+         viewer.displayedRevision = revision;
          Inventory gui = viewer.gui;
          var pane = icon(Material.GRAY_STAINED_GLASS_PANE, " ");
          for (int i = 0; i < 54; i++) gui.setItem(i, pane);
@@ -357,7 +402,7 @@ public final class TradeModule implements HuntModule, Listener, CommandExecutor 
       }
 
       synchronized void click(Offer o, int raw, int slot) {
-         if (done || raw < 0 || o.editing || !valid()) return;
+         if (done || committing || o.displayedRevision != revision || raw < 0 || o.editing || !valid()) return;
          if (raw == 49) {
             end("§e" + o.player.getName() + " §7cancelled the trade.");
             return;
@@ -453,8 +498,9 @@ public final class TradeModule implements HuntModule, Listener, CommandExecutor 
       boolean valid() {
          for (Offer o : sides) {
             Player p = o.player;
-            if (!Bukkit.isOwnedByCurrentRegion(p) || !p.isOnline() || !p.isConnected() || p.isDead() || active.get(p) != this
-                  || (!o.editing && p.getOpenInventory().getTopInventory().getHolder() != o)) return false;
+            if (!o.opened || active.get(p) != this || !p.isOnline()) return false;
+            if (Bukkit.isOwnedByCurrentRegion(p) && (!p.isConnected() || p.isDead()
+                  || (!o.editing && p.getOpenInventory().getTopInventory().getHolder() != o))) return false;
          }
          return true;
       }
@@ -464,7 +510,7 @@ public final class TradeModule implements HuntModule, Listener, CommandExecutor 
             synchronized (this) {
                if (done) return;
                if (!valid()) {
-                  end("§eA player left the trade or moved out of range.");
+                  end("§eA player left the trade.");
                   return;
                }
                monitor();
@@ -477,8 +523,13 @@ public final class TradeModule implements HuntModule, Listener, CommandExecutor 
             synchronized (this) {
                if (done || ticket != revision) return;
                if (!valid()) {
-                  end("§eA player left the trade or moved out of range.");
+                  end("§eA player left the trade.");
                } else if (--seconds == 0) {
+                  if (!Bukkit.isOwnedByCurrentRegion(sides[1].player)) {
+                     remote = committing = true;
+                     for (Offer o : sides) onPlayer(o.player, () -> prepare(o));
+                     return;
+                  }
                   String failure = exchange(sides[0], sides[1]);
                   if (failure == null) end(null);
                   else {
@@ -488,11 +539,39 @@ public final class TradeModule implements HuntModule, Listener, CommandExecutor 
                   }
                } else {
                   draw();
-                  for (Offer o : sides) o.sound(Sound.BLOCK_NOTE_BLOCK_HAT);
+                  for (Offer o : sides) onPlayer(o.player, () -> { if (!done) o.sound(Sound.BLOCK_NOTE_BLOCK_HAT); });
                   tick(ticket);
                }
             }
          }, 20);
+      }
+
+      // Each region reserves only its own player's XP. Items are already held by the offer.
+      synchronized void prepare(Offer o) {
+         if (done || o.prepared) return;
+         if (!valid() || !o.ready) {
+            end("§eA player left the trade.");
+            return;
+         }
+         Offer other = sides[0] == o ? sides[1] : sides[0];
+         Player p = o.player;
+         int xp = p.calculateTotalExperiencePoints();
+         if (xp < o.xp || (long)xp - o.xp + other.xp > Integer.MAX_VALUE || Offer.pack(p, other.items.values()) == null) {
+            end("§e" + p.getName() + " §7needs enough XP and space for this exchange.");
+            return;
+         }
+         var data = p.getPersistentDataContainer();
+         o.outgoing = data.get(heldItems, PersistentDataType.BYTE_ARRAY);
+         if (!o.items.isEmpty() && o.outgoing == null) {
+            end("§eCould not verify the held items.");
+            return;
+         }
+         if (o.xp > 0) {
+            data.set(heldXp, PersistentDataType.INTEGER, o.xp);
+            p.setExperienceLevelAndProgress(xp - o.xp);
+         }
+         o.prepared = true;
+         if (other.prepared) end(pay(sides[0], sides[1], () -> {}, () -> {}));
       }
 
       String exchange(Offer a, Offer b) {
@@ -506,6 +585,31 @@ public final class TradeModule implements HuntModule, Listener, CommandExecutor 
          if ((long)x - a.xp + b.xp > Integer.MAX_VALUE || (long)y - b.xp + a.xp > Integer.MAX_VALUE)
             return "This would exceed the XP limit.";
 
+         boolean swap = !a.items.isEmpty() || !b.items.isEmpty();
+         var beforeA = a.player.getInventory().getStorageContents();
+         var beforeB = b.player.getInventory().getStorageContents();
+         return pay(a, b, () -> {
+            if (swap) {
+               a.player.getInventory().setStorageContents(left);
+               b.player.getInventory().setStorageContents(right);
+            }
+            if (a.xp != b.xp) {
+               a.player.setExperienceLevelAndProgress(x - a.xp + b.xp);
+               b.player.setExperienceLevelAndProgress(y - b.xp + a.xp);
+            }
+         }, () -> {
+            if (swap) {
+               a.player.getInventory().setStorageContents(beforeA);
+               b.player.getInventory().setStorageContents(beforeB);
+            }
+            if (a.xp != b.xp) {
+               a.player.setExperienceLevelAndProgress(x);
+               b.player.setExperienceLevelAndProgress(y);
+            }
+         });
+      }
+
+      String pay(Offer a, Offer b, Runnable apply, Runnable restore) {
          var economy = (EconomyModule)plugin.getModuleManager().get("economy").orElseThrow();
          var service = economy.getService();
          synchronized (service) {
@@ -524,19 +628,9 @@ public final class TradeModule implements HuntModule, Listener, CommandExecutor 
                      || Math.abs(first - (first - delta) - delta) > 0.000001
                      || Math.abs(second + delta - second - delta) > 0.000001) return "This payment exceeds a balance limit.";
             }
-            boolean swap = !a.items.isEmpty() || !b.items.isEmpty();
-            var beforeA = a.player.getInventory().getStorageContents();
-            var beforeB = b.player.getInventory().getStorageContents();
             boolean paying = false;
             try {
-               if (swap) {
-                  a.player.getInventory().setStorageContents(left);
-                  b.player.getInventory().setStorageContents(right);
-               }
-               if (a.xp != b.xp) {
-                  a.player.setExperienceLevelAndProgress(x - a.xp + b.xp);
-                  b.player.setExperienceLevelAndProgress(y - b.xp + a.xp);
-               }
+               apply.run();
                if (delta != 0) {
                   paying = true;
                   if (!service.transfer(delta > 0 ? from : to, delta > 0 ? to : from,
@@ -549,14 +643,7 @@ public final class TradeModule implements HuntModule, Listener, CommandExecutor 
                   service.getCache().put(from, currency.getId(), first, true);
                   service.getCache().put(to, currency.getId(), second, true);
                }
-               if (swap) {
-                  a.player.getInventory().setStorageContents(beforeA);
-                  b.player.getInventory().setStorageContents(beforeB);
-               }
-               if (a.xp != b.xp) {
-                  a.player.setExperienceLevelAndProgress(x);
-                  b.player.setExperienceLevelAndProgress(y);
-               }
+               restore.run();
                return "Transfer interrupted. The original offers were restored.";
             }
          }
@@ -566,15 +653,10 @@ public final class TradeModule implements HuntModule, Listener, CommandExecutor 
          if (done) return;
          done = true;
          revision++;
-         boolean success = reason == null;
+         success = reason == null;
          for (Offer o : sides) {
             Player p = o.player;
-            if (success) p.getPersistentDataContainer().remove(heldItems);
-            else if (Bukkit.isOwnedByCurrentRegion(p)) refund(p);
-            else if (plugin.isEnabled()) FoliaTasks.entity(plugin, p, () -> {
-               if (!active.containsKey(p)) refund(p);
-            });
-            active.remove(p, this);
+            onPlayer(p, () -> settle(o));
             Runnable finish = () -> {
                if (o.editing) signs.cancel(p.getUniqueId());
                if (p.getOpenInventory().getTopInventory().getHolder() == o) p.closeInventory();
@@ -585,6 +667,20 @@ public final class TradeModule implements HuntModule, Listener, CommandExecutor 
             if (plugin.isEnabled()) FoliaTasks.entity(plugin, p, finish);
             else if (Bukkit.isOwnedByCurrentRegion(p)) finish.run();
          }
+      }
+
+      synchronized void settle(Offer o) {
+         Player p = o.player;
+         if (!done || !active.remove(p, this)) return;
+         var data = p.getPersistentDataContainer();
+         if (success) {
+            data.remove(heldItems);
+            if (!remote) return;
+            Offer other = sides[0] == o ? sides[1] : sides[0];
+            if (other.outgoing != null) data.set(heldItems, PersistentDataType.BYTE_ARRAY, other.outgoing);
+            data.set(heldXp, PersistentDataType.INTEGER, other.xp);
+         }
+         refund(p);
       }
    }
 }

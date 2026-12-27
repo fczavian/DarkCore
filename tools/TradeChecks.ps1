@@ -18,21 +18,35 @@ class TradeCheck {
  ItemStack asQuantity(int n){return new ItemStack(type,n);}
  boolean isEmpty(){return count==0;}
  }
- static class Bukkit{static boolean isOwnedByCurrentRegion(Player p){return true;}}
+ static class Bukkit{
+ static Player owner;
+ static boolean isOwnedByCurrentRegion(Player p){return owner==null || owner==p;}
+ }
+ static final String heldXp="xp",heldItems="items";
+ static class PersistentDataType {static final int INTEGER=1,BYTE_ARRAY=2;}
+ static class Data {
+ byte[] bytes;int amount;
+ void set(String key,int type,int value){amount=value;}
+ void set(String key,int type,byte[] value){bytes=value;}
+ byte[] get(String key,int type){return bytes;}
+ void remove(String key){bytes=null;}
+ }
  static class Player {
  UUID id=UUID.randomUUID(); int xp=20; boolean online=true; Offer owner;
  ItemStack[] items=new ItemStack[2];
- Player getInventory(){return this;} ItemStack getItem(int i){return items[i];}
+ Data data=new Data();
+ Data getPersistentDataContainer(){assert Bukkit.isOwnedByCurrentRegion(this);return data;}
+ Player getInventory(){assert Bukkit.isOwnedByCurrentRegion(this);return this;} ItemStack getItem(int i){return items[i];}
  ItemStack[] getStorageContents(){return items.clone();}
  void setStorageContents(ItemStack[] array){items=array;}
  boolean isOnline(){return online;} boolean isConnected(){return online;} boolean isDead(){return false;}
  Player getOpenInventory(){return this;} Player getTopInventory(){return this;}
  Offer getHolder(){return owner;} UUID getUniqueId(){return id;}
- int calculateTotalExperiencePoints(){return xp;} void setExperienceLevelAndProgress(int n){xp=n;}
+ int calculateTotalExperiencePoints(){assert Bukkit.isOwnedByCurrentRegion(this);return xp;} void setExperienceLevelAndProgress(int n){xp=n;}
  String getName(){return "Test";}
  }
  static class Offer {
- Player player=new Player(); int money,xp; boolean editing,ready=true;
+ Player player=new Player(); int money,xp; boolean editing,ready=true,opened=true,prepared;byte[] outgoing;
  Map<Integer,ItemStack> items=new LinkedHashMap<>();
  $(Get-TradeSection 'static ItemStack[] pack' 'private final class Session')
  static class EconomyModule {
@@ -57,7 +71,34 @@ class TradeCheck {
  $(Get-TradeSection 'String fundsIssue()' 'void draw()')
  $(Get-TradeSection 'void reset()' 'synchronized void click')
  $(Get-TradeSection 'boolean valid()' 'void monitor')
- $(Get-TradeSection 'String exchange' 'synchronized void end')
+ boolean done, success, remote=true;
+ void end(String reason){done=true; success=reason==null;}
+ void refund(Player p){
+    p.xp+=p.data.amount;p.data.amount=0;
+    if(p.data.bytes!=null)p.items[0]=new ItemStack(1,p.data.bytes[0]);
+    p.data.bytes=null;
+ }
+ $(Get-TradeSection 'synchronized void prepare' 'synchronized void end')
+ $(Get-TradeSection 'synchronized void settle' "\n   }".Replace("\n",[string][char]10))
+ void regions(boolean disconnect){
+ for(Offer o:sides){active.put(o.player,this);o.player.owner=o;bank.balances.put(o.player.id,100.0);}
+ a.money=25;a.xp=7;b.xp=2;
+ a.items.put(0,new ItemStack(1,10));a.player.data.bytes=new byte[]{10};
+ Bukkit.owner=a.player;
+ assert valid();
+ prepare(a);assert !done && a.player.xp==13;
+ Bukkit.owner=b.player;
+ b.player.online=!disconnect;
+ prepare(b);assert done && success!=disconnect;
+ settle(b);
+ Bukkit.owner=a.player;
+ settle(a);settle(a);
+ assert a.player.xp==(disconnect?20:15) && b.player.xp==(disconnect?20:25);
+ assert bank.balances.get(a.player.id)==(disconnect?100:75);
+ assert bank.balances.get(b.player.id)==(disconnect?100:125);
+ assert (disconnect?a:b).player.items[0].count==10 && (disconnect?b:a).player.items[0]==null;
+ Bukkit.owner=null;
+ }
  void run(){
  for(Offer o:sides){active.put(o.player,this);o.player.owner=o;bank.balances.put(o.player.id,100.0);}
  a.money=15;a.xp=5;
@@ -87,7 +128,7 @@ class TradeCheck {
  reset();assert seconds==0 && revision==2 && !a.ready && !b.ready;
  System.out.println("Trade simulation passed");
  }
- public static void main(String[] args){new TradeCheck().run();}
+ public static void main(String[] args){new TradeCheck().regions(true);new TradeCheck().regions(false);new TradeCheck().run();}
 }
 "@ | Set-Content -LiteralPath $file -Encoding ascii
    & $Java -ea $file
