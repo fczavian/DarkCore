@@ -50,6 +50,71 @@ public final class SafeTravel {
       return result;
    }
 
+   public static CompletableFuture<Boolean> back(Plugin plugin, Player player, Location requested) {
+      if (requested == null || !requested.isWorldLoaded() || !LandAccess.active(player))
+         return CompletableFuture.completedFuture(false);
+      Location origin = player.getLocation();
+      Location saved = requested.clone();
+      return checked(plugin, player, saved, LandAccess.Action.ENTER).exceptionally(error -> Outcome.ERROR).thenCompose(outcome -> {
+         if (outcome == Outcome.SUCCESS) return CompletableFuture.completedFuture(true);
+         if (!plugin.isEnabled() || !saved.isWorldLoaded()) return CompletableFuture.completedFuture(false);
+         var scans = new java.util.ArrayList<CompletableFuture<java.util.List<Location>>>();
+         int x = saved.getBlockX(), z = saved.getBlockZ();
+         for (int cx=(x-5)>>4; cx<=(x+5)>>4; cx++)
+            for (int cz=(z-5)>>4; cz<=(z+5)>>4; cz++)
+               scans.add(scanBackChunk(plugin, saved, cx, cz));
+         return CompletableFuture.allOf(scans.toArray(CompletableFuture[]::new)).thenCompose(ignored -> {
+            var candidates = scans.stream().flatMap(scan -> scan.join().stream())
+               .sorted(java.util.Comparator.comparingDouble(saved::distanceSquared)).toList();
+            var result = new CompletableFuture<Boolean>();
+            Runnable stop = () -> result.complete(false);
+            if (player.getScheduler().run(plugin, task -> {
+               try {
+                  if (!LandAccess.active(player) || player.getWorld() != origin.getWorld()
+                        || player.getLocation().distanceSquared(origin)>1) { stop.run(); return; }
+                  for (Location point : candidates) {
+                     if (!LandAccess.allows(player, point, LandAccess.Action.ENTER)) continue;
+                     teleport(plugin, player, point).whenComplete((ok, error) -> result.complete(Boolean.TRUE.equals(ok)));
+                     return;
+                  }
+                  stop.run();
+               } catch (RuntimeException ex) { result.completeExceptionally(ex); }
+            }, stop) == null) stop.run();
+            return result;
+         });
+      });
+   }
+
+   private static CompletableFuture<java.util.List<Location>> scanBackChunk(Plugin plugin, Location saved, int cx, int cz) {
+      var world = saved.getWorld();
+      var result = new CompletableFuture<java.util.List<Location>>();
+      var found = new java.util.ArrayList<Location>();
+      world.getChunkAtAsync(cx, cz, false).whenComplete((chunk, error) -> {
+         if (chunk == null || error != null || !plugin.isEnabled()) { result.complete(found); return; }
+         try {
+            Bukkit.getRegionScheduler().execute(plugin, world, cx, cz, () -> {
+               try {
+                  int base = Math.clamp(saved.getBlockY(), world.getMinHeight()+1, world.getMaxHeight()-2);
+                  for (int x=Math.max(cx*16,saved.getBlockX()-5); x<=Math.min(cx*16+15,saved.getBlockX()+5); x++) {
+                     for (int z=Math.max(cz*16,saved.getBlockZ()-5); z<=Math.min(cz*16+15,saved.getBlockZ()+5); z++) {
+                        for (int y=Math.max(world.getMinHeight(),base-7); y<=Math.min(world.getMaxHeight()-3,base+15); y++) {
+                           var floor = world.getBlockAt(x,y,z);
+                           if (!floor.getType().isSolid() || floor.isPassable() || dangerous(floor.getType().name())
+                                 || floor.getType() == org.bukkit.Material.BARRIER) continue;
+                           double top = floor.getBoundingBox().getMaxY();
+                           Location point = new Location(world,x+.5,top,z+.5,saved.getYaw(),saved.getPitch());
+                           if (point.distanceSquared(saved) > .0001 && safeLanding(point)) found.add(point);
+                        }
+                     }
+                  }
+                  result.complete(found);
+               } catch (RuntimeException ex) { result.completeExceptionally(ex); }
+            });
+         } catch (RuntimeException ex) { result.completeExceptionally(ex); }
+      });
+      return result;
+   }
+
    private static boolean safeLanding(Location to) {
       var world = to.getWorld();
       if (!to.isChunkLoaded() || !world.getWorldBorder().isInside(to)

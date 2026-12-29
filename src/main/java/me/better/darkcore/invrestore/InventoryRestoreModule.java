@@ -30,7 +30,7 @@ public final class InventoryRestoreModule implements HuntModule, Listener, TabEx
    private final DarkCore plugin;
    private final BackupStore store;
    private ScheduledExecutorService io;
-   private long retentionMillis;
+   private volatile long retentionMillis;
 
    private long cutoff() { return System.currentTimeMillis() - retentionMillis; }
    private final Map<UUID, UUID> requests = new ConcurrentHashMap<>();
@@ -67,7 +67,10 @@ public final class InventoryRestoreModule implements HuntModule, Listener, TabEx
    }
 
    private byte[] capture(Player p) {
-      ItemStack[] contents = p.getInventory().getContents();
+      PlayerInventory inv = p.getInventory();
+      ItemStack[] contents = Arrays.copyOf(inv.getStorageContents(), 41);
+      System.arraycopy(inv.getArmorContents(), 0, contents, 36, 4);
+      contents[40] = inv.getItemInOffHand();
       if (empty(contents)) return null;
       byte[] items = ItemStack.serializeItemsAsBytes(contents);
       return ByteBuffer.allocate(8 + items.length).putLong(System.currentTimeMillis()).put(items).array();
@@ -182,6 +185,15 @@ public final class InventoryRestoreModule implements HuntModule, Listener, TabEx
       if (!(sender instanceof Player staff) || !cmd.testPermission(staff)) return true;
       boolean save = cmd.getName().equals("invsave");
       String type = args.length == 0 || save ? "" : args[0].toLowerCase(Locale.ROOT);
+      if (cmd.getName().equals("invrestore")) {
+         if (args.length == 0) { dashboard(staff); return true; }
+         if (type.equals("reload")) { reloadSettings(staff); return true; }
+         if (type.equals("view")) {
+            if (args.length == 1) { players(staff); return true; }
+            args = Arrays.copyOfRange(args, 1, args.length);
+            type = "";
+         }
+      }
       int index = TYPES.contains(type) ? 1 : 0;
       if (args.length > index+1) return false;
       String name = args.length == index ? staff.getName() : args[index];
@@ -201,6 +213,67 @@ public final class InventoryRestoreModule implements HuntModule, Listener, TabEx
       } else if (index == 1) history(staff, owner, cmd.getPermission(), type, 0);
       else categories(staff, owner, cmd.getPermission());
       return true;
+   }
+
+   private static final String RESTORE = "darkcore.invrestore.restore";
+   private static final String RELOAD = "darkcore.invrestore.reload";
+
+   private void dashboard(Player p) {
+      var menu = new ActionMenu("§8Inventory restore", 27, RESTORE);
+      button(menu, 11, Material.CHEST, "§b§lView", List.of("§7Choose a player and browse their backups."), () -> players(p));
+      if (p.hasPermission(RELOAD))
+         button(menu, 15, Material.COMPARATOR, "§e§lReload", List.of("§7Reload backup retention settings."), () -> reloadSettings(p));
+      menu.button(22, Material.BARRIER, "§cClose", p::closeInventory);
+      menu.open(p);
+   }
+
+   private void reloadSettings(Player p) {
+      if (!p.hasPermission(RELOAD)) { p.sendMessage(TAG + "§cYou cannot reload these settings."); return; }
+      io.execute(() -> {
+         try {
+            var yaml = new org.bukkit.configuration.file.YamlConfiguration();
+            yaml.load(new java.io.File(plugin.getDataFolder(), "config.yml"));
+            int days = yaml.getInt("invrestore.retention-days", 7);
+            if (days < 1) throw new IllegalArgumentException("Retention must be positive");
+            retentionMillis = TimeUnit.DAYS.toMillis(days);
+            tell(p, "§aSettings reloaded. §fBackup retention: " + days + " days.");
+         } catch (Exception ex) {
+            tell(p, "§cCould not reload config.yml. Previous settings retained.");
+         }
+      });
+   }
+
+   private void players(Player staff) {
+      load(staff, () -> {
+         List<Owner> owners = new ArrayList<>();
+         for (UUID id : store.owners(cutoff())) {
+            String name = Bukkit.getOfflinePlayer(id).getName();
+            owners.add(new Owner(id, name == null ? id.toString() : name));
+         }
+         owners.sort(Comparator.comparing(Owner::name, String.CASE_INSENSITIVE_ORDER));
+         return () -> {
+            owners.removeIf(owner -> {
+               Player online = Bukkit.getPlayer(owner.id());
+               return online != null && !staff.canSee(online);
+            });
+            playerPage(staff, owners, 0);
+         };
+      });
+   }
+
+   private void playerPage(Player staff, List<Owner> owners, int page) {
+      int pages = Math.max(1, (owners.size()+44)/45);
+      var menu = new ActionMenu("§8Select player • " + (page+1) + "/" + pages, 54, RESTORE);
+      for (int i=0; i<45 && page*45+i<owners.size(); i++) {
+         Owner owner = owners.get(page*45+i);
+         button(menu, i, Material.PLAYER_HEAD, "§b" + owner.name(), List.of("§7View backup categories"),
+            () -> categories(staff, owner, RESTORE));
+      }
+      if (owners.isEmpty()) menu.button(22, Material.PAPER, "§7No current backups", null);
+      if (page>0) menu.button(45, Material.ARROW, "§ePrevious", () -> playerPage(staff, owners, page-1));
+      menu.button(49, Material.COMPASS, "§bMain menu", () -> dashboard(staff));
+      if (page+1<pages) menu.button(53, Material.ARROW, "§eNext", () -> playerPage(staff, owners, page+1));
+      menu.open(staff);
    }
 
    private static final java.time.format.DateTimeFormatter DATE =
@@ -249,6 +322,7 @@ public final class InventoryRestoreModule implements HuntModule, Listener, TabEx
          button(menu, 10+i, icon(type), "§b§l" + label(type), List.of("§7" + descriptions[i], "§eClick to browse"),
             () -> history(staff, owner, permission, type, 0));
       }
+      if (permission.equals(RESTORE)) menu.button(18, Material.ARROW, "§ePlayers", () -> players(staff));
       menu.button(22, Material.BARRIER, "§cClose", staff::closeInventory);
       menu.open(staff);
    }
@@ -299,11 +373,24 @@ public final class InventoryRestoreModule implements HuntModule, Listener, TabEx
       menu.open(staff);
    }
 
+   // Old getContents() snapshots can include extra server equipment slots.
+   static ItemStack[] normalize(ItemStack[] saved) {
+      if (saved.length < 36) throw new IllegalArgumentException("Truncated inventory: " + saved.length);
+      ItemStack[] slots = Arrays.copyOf(saved, 41);
+      int free = 0;
+      for (int i=41; i<saved.length; i++) {
+         if (saved[i] == null || saved[i].isEmpty()) continue;
+         while (free<36 && slots[free] != null && !slots[free].isEmpty()) free++;
+         if (free == 36) throw new IllegalArgumentException("No room for extra equipment in " + saved.length + " slots");
+         slots[free++] = saved[i];
+      }
+      return slots;
+   }
+
    private void preview(Player staff, Owner owner, String permission, BackupStore.Entry entry, byte[] bytes, Runnable back) {
       ItemStack[] items;
       try {
-         items = ItemStack.deserializeItemsFromBytes(Arrays.copyOfRange(bytes, 8, bytes.length));
-         if (items.length != 41 || items.length != staff.getInventory().getSize()) throw new IllegalArgumentException("Unexpected slot count");
+         items = normalize(ItemStack.deserializeItemsFromBytes(Arrays.copyOfRange(bytes, 8, bytes.length)));
       } catch (RuntimeException ex) {
          staff.sendMessage(TAG + "§cUnreadable inventory. Nothing changed.");
          plugin.getLogger().warning("Invalid inventory " + entry.path() + ": " + ex);
@@ -377,6 +464,10 @@ public final class InventoryRestoreModule implements HuntModule, Listener, TabEx
       UUID id = target.getUniqueId();
       ItemStack[] before = Arrays.stream(target.getInventory().getContents())
          .map(item -> item == null ? null : item.clone()).toArray(ItemStack[]::new);
+      if (before.length > 41 && !empty(Arrays.copyOfRange(before, 41, before.length))) {
+         tell(staff, "§eRemove extra equipment before restoring. Inventory unchanged.");
+         return;
+      }
       byte[] previous = capture(target);
       io.execute(() -> {
          try {
@@ -455,6 +546,11 @@ public final class InventoryRestoreModule implements HuntModule, Listener, TabEx
       if (!(sender instanceof Player p) || !cmd.testPermissionSilent(p)) return List.of();
       boolean save = cmd.getName().equals("invsave");
       if (args.length < 1 || args.length > (save ? 1 : 2)) return List.of();
+      if (cmd.getName().equals("invrestore")) {
+         if (args.length == 1) return List.of("view", "reload").stream()
+            .filter(n -> n.startsWith(args[0].toLowerCase(Locale.ROOT)) && (!n.equals("reload") || p.hasPermission(RELOAD))).toList();
+         if (!args[0].equalsIgnoreCase("view")) return List.of();
+      }
       List<String> options = new ArrayList<>();
       if (!save && args.length == 1) options.addAll(TYPES);
       Bukkit.getOnlinePlayers().stream().filter(p::canSee).map(Player::getName).forEach(options::add);

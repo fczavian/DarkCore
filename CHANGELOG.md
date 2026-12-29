@@ -1,3 +1,10 @@
+## Back teleport and backup compatibility
+
+- /back checks the original location first, then searches nearby generated chunks within five blocks on each horizontal axis. The fallback checks safe footing, headroom, world borders and land permissions. The original warmup remains.
+- Inventory previews no longer compare backup length with the staff inventory size. Older snapshots are normalized in memory. New saves explicitly capture 36 storage slots, four armor slots and offhand.
+- /inventoryrestore opens the staff dashboard. View lists players with unexpired backups. /inventoryrestore view <player> and /inventoryrestore <player> open categories directly.
+- /inventoryrestore reload refreshes the retention setting. Requires darkcore.invrestore.reload and restore access. First-level suggestions show subcommands only.
+
 ## Shared voucher IDs and sneak invisibility
 
 - Voucher copies and stacks now use one physical item per redemption. Previous spent markers no longer invalidate other copies. Keep the original server-side binding files.

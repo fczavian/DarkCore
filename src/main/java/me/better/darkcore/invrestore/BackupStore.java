@@ -24,6 +24,21 @@ final class BackupStore {
       }
    }
 
+   List<UUID> owners(long cutoff) throws IOException {
+      List<UUID> result = new ArrayList<>();
+      if (!Files.isDirectory(root)) return result;
+      try (var dirs = Files.newDirectoryStream(root)) {
+         for (Path dir : dirs) {
+            if (!Files.isDirectory(dir, LinkOption.NOFOLLOW_LINKS)) continue;
+            UUID id;
+            try { id = UUID.fromString(dir.getFileName().toString()); }
+            catch (IllegalArgumentException ignored) { continue; }
+            if (list(id, "last").stream().anyMatch(entry -> entry.time() > cutoff)) result.add(id);
+         }
+      }
+      return result;
+   }
+
    void prune(long cutoff) throws IOException {
       if (!Files.isDirectory(root, LinkOption.NOFOLLOW_LINKS)) return;
       try (var owners = Files.newDirectoryStream(root)) {

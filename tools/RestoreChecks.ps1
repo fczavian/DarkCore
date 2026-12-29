@@ -3,6 +3,7 @@ $root = "$PSScriptRoot/../src/main/java/me/better/darkcore"
 $source = Get-Content "$root/invrestore/InventoryRestoreModule.java" -Raw
 $store = Get-Content "$root/invrestore/BackupStore.java" -Raw
 $crate = Get-Content "$root/crates/gui/CratePreviewGui.java" -Raw
+$normalize = [regex]::Match($source,'(?s)static ItemStack\[\] normalize\(.*?\n   }').Value
 $replace = [regex]::Match($source,'(?s)static void replaceSlots\(.*?\n   }').Value
 $empty = [regex]::Match($source,'(?s)static boolean empty\(.*?\n   }').Value
 $fit = [regex]::Match($source,'(?s)static boolean fit\(.*?\n   }').Value
@@ -23,6 +24,7 @@ class RestoreCheck {
       void setArmorContents(ItemStack[] armor){System.arraycopy(armor,0,slots,36,4);}
       void setItemInOffHand(ItemStack item){slots[40]=item;}
    }
+   $normalize
    $replace
    $empty
    $fit
@@ -55,6 +57,7 @@ class RestoreCheck {
          assert empty(new ItemStack[]{null,empty});
          assert !empty(new ItemStack[]{null,full});
          Path unrelated=Files.write(root.resolve(id.toString()).resolve("1-test-old.inv"),data);
+         assert store.owners(94).equals(List.of(id)) && store.owners(95).isEmpty();
          store.prune(92);
          assert store.list(id,"all").size()==3 && store.list(id,"death").isEmpty();
          assert Files.exists(unrelated);
@@ -62,6 +65,14 @@ class RestoreCheck {
          Arrays.fill(inventory.slots,full);
          ItemStack[] saved=new ItemStack[41];
          for(int i:new int[]{0,8,9,35,36,37,38,39,40}) saved[i]=new ItemStack(false);
+         for(int count : new int[]{36,40,41,42,43}) {
+            var resized=normalize(Arrays.copyOf(saved,count));
+            assert resized.length==41;
+            for(int i=0;i<Math.min(count,41);i++)assert resized[i]==saved[i];
+         }
+         var extended=Arrays.copyOf(saved,43);
+         extended[42]=full;
+         assert normalize(extended)[1]==full;
          replaceSlots(inventory,saved);
          for(int i=0;i<41;i++) assert inventory.slots[i]==saved[i] : i;
          replaceSlots(inventory,new ItemStack[41]);

@@ -131,7 +131,10 @@ public class TeleportService {
    }
 
    private void doTeleport(Player player, Location destination, String successMessageKey, String failedMessageKey, Map<String, String> successPlaceholders) {
-      me.better.darkcore.protection.SafeTravel.teleport(module.getPlugin(), player, destination).whenComplete((success, error) -> player.getScheduler().run(this.module.getPlugin(), task -> {
+      var travel = "back-success".equals(successMessageKey)
+         ? SafeTravel.back(module.getPlugin(), player, destination)
+         : SafeTravel.teleport(module.getPlugin(), player, destination);
+      travel.whenComplete((success, error) -> player.getScheduler().run(this.module.getPlugin(), task -> {
          String key = error == null && Boolean.TRUE.equals(success) ? successMessageKey : failedMessageKey;
          player.sendMessage(this.module.getMessages().get(key, successPlaceholders));
       }, null));

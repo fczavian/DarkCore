@@ -27,7 +27,7 @@ commands:
   invrestore:
     aliases: [inventoryrestore, restore, invres]
     permission: darkcore.invrestore.restore
-    usage: /invrestore [death|quit|world|save|undo|all|last] [player]
+    usage: /invrestore [view [player]|reload]
   spectate:
     description: Watch a player or return with /spectate
     permission: darkcore.spectate
@@ -528,6 +528,8 @@ permissions:
   darkcore.invrestore.save:
     default: op
   darkcore.invrestore.view:
+    default: op
+  darkcore.invrestore.reload:
     default: op
   darkcore.invrestore.export:
     default: op

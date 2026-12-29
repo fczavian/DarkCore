@@ -90,6 +90,7 @@ public class ModuleChecks {
                   var permissions = (Map<?,?>) cfg.get("permissions");
                   assert "op".equals(((Map<?,?>)permissions.get("darkcore.essentials.item.admin")).get("default"));
                   assert "op".equals(((Map<?,?>)permissions.get("darkcore.invrestore.export")).get("default"));
+                  assert "op".equals(((Map<?,?>)permissions.get("darkcore.invrestore.reload")).get("default"));
                   for (String name : List.of("invsave", "invview", "invrestore")) {
                      String node = "darkcore.invrestore." + name.substring(3);
                      assert commands.containsKey(name) : name;
