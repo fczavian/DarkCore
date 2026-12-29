@@ -1,3 +1,10 @@
+## Single-use item commands
+
+- Added /item cmds left|right with player and admin execution. /item click remains an alias. Console issuance requires darkcore.essentials.item.admin in addition to item editing, both OP by default.
+- Each binding gets a unique server-side ID. Redeeming one copy spends all copies, including restored items. Issue vouchers individually. Old reusable bindings must be reissued.
+- A valid claim consumes the held item before dispatch. Missing commands, denied base permissions, invalid IDs and stacked vouchers do not consume it. Downstream command failures require staff review.
+- Keep plugins/DarkCore/vouchers/ with server data. See docs/Crates-Items-Duels.md for examples and migration instructions.
+
 ## Inventory history and crate previews
 
 - Updated inventory menus with category icons, UTC timestamps, a separate equipment row and hotbar, and confirmation details for restore and export.

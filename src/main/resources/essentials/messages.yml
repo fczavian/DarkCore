@@ -318,6 +318,7 @@ item-help:
 - ' &7cmd &8| &fskull &8| &fflags'
 - ' &7hidetooltip &8| &fhideall &8| &fmaxstacksize &8| &fmaxdurability'
 - ' &7armortrim &8| &fpotioneffect &8| &fcustomeffect &8| &fattribute'
+- ' &b/item cmds &f<left|right> [admin|player] <command|clear>'
 item-rename-set: '&fItem renamed to: &r%name%'
 item-rename-reset: '&fItem name reset!'
 item-rename-usage: '&fUsage: &#0BE1FB/item rename <name|reset>'

@@ -43,7 +43,7 @@ Hold the stack in your main hand. Use `/item gui` with `darkcore.essentials.item
 | `/item click left balance` | Run /balance on left-click if your server provides it |
 | `/item click right clear` | Clear the right-click binding. Substitute left for the other side. |
 
-Effects refresh on equipped armor, a main-hand non-armor item or offhand shield. Existing set bonuses still apply. An effect can linger briefly after removal. Click bindings are for main-hand air or block interactions and execute as the holder with normal permissions. Use `%player%` for their name. Only distribute trusted bindings.
+Effects refresh on equipped armor, a main-hand non-armor item or offhand shield. Existing set bonuses still apply. An effect can linger briefly after removal. Click bindings now issue single-use vouchers. See below.
 
 ## Duel setup
 
@@ -71,3 +71,18 @@ The winner has 300 seconds to collect drops, or can finish immediately with `/le
 The outer two block layers are protected. Ordinary blocks can be placed and broken inside. Arena blocks yield no farming drops. Containers, falling blocks, multi-block placements, fire, explosives and fluid changes are restricted. Ender pearls sink near the boundary with splash particles and do not place water.
 
 The arena uses an in-memory block snapshot with tile states. It does not export a WorldEdit file. Stop active matches and wait for reset before restarting or reloading. A crash can interrupt cleanup. Back up the world and test with disposable gear on a staging server first.
+
+## Single-use vouchers
+
+Hold exactly one item, such as paper. Use one of these commands per fresh voucher.
+
+- `/item cmds right admin money give %player% 5000` runs as the console.
+- `/item cmds right admin lp user %player% parent add vip` requires LuckPerms and an existing vip group.
+- `/item cmds left player spawn` uses the holder’s normal permissions.
+- `/item cmds right clear` removes the right-click binding from the held item. It does not revoke copies.
+
+The existing `/item click` spelling also works. Player mode is the default. `admin` and `console` require both `darkcore.essentials.item` and `darkcore.essentials.item.admin`. Grant console issuance only to trusted server administrators. Recipients need no editor permissions. In the item GUI, prefix the command with `admin ` for console mode.
+
+Each new binding issues one ID. Rebinding requires clearing the old binding first. Copies, crate templates and restored items share that ID. Issue each independent reward separately. Reissue legacy click items on individual unbound items. Spears retain their vanilla controls.
+
+Use the main hand on air or a block. Missing commands and denied base permissions leave the voucher intact. Once claimed, the ID is spent before dispatch. Commands can fail internally, be cancelled, or return no reward. Automatic retries could grant a reward twice, so inspect the server log and command provider before reissuing. Keep the entire `plugins/DarkCore/vouchers/` directory, including spent markers, across upgrades and restores.

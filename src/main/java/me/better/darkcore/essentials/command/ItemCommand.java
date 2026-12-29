@@ -67,7 +67,7 @@ public class ItemCommand implements CommandExecutor, TabCompleter {
       "maxdurability",
       "armortrim",
       "potioneffect",
-      "gui", "click", "customeffect",
+      "gui", "click", "cmds", "customeffect",
       "attribute"
    );
    private static final List<String> BOOLEANS = Arrays.asList("true", "false");
@@ -109,6 +109,7 @@ public class ItemCommand implements CommandExecutor, TabCompleter {
          case "gui":
             if (item.equals(player.getInventory().getItemInMainHand())) ItemMenu.open(player, this);
             break;
+         case "cmds":
          case "click":
             ItemMenu.bind(player, item, rest);
             break;
@@ -822,7 +823,9 @@ public class ItemCommand implements CommandExecutor, TabCompleter {
                      yield List.of();
                }
             }
-            case "click" -> args.length == 2 ? this.filterPrefix(List.of("left", "right"), partial) : List.of("clear");
+            case "click", "cmds" -> args.length == 2 ? this.filterPrefix(List.of("left", "right"), partial)
+               : args.length == 3 ? this.filterPrefix(sender.hasPermission("darkcore.essentials.item.admin")
+                  ? List.of("admin", "player", "clear") : List.of("player", "clear"), partial) : List.of();
             case "customeffect" -> {
                switch (args.length) {
                   case 2:

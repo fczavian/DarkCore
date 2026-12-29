@@ -88,6 +88,7 @@ public class ModuleChecks {
                if (entry.getName().equals("plugin.yml")) {
                   var commands = (Map<?,?>) cfg.get("commands");
                   var permissions = (Map<?,?>) cfg.get("permissions");
+                  assert "op".equals(((Map<?,?>)permissions.get("darkcore.essentials.item.admin")).get("default"));
                   assert "op".equals(((Map<?,?>)permissions.get("darkcore.invrestore.export")).get("default"));
                   for (String name : List.of("invsave", "invview", "invrestore")) {
                      String node = "darkcore.invrestore." + name.substring(3);

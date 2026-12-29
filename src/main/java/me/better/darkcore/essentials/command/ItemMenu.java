@@ -15,8 +15,10 @@ import org.bukkit.persistence.PersistentDataType;
 public final class ItemMenu implements Listener {
    private static final String PERM = "darkcore.essentials.item";
    private static SignPromptService signs;
+   private static VoucherStore vouchers;
 
    public static void register(DarkCore plugin) {
+      vouchers = new VoucherStore(plugin.getDataFolder().toPath().resolve("vouchers"));
       signs = new SignPromptService(plugin);
       Bukkit.getPluginManager().registerEvents(signs, plugin);
       Bukkit.getPluginManager().registerEvents(new ItemMenu(), plugin);
@@ -31,34 +33,122 @@ public final class ItemMenu implements Listener {
    static void bind(Player p, ItemStack item, String[] args) {
       if (!p.hasPermission(PERM)) return;
       if (args.length < 2 || !args[0].matches("(?i)left|right")) {
-         p.sendMessage("§e/item click <left|right> <command or clear>");
+         p.sendMessage("§e/item cmds <left|right> [admin|player] <command> §7• §fclear to remove");
          return;
       }
-      String cmd = String.join(" ", Arrays.copyOfRange(args, 1, args.length)).trim().replaceFirst("^/", "");
-      if (cmd.isBlank() || cmd.contains("\n") || cmd.contains("\r")) return;
-      var key = key(args[0].toLowerCase(Locale.ROOT));
-      item.editMeta(meta -> {
-         var data = meta.getPersistentDataContainer();
-         if (cmd.equalsIgnoreCase("clear")) data.remove(key);
-         else data.set(key, PersistentDataType.STRING, cmd);
-      });
-      p.sendMessage("§bItem §8• §f" + args[0] + " click §7→ §e" + cmd);
+      String side = args[0].toLowerCase(Locale.ROOT);
+      var token = key("voucher_" + side);
+      if (args.length == 2 && args[1].equalsIgnoreCase("clear")) {
+         item.editMeta(meta -> {
+            meta.getPersistentDataContainer().remove(token);
+            meta.getPersistentDataContainer().remove(key(side));
+         });
+         p.sendMessage("§aRemoved the " + side + "-click binding from this item.");
+         return;
+      }
+      boolean admin = args[1].equalsIgnoreCase("admin") || args[1].equalsIgnoreCase("console");
+      if (admin && !p.hasPermission("darkcore.essentials.item.admin")) {
+         p.sendMessage("§cYou cannot issue console vouchers.");
+         return;
+      }
+      if (item.getAmount() != 1 || item.getType().name().endsWith("_SPEAR")) {
+         p.sendMessage("§eHold one item. Spears use their normal controls.");
+         return;
+      }
+      var data = item.getItemMeta().getPersistentDataContainer();
+      if (data.has(key("voucher_left")) || data.has(key("voucher_right"))) {
+         p.sendMessage("§eClear the existing voucher binding before issuing a new one.");
+         return;
+      }
+      int first = admin || args[1].equalsIgnoreCase("player") ? 2 : 1;
+      String command = String.join(" ", Arrays.copyOfRange(args, first, args.length)).trim().replaceFirst("^/", "");
+      if (command.isBlank() || command.chars().anyMatch(Character::isISOControl) || lookup(command) == null) {
+         p.sendMessage("§cEnter a registered command and its arguments.");
+         return;
+      }
+      try {
+         UUID id = vouchers.issue(new VoucherStore.Binding(item.getType().name(), side, admin, command));
+         item.editMeta(meta -> {
+            var tags = meta.getPersistentDataContainer();
+            tags.remove(key("left"));
+            tags.remove(key("right"));
+            tags.set(token, PersistentDataType.STRING, id.toString());
+         });
+         DarkCore.getInstance().getLogger().info(p.getName() + " issued " + (admin ? "console" : "player") + " voucher " + id);
+         p.sendMessage("§aSingle-use voucher §8• §f" + side + " click §8• §e" + (admin ? "Console" : "Player"));
+      } catch (java.io.IOException ex) {
+         DarkCore.getInstance().getLogger().severe("Voucher issue failed: " + ex);
+         p.sendMessage("§cCould not save voucher. Item unchanged.");
+      }
    }
 
-   @EventHandler
+   private static org.bukkit.command.Command lookup(String command) {
+      return Bukkit.getCommandMap().getCommand(command.split(" ", 2)[0].toLowerCase(Locale.ROOT));
+   }
+
+   @EventHandler(priority = EventPriority.HIGHEST)
    public void use(PlayerInteractEvent event) {
-      if (event.getHand() != EquipmentSlot.HAND || !event.hasItem()) return;
+      if (event.getHand() != EquipmentSlot.HAND || !event.hasItem() || event.useItemInHand() == Event.Result.DENY) return;
       String side = switch (event.getAction()) {
          case RIGHT_CLICK_AIR, RIGHT_CLICK_BLOCK -> "right";
          case LEFT_CLICK_AIR, LEFT_CLICK_BLOCK -> "left";
          default -> null;
       };
-      if (side == null || !event.getItem().hasItemMeta() || event.getItem().getType().name().endsWith("_SPEAR")) return;
-      String cmd = event.getItem().getItemMeta().getPersistentDataContainer().get(key(side), PersistentDataType.STRING);
-      if (cmd == null) return;
-      event.setCancelled(true);
+      ItemStack item = event.getItem();
+      if (side == null || !item.hasItemMeta() || item.getType().name().endsWith("_SPEAR")) return;
+      var tags = item.getItemMeta().getPersistentDataContainer();
+      var token = key("voucher_" + side);
+      String value = tags.has(token, PersistentDataType.STRING) ? tags.get(token, PersistentDataType.STRING) : null;
       Player p = event.getPlayer();
-      p.chat("/" + cmd.replace("%player%", p.getName()));
+      if (value == null) {
+         if (tags.has(key(side))) {
+            event.setCancelled(true);
+            p.sendMessage("§eThis legacy item needs a new voucher ID. Contact staff.");
+         }
+         return;
+      }
+      event.setCancelled(true);
+      if (p.getGameMode() == GameMode.SPECTATOR || p.isDead()) return;
+      var inventory = p.getInventory();
+      if (item.getAmount() != 1 || !item.equals(inventory.getItemInMainHand())) {
+         p.sendMessage("§eHold one voucher at a time.");
+         return;
+      }
+      var plugin = DarkCore.getInstance();
+      UUID id;
+      try { id = UUID.fromString(value); }
+      catch (IllegalArgumentException badId) { p.sendMessage("§cInvalid voucher."); return; }
+      try {
+         var binding = vouchers.read(id, item.getType().name(), side);
+         if (binding == null) { p.sendMessage("§cThis voucher is invalid or already redeemed."); return; }
+         String name = p.getName();
+         if (!name.matches("[a-zA-Z0-9_.-]+")) { p.sendMessage("§cUnsupported player name."); return; }
+         String command = binding.command().replace("%player%", name);
+         var registered = lookup(command);
+         if (registered == null || !registered.testPermissionSilent(binding.console() ? Bukkit.getConsoleSender() : p)) {
+            p.sendMessage("§eCommand unavailable or permission denied. Voucher kept.");
+            return;
+         }
+         if (!vouchers.claim(id)) { p.sendMessage("§cThis voucher was already redeemed."); return; }
+         inventory.setItemInMainHand(null);
+         plugin.getLogger().info(name + " claimed voucher " + id);
+         Runnable dispatch = () -> {
+            try {
+               if (binding.console()) {
+                  if (!Bukkit.dispatchCommand(Bukkit.getConsoleSender(), command))
+                     throw new IllegalStateException("Console dispatch rejected");
+               } else p.chat("/" + command);
+            } catch (RuntimeException error) {
+               plugin.getLogger().severe("Check voucher " + id + " claimed by " + name + ": " + error);
+               FoliaTasks.entity(plugin, p, () -> p.sendMessage("§cCommand failed. Contact staff with voucher ID §f" + id));
+            }
+         };
+         if (binding.console()) Bukkit.getGlobalRegionScheduler().execute(plugin, dispatch);
+         else dispatch.run();
+      } catch (java.io.IOException ex) {
+         plugin.getLogger().severe("Voucher storage error " + id + ": " + ex);
+         p.sendMessage("§cVoucher storage unavailable. Try again later.");
+      }
    }
 
    static void open(Player p, ItemCommand editor) {
