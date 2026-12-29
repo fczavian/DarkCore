@@ -1,3 +1,15 @@
+## Inventory history and crate previews
+
+- Updated inventory menus with category icons, UTC timestamps, a separate equipment row and hotbar, and confirmation details for restore and export.
+
+- Open /invview [player] or /invrestore [player] for categories, or use /invview <death|quit|world|save|undo|all|last> [player]. /invsave [player] adds a manual entry. Use /invview all <name> for names that match a category.
+- Browse 45 entries per page, newest first in UTC. Empty inventories are skipped, including manual saves and safety copies. Equipped armor and offhand items count as inventory. Deaths that change worlds use one pre-death backup listed under both Death and World change. Offline lookup requires a cached player profile.
+- DarkCore imports its previous death, save and undo entries when players join. History is stored in plugins/DarkCore/invrestore/<uuid> with seven-day retention by default. Set invrestore.retention-days in config.yml before startup to keep backups longer. Expired files are removed on startup and hourly, including offline players.
+- Confirm replacement for online players with darkcore.invrestore.restore. DarkCore saves the nonempty current inventory, checks for changes, clears all slots and restores storage, hotbar, worn armor and offhand in place. Busy, failed or interrupted operations can leave a safety copy.
+- darkcore.invrestore.export (OP by default) allows copying backups into shulkers in the staff inventory from the history GUI. Existing shulkers are delivered separately. The whole delivery must fit.
+- History is reusable. Restoring or exporting can create duplicate items. Restrict both permissions to trusted staff. Death drops and XP are unchanged.
+- Public crate previews now have previous and next arrows for overflow rewards, including weighted crates.
+
 ## Inventory recovery
 
 - Staff can use /invsave [player], /invview <death|save|undo> [player] and /invrestore <death|save|undo> [player]. Omit the online player name for yourself.

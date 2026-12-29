@@ -14,3 +14,6 @@ trade:
 duels:
   max-arenas: 10
   worldguard-manual-arenas: false
+
+invrestore:
+  retention-days: 7

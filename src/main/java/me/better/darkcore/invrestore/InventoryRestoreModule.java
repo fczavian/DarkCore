@@ -1,5 +1,11 @@
 package me.better.darkcore.invrestore;
 
+import java.io.IOException;
+import java.nio.file.Files;
+import java.util.concurrent.*;
+import org.bukkit.event.player.*;
+import org.bukkit.block.ShulkerBox;
+import org.bukkit.inventory.meta.BlockStateMeta;
 import java.nio.ByteBuffer;
 import java.time.Instant;
 import java.util.*;
@@ -15,35 +21,68 @@ import org.bukkit.event.*;
 import org.bukkit.event.entity.PlayerDeathEvent;
 import org.bukkit.event.inventory.InventoryType;
 import org.bukkit.inventory.ItemStack;
+import org.bukkit.inventory.PlayerInventory;
 import org.bukkit.persistence.PersistentDataType;
 
 public final class InventoryRestoreModule implements HuntModule, Listener, TabExecutor {
-   private static final List<String> TYPES = List.of("death", "save", "undo");
+   private static final List<String> TYPES = List.of("death", "quit", "world", "save", "undo", "all", "last");
    private static final String TAG = "§8[§bInventory§8] §f";
    private final DarkCore plugin;
+   private final BackupStore store;
+   private ScheduledExecutorService io;
+   private long retentionMillis;
 
-   public InventoryRestoreModule(DarkCore plugin) { this.plugin = plugin; }
+   private long cutoff() { return System.currentTimeMillis() - retentionMillis; }
+   private final Map<UUID, UUID> requests = new ConcurrentHashMap<>();
+   private record Owner(UUID id, String name) {}
+
+   public InventoryRestoreModule(DarkCore plugin) { this.plugin = plugin; store = new BackupStore(plugin.getDataFolder().toPath().resolve("invrestore")); }
    public String getName() { return "invrestore"; }
 
    public void enable() {
+      retentionMillis = TimeUnit.DAYS.toMillis(Math.max(1, plugin.getConfig().getInt("invrestore.retention-days", 7)));
+      io = Executors.newSingleThreadScheduledExecutor();
+      io.scheduleWithFixedDelay(() -> {
+         try { store.prune(cutoff()); }
+         catch (IOException ex) { plugin.getLogger().warning("Backup cleanup failed: " + ex); }
+      }, 0, 1, TimeUnit.HOURS);
+      for (Player p : Bukkit.getOnlinePlayers()) FoliaTasks.entity(plugin, p, () -> migrate(p));
       for (String name : List.of("invsave", "invview", "invrestore")) plugin.getCommand(name).setExecutor(this);
       Bukkit.getPluginManager().registerEvents(this, plugin);
    }
 
-   public void disable() { HandlerList.unregisterAll(this); }
+   public void disable() {
+      HandlerList.unregisterAll(this);
+      requests.clear();
+      io.shutdown();
+      try {
+         if (!io.awaitTermination(5, TimeUnit.SECONDS)) plugin.getLogger().warning("Inventory backups still flushing.");
+      } catch (InterruptedException ex) { Thread.currentThread().interrupt(); }
+   }
 
    private NamespacedKey key(String type) { return new NamespacedKey(plugin, "inventory_" + type); }
 
+   static boolean empty(ItemStack[] contents) {
+      return Arrays.stream(contents).allMatch(item -> item == null || item.isEmpty());
+   }
+
    private byte[] capture(Player p) {
-      byte[] items = ItemStack.serializeItemsAsBytes(p.getInventory().getContents());
+      ItemStack[] contents = p.getInventory().getContents();
+      if (empty(contents)) return null;
+      byte[] items = ItemStack.serializeItemsAsBytes(contents);
       return ByteBuffer.allocate(8 + items.length).putLong(System.currentTimeMillis()).put(items).array();
    }
 
    @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
    public void death(PlayerDeathEvent e) {
       Player p = e.getEntity();
-      if (e.getKeepInventory() || p.getInventory().isEmpty()) return;
-      p.getPersistentDataContainer().set(key("death"), PersistentDataType.BYTE_ARRAY, capture(p));
+      byte[] bytes = capture(p);
+      if (bytes == null) {
+         p.getPersistentDataContainer().remove(key("pending_death"));
+         return;
+      }
+      p.getPersistentDataContainer().set(key("pending_death"), PersistentDataType.LONG, ByteBuffer.wrap(bytes).getLong());
+      write(p, "death", bytes, false, null);
    }
 
    private void tell(Player p, String message) {
@@ -57,94 +96,369 @@ public final class InventoryRestoreModule implements HuntModule, Listener, TabEx
          || duels != null && duels.playing(p);
    }
 
+   @EventHandler public void join(PlayerJoinEvent event) { migrate(event.getPlayer()); }
+   @EventHandler(priority = EventPriority.MONITOR) public void quit(PlayerQuitEvent event) {
+      requests.remove(event.getPlayer().getUniqueId());
+      save(event.getPlayer(), "quit", null);
+   }
+   @EventHandler(priority = EventPriority.MONITOR) public void world(PlayerChangedWorldEvent event) {
+      Player p = event.getPlayer();
+      var data = p.getPersistentDataContainer();
+      Long time = data.get(key("pending_death"), PersistentDataType.LONG);
+      if (time == null) {
+         save(p, "world", null);
+         return;
+      }
+      data.remove(key("pending_death"));
+      UUID id = p.getUniqueId();
+      io.execute(() -> {
+         try { store.markWorldDeath(id, time); }
+         catch (IOException ex) { plugin.getLogger().warning("Cannot tag cross-world death for " + id + ": " + ex); }
+      });
+   }
+
+   @EventHandler(priority = EventPriority.MONITOR)
+   public void respawn(PlayerRespawnEvent event) {
+      clearAfterRespawn(event.getPlayer());
+   }
+
+   private void clearAfterRespawn(Player p) {
+      var key = key("pending_death");
+      Long time = p.getPersistentDataContainer().get(key, PersistentDataType.LONG);
+      if (time == null) return;
+      FoliaTasks.entity(plugin, p, () -> {
+         var data = p.getPersistentDataContainer();
+         if (!p.isDead() && time.equals(data.get(key, PersistentDataType.LONG))) data.remove(key);
+      });
+   }
+
+   private void migrate(Player p) {
+      if (!p.isDead()) clearAfterRespawn(p);
+      for (String type : List.of("death", "save", "undo")) {
+         byte[] bytes = p.getPersistentDataContainer().get(key(type), PersistentDataType.BYTE_ARRAY);
+         if (bytes == null || bytes.length <= 8) continue;
+         if (ByteBuffer.wrap(bytes).getLong() <= cutoff()) {
+            p.getPersistentDataContainer().remove(key(type));
+            continue;
+         }
+         try {
+            if (!empty(ItemStack.deserializeItemsFromBytes(Arrays.copyOfRange(bytes, 8, bytes.length))))
+               write(p, type, bytes, true, null);
+         } catch (RuntimeException ex) { plugin.getLogger().warning("Invalid legacy backup for " + p.getUniqueId()); }
+      }
+   }
+
+   private void save(Player p, String type, Player staff) {
+      byte[] bytes = capture(p);
+      if (bytes == null) {
+         if (staff != null) tell(staff, "§eInventory is empty. No backup created.");
+         return;
+      }
+      write(p, type, bytes, false, staff);
+   }
+
+   private void write(Player p, String type, byte[] bytes, boolean legacy, Player staff) {
+      UUID id = p.getUniqueId();
+      String name = p.getName();
+      io.execute(() -> {
+         try {
+            store.write(id, type, ByteBuffer.wrap(bytes).getLong(), bytes, legacy);
+            if (legacy) FoliaTasks.entity(plugin, p, () -> {
+               var data = p.getPersistentDataContainer();
+               if (Arrays.equals(bytes, data.get(key(type), PersistentDataType.BYTE_ARRAY))) data.remove(key(type));
+            });
+            if (staff != null) {
+               plugin.getLogger().info(staff.getName() + " saved inventory of " + id);
+               tell(staff, "§aSaved inventory for §f" + name);
+            }
+         } catch (IOException ex) {
+            plugin.getLogger().severe("Inventory backup failed for " + id + ": " + ex);
+            if (staff != null) tell(staff, "§cCould not save inventory.");
+         }
+      });
+   }
+
    @Override public boolean onCommand(CommandSender sender, Command cmd, String label, String[] args) {
       if (!(sender instanceof Player staff) || !cmd.testPermission(staff)) return true;
       boolean save = cmd.getName().equals("invsave");
-      int index = save ? 0 : 1;
-      if (args.length < index || args.length > index+1) return false;
-      String type = save ? "save" : args[0].toLowerCase(Locale.ROOT);
-      if (!TYPES.contains(type)) return false;
-      Player target = args.length == index ? staff : Bukkit.getPlayerExact(args[index]);
-      if (target == null || !staff.canSee(target)) {
-         staff.sendMessage(TAG + "§cChoose an online player.");
+      String type = args.length == 0 || save ? "" : args[0].toLowerCase(Locale.ROOT);
+      int index = TYPES.contains(type) ? 1 : 0;
+      if (args.length > index+1) return false;
+      String name = args.length == index ? staff.getName() : args[index];
+      OfflinePlayer account = Bukkit.getPlayerExact(name);
+      if (account == null && !save) account = Bukkit.getOfflinePlayerIfCached(name);
+      if (account == null || account.getName() == null || account instanceof Player live && !staff.canSee(live)) {
+         staff.sendMessage(TAG + "§cPlayer unavailable. Check the name.");
          return true;
       }
-      target.getScheduler().run(plugin, task -> {
-         var data = target.getPersistentDataContainer();
-         if (save) {
-            if (busy(target)) { tell(staff, "§eWait until the player is available."); return; }
-            data.set(key(type), PersistentDataType.BYTE_ARRAY, capture(target));
-            tell(staff, "§aSaved §f" + target.getName() + "§a’s inventory.");
-            plugin.getLogger().info(staff.getName() + " saved inventory of " + target.getUniqueId());
-            return;
-         }
-         byte[] bytes = data.get(key(type), PersistentDataType.BYTE_ARRAY);
-         if (bytes == null) { tell(staff, "§eNo " + type + " snapshot for " + target.getName() + "."); return; }
-         try {
-            ItemStack[] items = ItemStack.deserializeItemsFromBytes(Arrays.copyOfRange(bytes, 8, bytes.length));
-            if (items.length != target.getInventory().getSize()) throw new IllegalArgumentException("Slot count mismatch");
-            FoliaTasks.entity(plugin, staff, () -> preview(staff, target, cmd, type, bytes, items));
-         } catch (RuntimeException ex) {
-            plugin.getLogger().warning("Cannot load inventory of " + target.getUniqueId() + ": " + ex);
-            tell(staff, "§cSnapshot unreadable. Inventory unchanged.");
-         }
-      }, () -> tell(staff, "§cPlayer disconnected."));
+      Owner owner = new Owner(account.getUniqueId(), account.getName());
+      if (save) {
+         Player p = (Player) account;
+         FoliaTasks.entity(plugin, p, () -> {
+            if (busy(p)) tell(staff, "§eWait until the player is available.");
+            else save(p, "save", staff);
+         });
+      } else if (index == 1) history(staff, owner, cmd.getPermission(), type, 0);
+      else categories(staff, owner, cmd.getPermission());
       return true;
    }
 
-   private void preview(Player staff, Player target, Command cmd, String type, byte[] bytes, ItemStack[] items) {
-      var menu = new ActionMenu("§8" + target.getName() + " • " + type, 54, cmd.getPermission());
-      for (int i=0; i<items.length; i++)
-         if (items[i] != null && !items[i].isEmpty()) menu.stack(i, items[i], null);
-      menu.button(45, Material.BARRIER, "§cClose", staff::closeInventory);
-      menu.button(49, Material.CLOCK, "§e" + Instant.ofEpochMilli(ByteBuffer.wrap(bytes).getLong()), null);
-      if (cmd.getName().equals("invrestore")) {
-         menu.button(53, Material.LIME_CONCRETE, "§aConfirm §8• §fReplace " + target.getName() + "’s inventory", () -> {
-            staff.closeInventory();
-            if (!cmd.testPermission(staff) || !staff.canSee(target)) return;
-            if (target.getScheduler().run(plugin, task -> restore(staff, target, type, bytes, items),
-                  () -> tell(staff, "§cPlayer disconnected.")) == null) tell(staff, "§cPlayer disconnected.");
-         });
+   private static final java.time.format.DateTimeFormatter DATE =
+      java.time.format.DateTimeFormatter.ofPattern("dd MMM yyyy • HH:mm:ss 'UTC'", Locale.ENGLISH)
+         .withZone(java.time.ZoneOffset.UTC);
+
+   private static String label(String type) {
+      return switch (type) {
+         case "death" -> "Death";
+         case "worlddeath" -> "Death • World change";
+         case "world" -> "World change";
+         case "quit" -> "Disconnect";
+         case "save" -> "Manual save";
+         case "undo" -> "Before restore";
+         case "all" -> "All backups";
+         case "last" -> "Latest backup";
+         default -> "Inventory";
+      };
+   }
+
+   private static Material icon(String type) {
+      return switch (type) {
+         case "death", "worlddeath" -> Material.SKELETON_SKULL;
+         case "quit" -> Material.OAK_DOOR;
+         case "world" -> Material.ENDER_PEARL;
+         case "undo" -> Material.RECOVERY_COMPASS;
+         case "all" -> Material.BOOKSHELF;
+         case "last" -> Material.CLOCK;
+         default -> Material.CHEST;
+      };
+   }
+
+   private static void button(ActionMenu menu, int slot, Material icon, String title, List<String> lore, Runnable click) {
+      menu.button(slot, icon, title, click);
+      menu.getInventory().getItem(slot).editMeta(meta -> meta.setLore(lore));
+   }
+
+   private void categories(Player staff, Owner owner, String permission) {
+      requests.remove(staff.getUniqueId());
+      var menu = new ActionMenu("§8Backups • " + owner.name(), 27, permission);
+      String[] descriptions = {"Inventory at the time of death.", "Items held when leaving the server.",
+         "World transfers and cross-world deaths.", "Backups created with /invsave.",
+         "Inventories saved before replacement.", "Every backup, newest first.", "The most recent backup."};
+      for (int i=0; i<TYPES.size(); i++) {
+         String type = TYPES.get(i);
+         button(menu, 10+i, icon(type), "§b§l" + label(type), List.of("§7" + descriptions[i], "§eClick to browse"),
+            () -> history(staff, owner, permission, type, 0));
       }
+      menu.button(22, Material.BARRIER, "§cClose", staff::closeInventory);
       menu.open(staff);
    }
 
-   private void restore(Player staff, Player target, String type, byte[] expected, ItemStack[] items) {
-      var data = target.getPersistentDataContainer();
-      if (!staff.isOnline() || busy(target) || target.getOpenInventory().getType() != InventoryType.CRAFTING
-            && target.getOpenInventory().getType() != InventoryType.CREATIVE) {
-         tell(staff, "§ePlayer unavailable. Close open menus and finish any trade or duel first.");
-         return;
+   private void history(Player staff, Owner owner, String permission, String type, int page) {
+      load(staff, () -> {
+         List<BackupStore.Entry> entries = store.list(owner.id(), type).stream().filter(e -> e.time() > cutoff()).toList();
+         return () -> show(staff, owner, permission, type, entries, page);
+      });
+   }
+
+   private void load(Player staff, Callable<Runnable> read) {
+      UUID token = UUID.randomUUID(), id = staff.getUniqueId();
+      requests.put(id, token);
+      var current = staff.getOpenInventory().getTopInventory().getHolder();
+      io.execute(() -> {
+         try {
+            Runnable display = read.call();
+            FoliaTasks.entity(plugin, staff, () -> {
+               if (requests.remove(id, token) && staff.getOpenInventory().getTopInventory().getHolder() == current)
+                  display.run();
+            });
+         } catch (Exception ex) {
+            requests.remove(id, token);
+            plugin.getLogger().warning("Cannot read inventory history: " + ex);
+            tell(staff, "§cBackup unavailable. Reopen history.");
+         }
+      });
+   }
+
+   private void show(Player staff, Owner owner, String permission, String type, List<BackupStore.Entry> entries, int page) {
+      int pages = Math.max(1, (entries.size()+44)/45);
+      var menu = new ActionMenu("§8" + owner.name() + " • " + label(type) + " §7" + (page+1) + "/" + pages, 54, permission);
+      Runnable back = () -> show(staff, owner, permission, type, entries, page);
+      for (int i=0; i<45 && page*45+i<entries.size(); i++) {
+         var entry = entries.get(page*45+i);
+         button(menu, i, icon(entry.type()), "§b§l" + label(entry.type()),
+            List.of("§7Saved §f" + DATE.format(Instant.ofEpochMilli(entry.time())), "§eClick to preview"),
+            () -> load(staff, () -> {
+               byte[] bytes = Files.readAllBytes(entry.path());
+               return () -> preview(staff, owner, permission, entry, bytes, back);
+            }));
       }
-      if (!Arrays.equals(expected, data.get(key(type), PersistentDataType.BYTE_ARRAY))) {
-         tell(staff, "§eSnapshot changed or already used. Open a new preview.");
-         return;
-      }
-      var inventory = target.getInventory();
-      var previous = inventory.getContents();
-      byte[] backup = capture(target);
+      if (entries.isEmpty()) menu.button(22, Material.PAPER, "§7No backups yet", null);
+      if (page>0) menu.button(45, Material.ARROW, "§ePrevious", () -> show(staff, owner, permission, type, entries, page-1));
+      menu.button(49, Material.COMPASS, "§bCategories", () -> categories(staff, owner, permission));
+      if (page+1<pages) menu.button(53, Material.ARROW, "§eNext", () -> show(staff, owner, permission, type, entries, page+1));
+      menu.open(staff);
+   }
+
+   private void preview(Player staff, Owner owner, String permission, BackupStore.Entry entry, byte[] bytes, Runnable back) {
+      ItemStack[] items;
       try {
-         inventory.setContents(items);
-         data.set(key("undo"), PersistentDataType.BYTE_ARRAY, backup);
-         if (!type.equals("undo")) data.remove(key(type));
-      } catch (RuntimeException error) {
-         inventory.setContents(previous);
-         plugin.getLogger().severe("Inventory restore failed for " + target.getUniqueId() + ": " + error);
-         tell(staff, "§cRestore failed. Previous inventory reapplied.");
+         items = ItemStack.deserializeItemsFromBytes(Arrays.copyOfRange(bytes, 8, bytes.length));
+         if (items.length != 41 || items.length != staff.getInventory().getSize()) throw new IllegalArgumentException("Unexpected slot count");
+      } catch (RuntimeException ex) {
+         staff.sendMessage(TAG + "§cUnreadable inventory. Nothing changed.");
+         plugin.getLogger().warning("Invalid inventory " + entry.path() + ": " + ex);
          return;
       }
-      plugin.getLogger().info(staff.getName() + " restored " + type + " inventory of " + target.getUniqueId());
-      target.playSound(target.getLocation(), Sound.ENTITY_PLAYER_LEVELUP, 0.6f, 1.2f);
-      target.sendMessage(TAG + "§aYour inventory was restored by §f" + staff.getName() + "§a.");
-      if (staff != target) tell(staff, "§aRestored inventory for §f" + target.getName() + "§a.");
+      var menu = new ActionMenu("§8" + owner.name() + " • " + label(entry.type()), 54, permission);
+      String[] equipment = {"Helmet", "Chest", "Legs", "Boots", "Offhand"};
+      int[] source = {39, 38, 37, 36, 40};
+      for (int i=0; i<source.length; i++) {
+         int slot = i == 4 ? 7 : i+1;
+         var item = items[source[i]];
+         if (item == null || item.isEmpty()) menu.button(slot, Material.LIGHT_GRAY_STAINED_GLASS_PANE,
+            "§7" + equipment[i] + " §8• Empty", null);
+         else menu.stack(slot, item, null);
+      }
+      for (int i=0; i<36; i++)
+         if (items[i] != null && !items[i].isEmpty()) menu.stack(i<9 ? 36+i : i, items[i], null);
+      menu.button(45, Material.ARROW, "§eBack to history", back);
+      button(menu, 49, Material.CLOCK, "§b" + label(entry.type()),
+         List.of("§7Player §f" + owner.name(), "§7Saved §f" + DATE.format(Instant.ofEpochMilli(entry.time())),
+            "§7Top row §fArmor and offhand", "§7Bottom row §fHotbar"), null);
+      Runnable cancel = () -> preview(staff, owner, permission, entry, bytes, back);
+      if (staff.hasPermission("darkcore.invrestore.restore"))
+         button(menu, 51, Material.LIME_CONCRETE, "§a§lRestore inventory",
+            List.of("§7Replace all items worn and carried by §f" + owner.name() + "§7.", "§eClick to review"),
+            () -> confirm(staff, owner, entry, items, false, cancel));
+      if (staff.hasPermission("darkcore.invrestore.export"))
+         button(menu, 53, Material.PURPLE_SHULKER_BOX, "§d§lExport shulkers",
+            List.of("§7Receive a copy in your inventory.", "§7Existing shulkers are delivered separately.", "§eClick to review"),
+            () -> confirm(staff, owner, entry, items, true, cancel));
+      menu.open(staff);
+   }
+
+   private void confirm(Player staff, Owner owner, BackupStore.Entry entry, ItemStack[] items, boolean export, Runnable cancel) {
+      String node = "darkcore.invrestore." + (export ? "export" : "restore");
+      var menu = new ActionMenu("§8Confirm • " + owner.name(), 27, node);
+      menu.button(11, Material.RED_CONCRETE, "§cCancel", cancel);
+      button(menu, 13, Material.PAPER, "§b" + label(entry.type()) + " §8• §f" + owner.name(),
+         List.of("§7Saved §f" + DATE.format(Instant.ofEpochMilli(entry.time())),
+            export ? "§7The original inventory stays unchanged." : "§7Current items are backed up before replacement.",
+            "§eExisting drops remain in the world."), null);
+      menu.button(15, Material.LIME_CONCRETE, export ? "§aGive me a copy" : "§aReplace inventory of " + owner.name(), () -> {
+         staff.closeInventory();
+         if (entry.time() <= cutoff()) { tell(staff, "§eThis backup has expired."); return; }
+         if (busy(staff)) { tell(staff, "§eFinish your trade or duel first."); return; }
+         if (export) { export(staff, owner, entry, items); return; }
+         Player target = Bukkit.getPlayer(owner.id());
+         if (target == null || !staff.canSee(target) || target.getScheduler().run(plugin,
+               task -> restore(staff, target, entry, items), () -> tell(staff, "§cPlayer disconnected.")) == null)
+            tell(staff, "§cThe player must be online to restore.");
+      });
+      menu.open(staff);
+   }
+
+   private boolean available(Player p) {
+      InventoryType type = p.getOpenInventory().getType();
+      return !busy(p) && (type == InventoryType.CRAFTING || type == InventoryType.CREATIVE);
+   }
+
+   // Bukkit stores hotbar and storage first, then boots through helmet, then offhand.
+   static void replaceSlots(PlayerInventory inventory, ItemStack[] items) {
+      if (items.length != 41) throw new IllegalArgumentException("Invalid player inventory size");
+      inventory.clear();
+      inventory.setStorageContents(Arrays.copyOfRange(items, 0, 36));
+      inventory.setArmorContents(Arrays.copyOfRange(items, 36, 40));
+      inventory.setItemInOffHand(items[40]);
+   }
+
+   private void restore(Player staff, Player target, BackupStore.Entry entry, ItemStack[] items) {
+      if (!available(target)) { tell(staff, "§ePlayer busy. Close menus and finish trades or duels."); return; }
+      UUID id = target.getUniqueId();
+      ItemStack[] before = Arrays.stream(target.getInventory().getContents())
+         .map(item -> item == null ? null : item.clone()).toArray(ItemStack[]::new);
+      byte[] previous = capture(target);
+      io.execute(() -> {
+         try {
+            if (previous != null) store.write(id, "undo", ByteBuffer.wrap(previous).getLong(), previous, false);
+         } catch (IOException ex) {
+            plugin.getLogger().severe("Cannot back up " + id + ": " + ex);
+            tell(staff, "§cBackup failed. Inventory unchanged.");
+            return;
+         }
+         FoliaTasks.entity(plugin, staff, () -> {
+            if (!staff.hasPermission("darkcore.invrestore.restore") || !staff.canSee(target)) return;
+            if (target.getScheduler().run(plugin, task -> {
+               if (!staff.isOnline() || !available(target) || !Arrays.equals(before, target.getInventory().getContents())) {
+                  tell(staff, "§eInventory changed or unavailable. Try again.");
+                  return;
+               }
+               var inventory = target.getInventory();
+
+               try { replaceSlots(inventory, items); }
+               catch (RuntimeException ex) {
+                  inventory.setContents(before);
+                  plugin.getLogger().severe("Restore failed for " + id + ": " + ex);
+                  tell(staff, "§cRestore failed. Previous items reapplied.");
+                  return;
+               }
+               plugin.getLogger().info(staff.getName() + " restored " + entry.path());
+               target.playSound(target.getLocation(), Sound.ENTITY_PLAYER_LEVELUP, 0.6f, 1.2f);
+               target.sendMessage(TAG + "§aInventory restored by §f" + staff.getName());
+               if (staff != target) tell(staff, "§aRestored inventory for §f" + target.getName());
+            }, () -> tell(staff, "§cPlayer disconnected.")) == null) tell(staff, "§cPlayer offline.");
+         });
+      });
+   }
+
+   static boolean fit(ItemStack[] storage, List<ItemStack> delivery) {
+      int free = 0;
+      for (ItemStack slot : storage) if (slot == null || slot.isEmpty()) free++;
+      if (free < delivery.size()) return false;
+      int next = 0;
+      for (int i=0; i<storage.length && next<delivery.size(); i++)
+         if (storage[i] == null || storage[i].isEmpty()) storage[i] = delivery.get(next++);
+      return true;
+   }
+
+   private void export(Player staff, Owner owner, BackupStore.Entry entry, ItemStack[] items) {
+      List<ItemStack> delivery = new ArrayList<>(), pack = new ArrayList<>();
+      for (ItemStack item : items) {
+         if (item == null || item.isEmpty()) continue;
+         if (item.getType().name().endsWith("SHULKER_BOX")) delivery.add(item.clone());
+         else pack.add(item);
+      }
+      for (int start=0; start<pack.size(); start+=27) {
+         ItemStack box = new ItemStack(Material.PURPLE_SHULKER_BOX);
+         BlockStateMeta meta = (BlockStateMeta) box.getItemMeta();
+         ShulkerBox state = (ShulkerBox) meta.getBlockState();
+         for (int i=start; i<Math.min(start+27, pack.size()); i++)
+            state.getInventory().setItem(i-start, pack.get(i).clone());
+         meta.setBlockState(state);
+         meta.setDisplayName("§d" + owner.name() + " §7• " + label(entry.type()) + " #" + (start/27+1));
+         box.setItemMeta(meta);
+         delivery.add(box);
+      }
+      var inventory = staff.getInventory();
+      ItemStack[] storage = inventory.getStorageContents();
+      if (delivery.isEmpty()) { tell(staff, "§eThis inventory is empty."); return; }
+      if (!fit(storage, delivery)) {
+         tell(staff, "§eNeed " + delivery.size() + " free slots including existing shulkers. Nothing delivered.");
+         return;
+      }
+      inventory.setStorageContents(storage);
+      plugin.getLogger().info(staff.getName() + " exported " + entry.path());
+      tell(staff, "§aDelivered " + delivery.size() + " shulker boxes. Backup retained.");
    }
 
    @Override public List<String> onTabComplete(CommandSender sender, Command cmd, String alias, String[] args) {
       if (!(sender instanceof Player p) || !cmd.testPermissionSilent(p)) return List.of();
-      int index = cmd.getName().equals("invsave") ? 0 : 1;
-      if (index == 1 && args.length == 1) return TYPES.stream().filter(t -> t.startsWith(args[0])).toList();
-      if (args.length != index+1) return List.of();
-      return Bukkit.getOnlinePlayers().stream().filter(p::canSee).map(Player::getName)
-         .filter(n -> n.regionMatches(true, 0, args[index], 0, args[index].length())).toList();
+      boolean save = cmd.getName().equals("invsave");
+      if (args.length < 1 || args.length > (save ? 1 : 2)) return List.of();
+      List<String> options = new ArrayList<>();
+      if (!save && args.length == 1) options.addAll(TYPES);
+      Bukkit.getOnlinePlayers().stream().filter(p::canSee).map(Player::getName).forEach(options::add);
+      String prefix = args[args.length-1];
+      return options.stream().filter(n -> n.regionMatches(true, 0, prefix, 0, prefix.length())).toList();
    }
 }

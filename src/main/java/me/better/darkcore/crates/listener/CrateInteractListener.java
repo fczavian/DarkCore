@@ -135,14 +135,20 @@ public class CrateInteractListener implements Listener {
 
    @EventHandler(priority = EventPriority.HIGHEST, ignoreCancelled = true)
    public void onPreviewClick(InventoryClickEvent var1) {
-      if (var1.getInventory().getHolder() instanceof CratePreviewGui.Holder) {
-         var1.setCancelled(true);
-         if (var1.getClickedInventory() != null && var1.getWhoClicked() instanceof Player var2) {
-            ItemStack var4 = var1.getCurrentItem();
-            if (var4 != null && var4.getType() == Material.BARRIER) {
-               var2.closeInventory();
-            }
-         }
-      }
+
+      if (!(var1.getInventory().getHolder() instanceof CratePreviewGui.Holder holder)) return;
+      var1.setCancelled(true);
+      if (!(var1.getWhoClicked() instanceof Player player) || var1.getClickedInventory() != var1.getInventory()
+            || !(var1.isLeftClick() || var1.isRightClick())) return;
+      int slot = var1.getRawSlot(), size = var1.getInventory().getSize();
+      int change = slot == size-9 && holder.page > 0 ? -1 :
+         slot == size-1 && holder.page+1 < holder.pages ? 1 : 0;
+      if (change == 0 && (var1.getCurrentItem() == null || var1.getCurrentItem().getType() != Material.BARRIER)) return;
+      me.better.darkcore.util.FoliaTasks.entity(module.getPlugin(), player, () -> {
+         if (player.getOpenInventory().getTopInventory().getHolder() != holder) return;
+         if (change == 0) player.closeInventory();
+         else module.getRegistry().get(holder.crateName).ifPresentOrElse(
+            crate -> module.getPreviewGui().open(player, crate, holder.page + change), player::closeInventory);
+      });
    }
 }
