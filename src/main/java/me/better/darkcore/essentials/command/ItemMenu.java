@@ -16,9 +16,11 @@ public final class ItemMenu implements Listener {
    private static final String PERM = "darkcore.essentials.item";
    private static SignPromptService signs;
    private static VoucherStore vouchers;
+   private final Set<UUID> redeeming = java.util.concurrent.ConcurrentHashMap.newKeySet();
 
    public static void register(DarkCore plugin) {
       vouchers = new VoucherStore(plugin.getDataFolder().toPath().resolve("vouchers"));
+      Bukkit.getPluginManager().registerEvents(new SneakEffect(), plugin);
       signs = new SignPromptService(plugin);
       Bukkit.getPluginManager().registerEvents(signs, plugin);
       Bukkit.getPluginManager().registerEvents(new ItemMenu(), plugin);
@@ -51,8 +53,8 @@ public final class ItemMenu implements Listener {
          p.sendMessage("§cYou cannot issue console vouchers.");
          return;
       }
-      if (item.getAmount() != 1 || item.getType().name().endsWith("_SPEAR")) {
-         p.sendMessage("§eHold one item. Spears use their normal controls.");
+      if (item.getType().name().endsWith("_SPEAR")) {
+         p.sendMessage("§eSpears use their normal controls.");
          return;
       }
       var data = item.getItemMeta().getPersistentDataContainer();
@@ -75,7 +77,7 @@ public final class ItemMenu implements Listener {
             tags.set(token, PersistentDataType.STRING, id.toString());
          });
          DarkCore.getInstance().getLogger().info(p.getName() + " issued " + (admin ? "console" : "player") + " voucher " + id);
-         p.sendMessage("§aSingle-use voucher §8• §f" + side + " click §8• §e" + (admin ? "Console" : "Player"));
+         p.sendMessage("§aVoucher bound §8• §f" + side + " click §8• §e" + (admin ? "Console" : "Player"));
       } catch (java.io.IOException ex) {
          DarkCore.getInstance().getLogger().severe("Voucher issue failed: " + ex);
          p.sendMessage("§cCould not save voucher. Item unchanged.");
@@ -110,17 +112,14 @@ public final class ItemMenu implements Listener {
       event.setCancelled(true);
       if (p.getGameMode() == GameMode.SPECTATOR || p.isDead()) return;
       var inventory = p.getInventory();
-      if (item.getAmount() != 1 || !item.equals(inventory.getItemInMainHand())) {
-         p.sendMessage("§eHold one voucher at a time.");
-         return;
-      }
+      if (redeeming.contains(p.getUniqueId()) || !item.equals(inventory.getItemInMainHand())) return;
       var plugin = DarkCore.getInstance();
       UUID id;
       try { id = UUID.fromString(value); }
       catch (IllegalArgumentException badId) { p.sendMessage("§cInvalid voucher."); return; }
       try {
          var binding = vouchers.read(id, item.getType().name(), side);
-         if (binding == null) { p.sendMessage("§cThis voucher is invalid or already redeemed."); return; }
+         if (binding == null) { p.sendMessage("§cVoucher binding missing or invalid. Contact staff."); return; }
          String name = p.getName();
          if (!name.matches("[a-zA-Z0-9_.-]+")) { p.sendMessage("§cUnsupported player name."); return; }
          String command = binding.command().replace("%player%", name);
@@ -129,8 +128,16 @@ public final class ItemMenu implements Listener {
             p.sendMessage("§eCommand unavailable or permission denied. Voucher kept.");
             return;
          }
-         if (!vouchers.claim(id)) { p.sendMessage("§cThis voucher was already redeemed."); return; }
-         inventory.setItemInMainHand(null);
+         UUID playerId = p.getUniqueId();
+         if (!redeeming.add(playerId)) return;
+         Runnable release = () -> redeeming.remove(playerId);
+         if (p.getScheduler().run(plugin, task -> release.run(), release) == null) {
+            release.run();
+            return;
+         }
+         ItemStack remaining = item.clone();
+         remaining.setAmount(item.getAmount()-1);
+         inventory.setItemInMainHand(remaining.isEmpty() ? null : remaining);
          plugin.getLogger().info(name + " claimed voucher " + id);
          Runnable dispatch = () -> {
             try {

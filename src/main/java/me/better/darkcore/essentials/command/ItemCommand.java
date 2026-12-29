@@ -660,10 +660,14 @@ public class ItemCommand implements CommandExecutor, TabCompleter {
          ItemCustomEffectService service = this.module.getItemCustomEffectService();
          String var6 = args[0].toLowerCase();
          switch (var6) {
+            case "sneak":
+               SneakEffect.edit(player, item, meta, args);
+               break;
             case "list":
+               boolean hasSneak = SneakEffect.describe(player, meta);
                Map<PotionEffectType, Integer> effects = service.getEffects(meta);
                if (effects.isEmpty()) {
-                  player.sendMessage(this.module.getMessages().get("item-customeffect-none"));
+                  if (!hasSneak) player.sendMessage(this.module.getMessages().get("item-customeffect-none"));
                   return;
                }
 
@@ -677,6 +681,7 @@ public class ItemCommand implements CommandExecutor, TabCompleter {
                );
                break;
             case "clear":
+               SneakEffect.clear(meta);
                service.clearEffects(meta);
                item.setItemMeta(meta);
                player.sendMessage(this.module.getMessages().get("item-customeffect-cleared"));
@@ -802,6 +807,7 @@ public class ItemCommand implements CommandExecutor, TabCompleter {
                   case 2:
                      yield this.filterPrefix(List.of("add", "remove", "clear"), partial);
                   case 3:
+                     if (args[1].equalsIgnoreCase("sneak")) yield this.filterPrefix(List.of("invisibility", "clear"), partial);
                      yield !args[1].equalsIgnoreCase("add") && !args[1].equalsIgnoreCase("remove") ? List.of() : this.effectNames(partial);
                   default:
                      yield List.of();
@@ -829,8 +835,9 @@ public class ItemCommand implements CommandExecutor, TabCompleter {
             case "customeffect" -> {
                switch (args.length) {
                   case 2:
-                     yield this.filterPrefix(List.of("add", "remove", "clear", "list"), partial);
+                     yield this.filterPrefix(List.of("add", "remove", "clear", "list", "sneak"), partial);
                   case 3:
+                     if (args[1].equalsIgnoreCase("sneak")) yield this.filterPrefix(List.of("invisibility", "clear"), partial);
                      yield !args[1].equalsIgnoreCase("add") && !args[1].equalsIgnoreCase("remove") ? List.of() : this.effectNames(partial);
                   default:
                      yield List.of();

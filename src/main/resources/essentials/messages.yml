@@ -399,7 +399,7 @@ item-customeffect-none: '&fThis item has no custom effects!'
 item-customeffect-list-header: '&fCustom effects on this item:'
 item-customeffect-list-entry: ' &8- &#0BE1FB%effect% %amplifier%'
 item-customeffect-invalid-effect: '&fInvalid potion effect: &#0BE1FB%value%!'
-item-customeffect-usage: '&fUsage: &#0BE1FB/item customeffect <add|remove|clear|list> [effect] [amplifier]'
+item-customeffect-usage: '&fUsage: &#0BE1FB/item customeffect <add|remove|clear|list|sneak> [effect] [amplifier]'
 
 # ###########################################################
 

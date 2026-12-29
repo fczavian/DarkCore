@@ -43,7 +43,7 @@ Hold the stack in your main hand. Use `/item gui` with `darkcore.essentials.item
 | `/item click left balance` | Run /balance on left-click if your server provides it |
 | `/item click right clear` | Clear the right-click binding. Substitute left for the other side. |
 
-Effects refresh on equipped armor, a main-hand non-armor item or offhand shield. Existing set bonuses still apply. An effect can linger briefly after removal. Click bindings now issue single-use vouchers. See below.
+Effects refresh on equipped armor, a main-hand non-armor item or offhand shield. Existing set bonuses still apply. An effect can linger briefly after removal. Click bindings consume one item per redemption. See below.
 
 ## Duel setup
 
@@ -72,9 +72,9 @@ The outer two block layers are protected. Ordinary blocks can be placed and brok
 
 The arena uses an in-memory block snapshot with tile states. It does not export a WorldEdit file. Stop active matches and wait for reset before restarting or reloading. A crash can interrupt cleanup. Back up the world and test with disposable gear on a staging server first.
 
-## Single-use vouchers
+## Stackable vouchers
 
-Hold exactly one item, such as paper. Use one of these commands per fresh voucher.
+Hold an item or stack of paper. Bind one command to the stack.
 
 - `/item cmds right admin money give %player% 5000` runs as the console.
 - `/item cmds right admin lp user %player% parent add vip` requires LuckPerms and an existing vip group.
@@ -83,6 +83,12 @@ Hold exactly one item, such as paper. Use one of these commands per fresh vouche
 
 The existing `/item click` spelling also works. Player mode is the default. `admin` and `console` require both `darkcore.essentials.item` and `darkcore.essentials.item.admin`. Grant console issuance only to trusted server administrators. Recipients need no editor permissions. In the item GUI, prefix the command with `admin ` for console mode.
 
-Each new binding issues one ID. Rebinding requires clearing the old binding first. Copies, crate templates and restored items share that ID. Issue each independent reward separately. Reissue legacy click items on individual unbound items. Spears retain their vanilla controls.
+Copies, restored items and crate rewards can reuse the same binding ID. Each redemption consumes one physical item before dispatch. Old spent markers are ignored. Keep the .active files in `plugins/DarkCore/vouchers/`. Clear an existing binding before changing it. Legacy items without IDs need rebinding.
 
-Use the main hand on air or a block. Missing commands and denied base permissions leave the voucher intact. Once claimed, the ID is spent before dispatch. Commands can fail internally, be cancelled, or return no reward. Automatic retries could grant a reward twice, so inspect the server log and command provider before reissuing. Keep the entire `plugins/DarkCore/vouchers/` directory, including spent markers, across upgrades and restores.
+Use the main hand on air or a block. Missing commands and denied base permissions leave the item intact. A command can still fail after dispatch. Check logs before compensating a player. Restrict inventory restoration, export and item copying to trusted staff because copied rewards can be redeemed again.
+
+## Sneak invisibility
+
+Hold the item and run `/item customeffect sneak invisibility 4 20`. Both values are seconds (1–3600). Start sneaking while holding or wearing the item to gain four seconds of vanilla invisibility. Armor and held items remain visible. The 20-second cooldown begins on activation and is shared across the player's copies, including after reconnecting. If multiple items qualify, the main hand takes priority, followed by offhand and armor.
+
+Use `/item customeffect list` to inspect it, `/item customeffect sneak clear` to remove only the sneak effect, or `/item customeffect clear` to clear all custom effects.

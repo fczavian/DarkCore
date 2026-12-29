@@ -885,7 +885,7 @@ permissions:
     description: Allows using /announcement.
     default: op
   darkcore.essentials.item.admin:
-    description: Issue single-use vouchers that execute as the server console.
+    description: Bind console commands to consumable voucher items.
     default: op
   darkcore.essentials.item:
     description: Allows using /item to edit held items.

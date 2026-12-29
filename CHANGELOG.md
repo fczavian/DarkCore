@@ -1,3 +1,9 @@
+## Shared voucher IDs and sneak invisibility
+
+- Voucher copies and stacks now use one physical item per redemption. Previous spent markers no longer invalidate other copies. Keep the original server-side binding files.
+- Ignore duplicate main-hand interactions during the same tick. Restored items and crate copies are valid rewards again.
+- Added /item customeffect sneak invisibility 4 20 for four seconds of invisibility and a 20-second cooldown per player. Use /item customeffect sneak clear to remove it.
+
 ## Single-use item commands
 
 - Added /item cmds left|right with player and admin execution. /item click remains an alias. Console issuance requires darkcore.essentials.item.admin in addition to item editing, both OP by default.
