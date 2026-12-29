@@ -132,6 +132,7 @@ public final class RewardPicker implements InventoryHolder {
                   var3.sendMessage("You need one matching crate key.");
                } else {
                   this.redeemed = true;
+                  var1.announceWin(var3, this.crate, this.rewards.get(var5), var6);
 
                   for (ItemStack var8 : var3.getInventory().addItem(new ItemStack[]{var6}).values()) {
                      DarkGuards.drop(var3.getWorld(), var3.getLocation(), var8);

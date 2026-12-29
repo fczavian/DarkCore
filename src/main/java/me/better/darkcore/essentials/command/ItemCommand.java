@@ -67,7 +67,7 @@ public class ItemCommand implements CommandExecutor, TabCompleter {
       "maxdurability",
       "armortrim",
       "potioneffect",
-      "customeffect",
+      "gui", "click", "customeffect",
       "attribute"
    );
    private static final List<String> BOOLEANS = Arrays.asList("true", "false");
@@ -106,6 +106,12 @@ public class ItemCommand implements CommandExecutor, TabCompleter {
       String sub = args[0].toLowerCase();
       String[] rest = Arrays.copyOfRange(args, 1, args.length);
       switch (sub) {
+         case "gui":
+            if (item.equals(player.getInventory().getItemInMainHand())) ItemMenu.open(player, this);
+            break;
+         case "click":
+            ItemMenu.bind(player, item, rest);
+            break;
          case "rename":
             this.rename(player, item, meta, rest);
             break;
@@ -816,6 +822,7 @@ public class ItemCommand implements CommandExecutor, TabCompleter {
                      yield List.of();
                }
             }
+            case "click" -> args.length == 2 ? this.filterPrefix(List.of("left", "right"), partial) : List.of("clear");
             case "customeffect" -> {
                switch (args.length) {
                   case 2:

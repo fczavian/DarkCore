@@ -48,6 +48,10 @@ public final class RestCommand implements TabExecutor, Listener {
          return true;
       }
       if (args.length != 0) return false;
+      if (!me.better.darkcore.util.DarkGuards.allowedByDefault(player, "darkcore.essentials." + command.getName())) {
+         player.sendMessage("§cYou do not have permission to use this command.");
+         return true;
+      }
       if (stand(player)) return true;
       Location at = player.getLocation();
       if (!LandAccess.active(player) || player.isInsideVehicle() || player.isSleeping() || player.hasFixedPose()

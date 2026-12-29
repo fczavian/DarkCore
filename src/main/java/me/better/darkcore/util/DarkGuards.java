@@ -35,6 +35,10 @@ import org.bukkit.inventory.ItemStack;
 import org.bukkit.inventory.meta.ItemMeta;
 
 public final class DarkGuards {
+   public static boolean allowedByDefault(org.bukkit.entity.Player player, String node) {
+      return !player.isPermissionSet(node) || player.hasPermission(node);
+   }
+
    public static volatile boolean restarting;
    private static final long LAG_MS = 3000L;
    private static final long LAG_GRACE_MS = 45000L;

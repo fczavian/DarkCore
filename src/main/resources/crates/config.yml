@@ -25,4 +25,7 @@ Announce:
   rarities:
   - epic
   - legendary
-  message: '&#FB0606&lDARK CRATE &8▶ &#FB0606%player% &fjust won %item% &8(%rarity%&8)&f!'
+  message: |-
+    &6✦ &e&lSPECIAL REWARD &6✦
+    &f%player% &7opened the &6%crate% &7crate
+    &7Won &f%item% &8• &r%rarity%

@@ -21,6 +21,8 @@ public class CrateCommand implements CommandExecutor, TabCompleter {
       "delete",
       "setlocation",
       "removelocation",
+      "manage",
+      "moveitem",
       "additem",
       "edititem",
       "removeitem",
@@ -41,6 +43,10 @@ public class CrateCommand implements CommandExecutor, TabCompleter {
    }
 
    public boolean onCommand(CommandSender var1, Command var2, String var3, String[] var4) {
+      if (var2.getName().equals("cratepreview")) {
+         handlePreview(var1, new String[]{"preview", var4.length == 0 ? "" : var4[0]});
+         return true;
+      }
       if (!var1.hasPermission("darkcore.crate.admin")) {
          var1.sendMessage(this.module.getMessages().get("no-permission"));
          return true;
@@ -71,11 +77,12 @@ public class CrateCommand implements CommandExecutor, TabCompleter {
             case "edititem":
                handleEditItem(var1, var4);
                break;
+            case "manage":
+            case "moveitem":
+            case "add":
             case "additem":
-               this.handleAddItem(var1, var4);
-               break;
             case "removeitem":
-               this.handleRemoveItem(var1, var4);
+               if (var1 instanceof Player p) new CrateEditor(module).command(p, var4);
                break;
             case "setkey":
                this.handleSetKey(var1, var4);
@@ -166,6 +173,10 @@ public class CrateCommand implements CommandExecutor, TabCompleter {
          var1.sendMessage(this.module.getMessages().get("usage"));
       } else {
          String var3 = var2[1];
+         if (!var3.matches("[A-Za-z0-9_-]+")) {
+            var1.sendMessage("§cUse letters, digits, underscores or hyphens for crate names.");
+            return;
+         }
          if (this.module.getRegistry().exists(var3)) {
             var1.sendMessage(this.module.getMessages().get("crate-exists"));
          } else {
@@ -232,49 +243,6 @@ public class CrateCommand implements CommandExecutor, TabCompleter {
       }
       module.getRegistry().editReward(crate, player, args[2], new me.better.darkcore.essentials.command.ItemCommand(essentials),
          Arrays.copyOfRange(args, 3, args.length));
-   }
-
-   private void handleAddItem(CommandSender var1, String[] var2) {
-      Player var3 = this.requirePlayer(var1);
-      Optional var4 = this.requireCrate(var1, var2, 1);
-      if (var3 != null && !var4.isEmpty()) {
-         ItemStack var5 = var3.getInventory().getItemInMainHand();
-         if (var5 != null && !var5.getType().isAir()) {
-            if (((CrateDefinition)var4.get()).getRewards().size() >= this.module.getConfig().getMaxRewardsPerCrate()) {
-               var3.sendMessage(this.module.getMessages().get("open-error"));
-            } else {
-               this.module.getRegistry().addHeldReward((CrateDefinition)var4.get(), var3);
-            }
-         } else {
-            var3.sendMessage(this.module.getMessages().get("crate-hold-item"));
-         }
-      }
-   }
-
-   private void handleRemoveItem(CommandSender var1, String[] var2) {
-      Optional var3 = this.requireCrate(var1, var2, 1);
-      if (!var3.isEmpty()) {
-         if (var2.length < 3) {
-            var1.sendMessage(this.module.getMessages().get("usage"));
-         } else {
-            int var4;
-            try {
-               var4 = Integer.parseInt(var2[2]);
-            } catch (NumberFormatException var6) {
-               var1.sendMessage(this.module.getMessages().get("invalid-amount"));
-               return;
-            }
-
-            List var5 = ((CrateDefinition)var3.get()).getRewards();
-            if (var4 >= 0 && var4 < var5.size()) {
-               var5.remove(var4);
-               this.module.getRegistry().save((CrateDefinition)var3.get());
-               var1.sendMessage(this.module.getMessages().get("crate-item-removed", Map.of("%slot%", String.valueOf(var4))));
-            } else {
-               var1.sendMessage(this.module.getMessages().get("invalid-amount"));
-            }
-         }
-      }
    }
 
    private void handleSetKey(CommandSender var1, String[] var2) {
@@ -416,7 +384,9 @@ public class CrateCommand implements CommandExecutor, TabCompleter {
 
    public List<String> onTabComplete(CommandSender var1, Command var2, String var3, String[] var4) {
       if (!var1.hasPermission("darkcore.crate.admin")) {
-         return new ArrayList<>();
+         return var2.getName().equals("cratepreview") ? new ArrayList<>(module.getRegistry().getAll().keySet()) : List.of();
+      } else if (var2.getName().equals("cratepreview")) {
+         return new ArrayList<>(module.getRegistry().getAll().keySet());
       } else if (var4.length == 1) {
          ArrayList var9 = new ArrayList();
 

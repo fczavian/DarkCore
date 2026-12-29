@@ -97,6 +97,7 @@ public class EssentialsModule implements HuntModule {
    public void enable() {
       this.configFile = new ModuleConfig(this.plugin, "essentials/config.yml");
       this.messagesFile = new ModuleConfig(this.plugin, "essentials/messages.yml");
+      if (WorldLoader.upgradeSpawnPvp(this.configFile.yaml().getConfigurationSection("spawn-world"))) this.configFile.save();
       this.config = new EssentialsConfig(this.configFile);
       this.messages = new EssentialsMessages(this.messagesFile);
       WorldLoader.loadAll(this.plugin);

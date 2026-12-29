@@ -41,6 +41,7 @@ public class CrateRegistry {
             crate.getLocations().addAll(yaml.getStringList("locations"));
             crate.getRewards().addAll(yaml.getStringList("rewards"));
             CrateItemFactory.load(this.plugin, yaml, crate);
+            restoreOrder(crate, yaml);
             this.crates.put(name.toLowerCase(), crate);
 
             for (String location : crate.getLocations()) {
@@ -99,10 +100,6 @@ public class CrateRegistry {
       this.save(crate);
    }
 
-   public void addHeldReward(CrateDefinition crate, org.bukkit.entity.Player player) {
-      editReward(crate, player, null, null, new String[]{"hand"});
-   }
-
    public synchronized void editReward(CrateDefinition crate, org.bukkit.entity.Player player, String id,
          me.better.darkcore.essentials.command.ItemCommand editor, String[] args) {
       File file = new File(dataDir, crate.getName() + ".yml");
@@ -112,11 +109,7 @@ public class CrateRegistry {
          var rewards = yaml.getStringList("rewards");
          int index = -1;
          org.bukkit.inventory.ItemStack original;
-         boolean adding = id == null;
-         if (adding) {
-            index = rewards.size();
-            original = null;
-         } else if (id.startsWith("#")) {
+         if (id.startsWith("#")) {
             index = Integer.parseInt(id.substring(1));
             if (index < 0 || index >= rewards.size()) {
                player.sendMessage("Unknown reward. Use #0 for the first in-game reward.");
@@ -151,27 +144,13 @@ public class CrateRegistry {
             return;
          }
          if (index >= 0) {
-            if (adding) rewards.add(encoded);
-            else rewards.set(index, encoded);
+            rewards.set(index, encoded);
             yaml.set("rewards", rewards);
          } else {
             yaml.set("items." + id + ".editor-stack", encoded);
          }
-         var replacement = new CrateDefinition(crate.getName());
-         replacement.setKeyName(crate.getKeyName());
-         replacement.getLocations().addAll(crate.getLocations());
-         replacement.getRewards().addAll(rewards);
-         CrateItemFactory.load(plugin, yaml, replacement);
-         var tmp = java.nio.file.Files.createTempFile(dataDir.toPath(), "reward-", ".tmp");
-         try {
-            yaml.save(tmp.toFile());
-            java.nio.file.Files.move(tmp, file.toPath(), java.nio.file.StandardCopyOption.ATOMIC_MOVE,
-               java.nio.file.StandardCopyOption.REPLACE_EXISTING);
-         } finally {
-            java.nio.file.Files.deleteIfExists(tmp);
-         }
-         crates.put(crate.getName().toLowerCase(), replacement);
-         player.sendMessage("Saved reward " + (adding ? "#" + index : id) + " in " + crate.getName() + ".");
+         commit(crate, yaml, file);
+         player.sendMessage("Saved reward " + id + " in " + crate.getName() + ".");
       } catch (NumberFormatException ex) {
          player.sendMessage("Invalid reward number. Use #0, #1, ...");
       } catch (Exception ex) {
@@ -180,7 +159,89 @@ public class CrateRegistry {
       }
    }
 
+   private static String token(String reward) {
+      int end = reward.startsWith("built:") ? reward.indexOf(':', 6) : -1;
+      return end < 0 ? "manual" : reward.substring(0, end);
+   }
+
+   private static void restoreOrder(CrateDefinition crate, YamlConfiguration yaml) {
+      if (!yaml.isList("reward-order")) return;
+      var remaining = new ArrayList<>(crate.getRewards());
+      var ordered = crate.getRewards();
+      ordered.clear();
+      for (String id : yaml.getStringList("reward-order")) {
+         for (int i = 0; i < remaining.size(); i++) {
+            if (token(remaining.get(i)).equals(id)) {
+               ordered.add(remaining.remove(i));
+               break;
+            }
+         }
+      }
+      ordered.addAll(remaining);
+   }
+
+   synchronized void activate(CrateDefinition crate, String id, int to) throws Exception {
+      File file = new File(dataDir, crate.getName() + ".yml");
+      var yaml = new YamlConfiguration();
+      yaml.load(file);
+      var items = yaml.getConfigurationSection("items");
+      if (items == null || !items.getKeys(false).contains(id)) throw new IllegalArgumentException("Unknown configured item");
+      String key = "built:" + java.util.UUID.nameUUIDFromBytes(id.getBytes(java.nio.charset.StandardCharsets.UTF_8));
+      var order = new ArrayList<>(crate.getRewards().stream().map(CrateRegistry::token).toList());
+      if (order.contains(key)) throw new IllegalArgumentException("Already active. Use moveitem.");
+      if (CrateItemFactory.buildItem(plugin, yaml, crate.getName(), id) == null) throw new IllegalArgumentException("Invalid item");
+      order.add(to, key);
+      yaml.set("reward-order", order);
+      items.set(id + ".reward", true);
+      commit(crate, yaml, file);
+   }
+
+   synchronized void change(CrateDefinition crate, int from, int to, org.bukkit.inventory.ItemStack stack) throws Exception {
+      File file = new File(dataDir, crate.getName() + ".yml");
+      var yaml = new YamlConfiguration();
+      yaml.load(file);
+      var list = new ArrayList<>(crate.getRewards());
+      if (from < 0) {
+         if (stack == null || stack.getType().isAir() || stack.getAmount() > stack.getMaxStackSize()) throw new IllegalArgumentException();
+         String encoded = me.better.darkcore.util.ItemSerializer.reward(stack);
+         if (!stack.equals(me.better.darkcore.util.ItemSerializer.deserialize(encoded))) throw new IllegalArgumentException();
+         list.add(to, encoded);
+      } else {
+         String removed = list.remove(from);
+         if (to >= 0) list.add(to, removed);
+         else if (crate.isBuilt(removed)) {
+            var items = yaml.getConfigurationSection("items");
+            String key = items.getKeys(false).stream().filter(k -> token(removed).equals("built:" +
+               java.util.UUID.nameUUIDFromBytes(k.getBytes(java.nio.charset.StandardCharsets.UTF_8)))).findFirst().orElseThrow();
+            items.set(key + ".reward", false);
+         }
+      }
+      yaml.set("rewards", list.stream().filter(r -> !crate.isBuilt(r)).toList());
+      yaml.set("reward-order", list.stream().map(CrateRegistry::token).toList());
+      commit(crate, yaml, file);
+   }
+
+   private void commit(CrateDefinition crate, YamlConfiguration yaml, File file) throws Exception {
+      if (get(crate.getName()).orElse(null) != crate) throw new IllegalStateException("Stale crate editor");
+      var replacement = new CrateDefinition(crate.getName());
+      replacement.setKeyName(crate.getKeyName());
+      replacement.getLocations().addAll(crate.getLocations());
+      replacement.getRewards().addAll(yaml.getStringList("rewards"));
+      CrateItemFactory.load(plugin, yaml, replacement);
+      restoreOrder(replacement, yaml);
+      var tmp = java.nio.file.Files.createTempFile(dataDir.toPath(), "reward-", ".tmp");
+      try {
+         yaml.save(tmp.toFile());
+         java.nio.file.Files.move(tmp, file.toPath(), java.nio.file.StandardCopyOption.ATOMIC_MOVE,
+            java.nio.file.StandardCopyOption.REPLACE_EXISTING);
+      } finally {
+         java.nio.file.Files.deleteIfExists(tmp);
+      }
+      crates.put(crate.getName().toLowerCase(), replacement);
+   }
+
    public synchronized void save(CrateDefinition crate) {
+      if (get(crate.getName()).orElse(null) != crate) return;
       File file = new File(this.dataDir, crate.getName() + ".yml");
       // Load first so the hand-written items: and rarities: sections survive.
       YamlConfiguration yaml = file.exists() ? YamlConfiguration.loadConfiguration(file) : new YamlConfiguration();

@@ -10,3 +10,7 @@
 
 trade:
   max-items: 12 # Per player, 1-12 stacks
+
+duels:
+  max-arenas: 10
+  worldguard-manual-arenas: false

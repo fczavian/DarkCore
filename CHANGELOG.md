@@ -1,3 +1,78 @@
+## Inventory recovery
+
+- Staff can use /invsave [player], /invview <death|save|undo> [player] and /invrestore <death|save|undo> [player]. Omit the online player name for yourself.
+- Permissions darkcore.invrestore.save, darkcore.invrestore.view and darkcore.invrestore.restore default to OP. Restore includes its own confirmation preview. Give restore only to trusted staff.
+- Stores the latest nonempty death without keepInventory, manual save and undo in the player's persistent data. Includes inventory, armor and offhand. Does not change XP, ender chest or dropped items.
+- Confirming replaces inventory, consumes a death or manual snapshot and keeps the displaced inventory as undo. Undo swaps with the current inventory. Saving again replaces the manual save.
+- Rejects stale previews and restores during trade, duel, death, open containers or cursor use. Logs saves and successful restores to the server console.
+- Back up existing InvRestore data before removing the standalone plugin to avoid conflicting aliases. Old encrypted saves are separate. Recover needed inventories with the original plugin before switching.
+- Check death drops and looted items before restoring to avoid creating duplicate items.
+
+## Duel exit
+
+- /leave returns the winner or both players in an agreed draw to spawn, including staff. Countdown cancellation and automatic staff bypass are unchanged.
+
+## Free spectator camera
+
+- /spectate <player> teleports once in spectator mode. Click Leave spectator in chat or run /spectate to return to spawn. Removed sneak menu and target camera lock.
+
+## Tall duel boundaries and staff bypass
+
+- All ten maps include perimeter walls and a double barrier roof 350 blocks above player spawn height, capped by the world height in DarkCore.
+- Startup upgrades existing generated arenas where protection and overlap checks allow. New barriers only fill air. Back up the world before upgrading.
+- OPs and darkcore.duel.admin bypass player restrictions and bystander eviction. Voluntary matches still process results and block resets.
+
+## Open arenas and spectator exit
+
+- Sneak or use /spectate without arguments to open the spectator menu. Click redstone in position nine to return to spawn in your previous game mode. This replaces /spectate off.
+- All ten generated maps have open skies with perimeter barriers. On the next match, existing generated maps clear interior barriers from the top two layers before the arena snapshot.
+- Pearls and players can travel above arena height within the side boundaries. Block editing remains confined to the original build area.
+
+## Spectating, arena hunger and spear controls
+
+- Operators and holders of darkcore.spectate can use /spectate <player> and /spectate off. Return state survives reconnects. If the original world is unloaded, return uses the primary spawn.
+- Spawn hunger protection skips registered duel arenas and WorldGuard regions arena and spawn-arena. Reload replaces the previous listener.
+- Minecraft handles spear jabs and charges. Custom item click commands skip spears. Explicit spear region restrictions remain.
+
+## Spawn PvP and spear charging
+
+- Spawn now defaults to PvP enabled and applies the Minecraft PvP gamerule on load. On the first update, older spawn-world sections are migrated to pvp: true. Later edits are preserved.
+- Permitted spear right-clicks start native item use. Region restrictions, cooldowns and item-use denials remain in effect.
+
+## Duel exit commands
+
+- Added /queueleave for all players and kept /leave public. /darkcore:leave also works in the arena.
+
+## Duel teleport fix
+
+- Direct challenges and queued matches use a five-second stand-still countdown. Both players must be alive, grounded, on foot and in Survival.
+- Moving or failing a startup check cancels the duel with a reason. A failed teleport returns a transferred player to their previous location. The fight begins after both assigned spawns are verified.
+
+## Public commands and arena editor
+
+- /sit, /lay, /top, /playtime, /duel, /queue and /leave are public by default. Explicit permission denials still apply to joining duels and using utility commands.
+- Queue status stays on the action bar until exit or matchmaking. Removed repeated gear-loss warnings from duel messages and menus.
+- /map editor opens the staff arena dashboard with arena status, spawn coordinates, preview, spawn editing and confirmed removal.
+
+## Arena boundaries
+
+- Updated all ten maps with two bedrock layers, two barrier roof layers and sealed perimeter walls. Protected the curved boundaries and retained editable interiors for duel participants.
+- /map registers the named DarkCore arena and both spawns without creating a WorldGuard region. Optional manual arena linking defaults to off.
+
+## Arena pack and combat restrictions
+
+- Added ten Sponge v2 schematics and /map <name> for duel admins. The command checks empty space, places the arena, registers facing spawns and enables the arena.
+- Added PvP tagging to duel requests, acceptance and queue handling. Combat clears existing invitations and queue positions. The current match still supports /leave.
+- See [map placement and themes](docs/Duel-Maps.md).
+
+## Crate management, item editing and duels
+
+- Added /crate manage, /cratepreview and positioned reward creation and moves. Reward changes refresh the active crate after saving. Configured rewards stay removed after reload and retain their editable definitions.
+- Added three-line special win messages for random and selection rewards, /item gui and left/right click commands using the holder's permissions.
+- Added player and admin duel menus, matchmaking, challenges, arena boundaries, WorldGuard linking, mutual draws and a 300-second protected loot period. Players use their own gear. Death and logout during fights drop inventory.
+- Added per-match block snapshots, item cleanup and a reset lock. Stop matches before maintenance.
+- See [Crates, items and duels](docs/Crates-Items-Duels.md) for commands, setup and limitations.
+
 ## Long-distance trading
 
 - /trade <player> now sends invitations across Folia regions and worlds. Each player's GUI, held items and XP are handled on their own region.

@@ -40,6 +40,9 @@ public class DarkCore extends JavaPlugin {
    public void onEnable() {
       instance = this;
       this.saveDefaultConfig();
+      me.better.darkcore.util.ActionMenu.register(this);
+      me.better.darkcore.essentials.command.ItemMenu.register(this);
+      new me.better.darkcore.essentials.command.SpectateCommand(this);
       this.moduleManager = new ModuleManager();
 
       // Core services other modules depend on
@@ -64,6 +67,8 @@ public class DarkCore extends JavaPlugin {
 
       // Player systems
       this.moduleManager.register(new EssentialsModule(this));
+      this.moduleManager.register(new me.better.darkcore.duel.DuelModule(this));
+      this.moduleManager.register(new me.better.darkcore.invrestore.InventoryRestoreModule(this));
       this.moduleManager.register(new HomeModule(this));
       this.moduleManager.register(new RtpModule(this));
       this.moduleManager.register(new SpawnerModule(this));
@@ -92,6 +97,7 @@ public class DarkCore extends JavaPlugin {
 
    @Override
    public void onDisable() {
+      me.better.darkcore.essentials.command.ItemMenu.stop();
       if (this.moduleManager != null) {
          this.moduleManager.disableAll();
       }

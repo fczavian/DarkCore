@@ -16,6 +16,34 @@ softdepend:
 - WorldGuard
 - PlaceholderAPI
 commands:
+  invsave:
+    aliases: [inventorysave, saveinv]
+    permission: darkcore.invrestore.save
+    usage: /invsave [player]
+  invview:
+    aliases: [inventorysaveview, invsaveview, viewsave]
+    permission: darkcore.invrestore.view
+    usage: /invview <death|save|undo> [player]
+  invrestore:
+    aliases: [inventoryrestore, restore, invres]
+    permission: darkcore.invrestore.restore
+    usage: /invrestore <death|save|undo> [player]
+  spectate:
+    description: Watch a player or return with /spectate
+    permission: darkcore.spectate
+    usage: /spectate [player]
+  map:
+    description: Paste a bundled duel arena in open space
+    permission: darkcore.duel.admin
+    usage: /map <name>
+  duel:
+    description: Challenge a player or manage arenas
+  queue:
+    description: Join or leave the duel queue
+  queueleave:
+    description: Leave the duel queue
+  leave:
+    description: Request a draw or leave the loot period
   trade:
     description: Request or accept a trade
     permission: darkcore.trade
@@ -80,9 +108,13 @@ commands:
   tag:
     description: Open the tag cosmetic selector.
     usage: /tag
+  cratepreview:
+    description: Preview crate rewards without using a key
+    usage: /cratepreview <crate>
+    permission: darkcore.crate.preview
   crate:
     description: Manage crates.
-    usage: /crate <create|delete|setlocation|removelocation|additem|edititem|removeitem|setkey|removekey|setpreview|removepreview|preview|open|list|reload>
+    usage: /crate <create|delete|setlocation|removelocation|manage|moveitem|additem|edititem|removeitem|setkey|removekey|setpreview|removepreview|preview|open|list|reload>
       ...
     permission: darkcore.crate.admin
   key:
@@ -248,15 +280,12 @@ commands:
   sit:
     description: Sit down or stand up.
     usage: /sit
-    permission: darkcore.essentials.sit
   lay:
     description: Lie down or stand up.
     usage: /lay
-    permission: darkcore.essentials.lay
   top:
     description: Move to the highest safe surface above you after five seconds.
     usage: /top
-    permission: darkcore.essentials.top
   ping:
     description: Check your connection latency.
     usage: /ping
@@ -276,7 +305,6 @@ commands:
   playtime:
     description: Show your total time played.
     usage: /playtime
-    permission: darkcore.essentials.playtime
   hat:
     description: Wear the item in your hand.
     usage: /hat
@@ -497,6 +525,20 @@ commands:
     usage: /jaillist
     permission: darkcore.jail
 permissions:
+  darkcore.invrestore.save:
+    default: op
+  darkcore.invrestore.view:
+    default: op
+  darkcore.invrestore.restore:
+    default: op
+  darkcore.spectate:
+    default: op
+  darkcore.crate.preview:
+    default: true
+  darkcore.duel:
+    default: true
+  darkcore.duel.admin:
+    default: op
   darkcore.trade.admin:
     default: op
   darkcore.trade:

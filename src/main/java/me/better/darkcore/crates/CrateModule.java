@@ -63,6 +63,7 @@ public class CrateModule implements HuntModule {
       this.abilities = new me.better.darkcore.crates.listener.CrateItemAbilities(this.plugin);
       this.plugin.getServer().getPluginManager().registerEvents(this.abilities, this.plugin);
       this.registerCommand("crate", new CrateCommand(this));
+      this.registerCommand("cratepreview", new CrateCommand(this));
       this.registerCommand("key", new KeyCommand(this));
    }
 
@@ -97,9 +98,6 @@ public class CrateModule implements HuntModule {
       this.disable();
       this.configFile.reload();
       this.messagesFile.reload();
-      this.registry.loadAll();
-      this.keyRegistry.load();
-      this.keyStorage.load();
       this.enable();
    }
 
@@ -220,14 +218,13 @@ public class CrateModule implements HuntModule {
             for (String r : rewards) {
                total += crate.getChance(r);
             }
-            if (total > 0.0) {
-               double roll = Math.random() * total;
-               for (String r : rewards) {
-                  roll -= crate.getChance(r);
-                  if (crate.getChance(r) > 0.0 && roll < 0.0) {
-                     encoded = r;
-                     break;
-                  }
+            if (!Double.isFinite(total) || total <= 0.0) return null;
+            double roll = Math.random() * total;
+            for (String r : rewards) {
+               roll -= crate.getChance(r);
+               if (crate.getChance(r) > 0.0 && roll < 0.0) {
+                  encoded = r;
+                  break;
                }
             }
          }
@@ -255,7 +252,7 @@ public class CrateModule implements HuntModule {
     * Announce.enabled, Announce.crates (default: dark), Announce.rarities (default: epic, legendary),
     * Announce.message, and optionally Announce.messages.<crate> for one crate's own wording.
     */
-   private void announceWin(Player player, CrateDefinition crate, String encoded, ItemStack item) {
+   public void announceWin(Player player, CrateDefinition crate, String encoded, ItemStack item) {
       org.bukkit.configuration.file.YamlConfiguration yaml = this.config.yaml();
       if (!yaml.getBoolean("Announce.enabled", true)) {
          return;
@@ -285,11 +282,17 @@ public class CrateModule implements HuntModule {
       }
       String template = yaml.getString("Announce.messages." + crate.getName().toLowerCase(java.util.Locale.ROOT),
          yaml.getString("Announce.message", "&#FB0606&lDARK CRATE &8▶ &#FB0606%player% &fjust won %item% &8(%rarity%&8)&f!"));
+      if (template.equals("&#FB0606&lDARK CRATE &8▶ &#FB0606%player% &fjust won %item% &8(%rarity%&8)&f!")) {
+         template = "&6✦ &e&lSPECIAL REWARD &6✦\n&f%player% &7opened the &6%crate% &7crate\n&7Won &f%item% &8• &r%rarity%";
+      }
       String message = me.better.darkcore.util.ColorUtil.color(template
          .replace("%player%", player.getName())
          .replace("%crate%", crate.getName())
          .replace("%rarity%", crate.getRarityName(encoded))
          .replace("%item%", itemName));
-      org.bukkit.Bukkit.broadcastMessage(message);
+      for (String line : message.split("\\n")) {
+         int width = org.bukkit.ChatColor.stripColor(line).length();
+         org.bukkit.Bukkit.broadcastMessage(message.contains("\n") ? " ".repeat(Math.max(0, 38 - width * 3 / 4)) + line : line);
+      }
    }
 }

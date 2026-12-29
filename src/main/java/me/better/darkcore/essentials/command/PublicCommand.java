@@ -33,6 +33,10 @@ public final class PublicCommand implements TabExecutor {
          return true;
       }
       if (args.length != 0) return false;
+      if (!me.better.darkcore.util.DarkGuards.allowedByDefault(player, "darkcore.essentials." + command.getName())) {
+         player.sendMessage("§cYou do not have permission to use this command.");
+         return true;
+      }
       Location at = player.getLocation();
       switch (command.getName().toLowerCase(Locale.ROOT)) {
          case "ping" -> tell(player, "Ping", player.getPing() + " ms");
@@ -41,7 +45,7 @@ public final class PublicCommand implements TabExecutor {
          case "biome" -> tell(player, "Biome", at.getBlock().getBiome().getKey().getKey().replace('_', ' '));
          case "playtime" -> tell(player, "Playtime", duration(player.getStatistic(Statistic.PLAY_ONE_MINUTE)));
          case "top" -> module.getTeleportService().startDelay(player, 5, () -> {
-            if (player.hasPermission("darkcore.essentials.top")) top(player, player.getLocation());
+            if (me.better.darkcore.util.DarkGuards.allowedByDefault(player, "darkcore.essentials.top")) top(player, player.getLocation());
          });
          default -> { return false; }
       }

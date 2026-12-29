@@ -74,7 +74,8 @@ announcement:
 
 # The spawn world (DarkCore loads it itself; this replaces what Multiverse used to set).
 spawn-world:
-  pvp: false
+  pvp: true
+  pvp-default-updated: true
   hunger: false
   mob-spawning: false
   x: 0.5

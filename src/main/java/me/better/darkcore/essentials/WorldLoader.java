@@ -91,7 +91,14 @@ public final class WorldLoader {
       }
    }
 
-   private static boolean hungerListener;
+   private static Listener hungerListener;
+
+   static boolean upgradeSpawnPvp(ConfigurationSection settings) {
+      if (settings == null || settings.getBoolean("pvp-default-updated")) return false;
+      settings.set("pvp", true);
+      settings.set("pvp-default-updated", true);
+      return true;
+   }
 
    /**
     * Settings Multiverse used to handle for the spawn world, now read from essentials/config.yml
@@ -103,9 +110,10 @@ public final class WorldLoader {
       }
       ConfigurationSection cfg = YamlConfiguration.loadConfiguration(new File(plugin.getDataFolder(), "essentials/config.yml"))
          .getConfigurationSection("spawn-world");
-      boolean pvp = cfg != null && cfg.getBoolean("pvp", false);
+      boolean pvp = cfg == null || cfg.getBoolean("pvp", true);
       boolean hunger = cfg != null && cfg.getBoolean("hunger", false);
       boolean mobs = cfg != null && cfg.getBoolean("mob-spawning", false);
+      world.setGameRule(org.bukkit.GameRules.PVP, pvp);
       world.setPVP(pvp);
       if (!mobs) {
          for (SpawnCategory category : SpawnCategory.values()) {
@@ -117,18 +125,26 @@ public final class WorldLoader {
       if (cfg != null && cfg.contains("y")) {
          world.setSpawnLocation(new Location(world, cfg.getDouble("x", 0.5), cfg.getDouble("y"), cfg.getDouble("z", 0.5)));
       }
-      if (!hunger && !hungerListener) {
-         hungerListener = true;
+      if (hungerListener != null) org.bukkit.event.HandlerList.unregisterAll(hungerListener);
+      hungerListener = null;
+      if (!hunger) {
+
          final String spawnName = world.getName();
-         Bukkit.getPluginManager().registerEvents(new Listener() {
+         hungerListener = new Listener() {
             @EventHandler(ignoreCancelled = true)
             public void onFood(FoodLevelChangeEvent event) {
                if (event.getEntity() instanceof Player player && player.getWorld().getName().equals(spawnName)
                   && event.getFoodLevel() < player.getFoodLevel()) {
+                  Location point = player.getLocation();
+                  var duels = me.better.darkcore.util.DarkGuards.module("duels", me.better.darkcore.duel.DuelModule.class);
+                  if (duels != null && duels.isArena(point)) return;
+                  if (Bukkit.getPluginManager().isPluginEnabled("WorldGuard")
+                     && me.better.darkcore.hooks.WorldGuardHook.isInAnyRegion(point, List.of("arena", "spawn-arena"))) return;
                   event.setCancelled(true);
                }
             }
-         }, plugin);
+         };
+         Bukkit.getPluginManager().registerEvents(hungerListener, plugin);
       }
       plugin.getLogger().info("Spawn world rules: pvp=" + pvp + ", hunger=" + hunger + ", mob-spawning=" + mobs + ".");
    }

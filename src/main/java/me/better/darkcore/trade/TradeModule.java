@@ -40,6 +40,8 @@ public final class TradeModule implements HuntModule, Listener, CommandExecutor 
 
    public String getName() { return "trade"; }
 
+   public boolean trading(Player p) { return active.containsKey(p); }
+
    public void enable() {
       limit = Math.clamp(plugin.getConfig().getInt("trade.max-items", 12), 1, 12);
       plugin.getCommand("trade").setExecutor(this);
