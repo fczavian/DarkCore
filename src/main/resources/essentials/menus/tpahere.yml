@@ -13,7 +13,7 @@ items:
       - "&#FF95BC☁ &fFlying: &#FF95BCNo"
       - "&#D3FF95☀ &fPing: &#D3FF95%player_ping%ms"
   send:
-    material: LIME_STAINED_GLASS_PANE
+    material: GREEN_SHULKER_BOX
     slot: 15
     display_name: "&#A9C447ѕᴇɴᴅ ʀᴇǫᴜᴇѕᴛ"
     lore:
@@ -24,7 +24,7 @@ items:
       - ""
       - "&e▶ &n&lCLICK&e to send ◀"
   cancel:
-    material: RED_STAINED_GLASS_PANE
+    material: RED_SHULKER_BOX
     slot: 11
     display_name: "&#FD1242ᴄᴀɴᴄᴇʟ ʀᴇǫᴜᴇѕᴛ"
     lore:

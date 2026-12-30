@@ -5,6 +5,7 @@ import java.util.Map;
 import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
 import me.better.darkcore.essentials.EssentialsModule;
+import me.better.darkcore.essentials.TpaSound;
 import me.better.darkcore.protection.LandAccess;
 import me.better.darkcore.protection.SafeTravel;
 import me.better.darkcore.util.FoliaTasks;
@@ -33,13 +34,16 @@ public class TeleportService {
    }
 
    public void teleportWithDelay(Player player, Player target) {
-      FoliaTasks.entity(module.getPlugin(), player, () -> startDelay(player, () -> teleportToPlayer(player, target)));
+      FoliaTasks.entity(module.getPlugin(), player, () -> startDelay(player, () -> teleportToPlayer(player, target), true));
    }
 
    private void teleportToPlayer(Player player, Player target) {
       var plugin = module.getPlugin();
-      Runnable unavailable = () -> FoliaTasks.entity(plugin, player, () -> player.sendMessage(module.getMessages()
-         .getOrDefault("tpa-unavailable", "&cThat player is no longer available.", Map.of())));
+      Runnable unavailable = () -> FoliaTasks.entity(plugin, player, () -> {
+         TpaSound.ERROR.play(player);
+         player.sendMessage(module.getMessages()
+         .getOrDefault("tpa-unavailable", "&cThat player is no longer available.", Map.of()));
+      });
       if (target.getScheduler().run(plugin, tick -> {
          if (!target.isOnline() || target.isDead() || !module.canView(target, player)) {
             unavailable.run();
@@ -52,15 +56,18 @@ public class TeleportService {
                return;
             }
             if (destination == null) {
+               TpaSound.ERROR.play(player);
                player.sendMessage(module.getMessages().getOrDefault("tpa-no-ground",
                   "&cAsk the other player to stand on safe ground with room above them.", Map.of()));
                return;
             }
             if (!LandAccess.allows(player, destination, LandAccess.Action.ENTER)) {
+               TpaSound.ERROR.play(player);
                player.sendMessage(module.getMessages().getOrDefault("tpa-restricted", "&cYou cannot teleport to this location.", Map.of()));
                return;
             }
             player.teleportAsync(destination).whenComplete((ok, failure) -> FoliaTasks.entity(plugin, player, () -> {
+               (failure == null && Boolean.TRUE.equals(ok) ? TpaSound.ARRIVE : TpaSound.ERROR).play(player);
                if (failure != null) {
                   plugin.getLogger().log(java.util.logging.Level.WARNING, "TPA failed for " + player.getUniqueId(), failure);
                   player.sendMessage(module.getMessages().get("teleport-failed"));
@@ -79,16 +86,20 @@ public class TeleportService {
    public void teleportWithDelay(
       Player player, Location destination, String successMessageKey, String failedMessageKey, Map<String, String> successPlaceholders
    ) {
-      startDelay(player, () -> doTeleport(player, destination, successMessageKey, failedMessageKey, successPlaceholders));
+      startDelay(player, () -> doTeleport(player, destination, successMessageKey, failedMessageKey, successPlaceholders), false);
    }
 
-   private void startDelay(Player player, Runnable complete) {
+   private void startDelay(Player player, Runnable complete, boolean tpa) {
       int delay = player.hasPermission("darkcore.essentials.teleport.bypass") || TeleportBypass.skipsWarmup(player)
          ? 0 : module.getConfig().getTeleportDelay();
-      startDelay(player, delay, complete);
+      startDelay(player, delay, complete, tpa);
    }
 
    public void startDelay(Player player, int delaySeconds, Runnable complete) {
+      startDelay(player, delaySeconds, complete, false);
+   }
+
+   private void startDelay(Player player, int delaySeconds, Runnable complete, boolean tpa) {
       this.cancelDelay(player);
       if (delaySeconds > 0) {
          Location origin = player.getLocation().clone();
@@ -100,6 +111,7 @@ public class TeleportService {
                this.cancelDelay(player);
             } else if (this.moved(origin, player.getLocation())) {
                this.cancelDelay(player);
+               if (tpa) TpaSound.CANCEL.play(player);
                player.sendMessage(this.module.getMessages().get("teleport-cancelled"));
             } else {
                remaining[0]--;
@@ -107,6 +119,7 @@ public class TeleportService {
                   this.cancelDelay(player);
                   complete.run();
                } else {
+                  if (tpa && remaining[0] <= 3) TpaSound.TICK.play(player);
                   this.sendActionBar(player, this.module.getMessages().get("actionbar-teleport", Map.of("%time%", String.valueOf(remaining[0]))));
                }
             }
@@ -148,14 +161,11 @@ public class TeleportService {
       player.spigot().sendMessage(ChatMessageType.ACTION_BAR, new TextComponent(text));
    }
 
-   public void addRequest(Player receiver, Player sender, boolean here) {
-      this.pendingRequests
-         .put(
-            receiver.getUniqueId(),
-            new TeleportService.TpaRequest(
-               sender.getUniqueId(), sender.getName(), here, System.currentTimeMillis() + this.module.getConfig().getTpaTimeoutSeconds() * 1000L
-            )
-         );
+   public TpaRequest addRequest(Player receiver, Player sender, boolean here) {
+      var request = new TpaRequest(sender.getUniqueId(), sender.getName(), here,
+         System.currentTimeMillis() + module.getConfig().getTpaTimeoutSeconds() * 1000L);
+      pendingRequests.put(receiver.getUniqueId(), request);
+      return request;
    }
 
    public TeleportService.TpaRequest getRequest(UUID receiverUuid) {
@@ -187,5 +197,6 @@ public class TeleportService {
    }
 
    public record TpaRequest(UUID senderUuid, String senderName, boolean here, long expiresAt) {
+      public String token() { return senderUuid + "-" + expiresAt + "-" + here; }
    }
 }

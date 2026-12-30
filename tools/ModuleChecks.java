@@ -17,6 +17,16 @@ public class ModuleChecks {
       assert (boolean)upgrade.invoke(null,spawn) && spawn.getBoolean("pvp") && !spawn.getBoolean("hunger");
       spawn.set("pvp",false);
       assert !(boolean)upgrade.invoke(null,spawn) && !spawn.getBoolean("pvp");
+      var weights = CrateRegistry.class.getDeclaredMethod("weight", double.class, double.class);
+      weights.setAccessible(true);
+      for (double percent : new double[]{0, 1, 12.5, 50, 99.99}) {
+         double weight = (double) weights.invoke(null, 31.0, percent);
+         assert Math.abs(100*weight/(31+weight) - percent) < 0.00001;
+      }
+      for (double invalid : new double[]{-1, 100, 101, Double.NaN}) {
+         try { weights.invoke(null, 31.0, invalid); throw new AssertionError(); }
+         catch (java.lang.reflect.InvocationTargetException error) { assert error.getCause() instanceof IllegalArgumentException; }
+      }
       var crate = new CrateDefinition("demo");
       var restore = CrateRegistry.class.getDeclaredMethod("restoreOrder", CrateDefinition.class, YamlConfiguration.class);
       restore.setAccessible(true);
@@ -85,6 +95,12 @@ public class ModuleChecks {
             if (!entry.getName().endsWith(".yml")) continue;
             try (var stream = jar.getInputStream(entry)) {
                Map<String,Object> cfg = new Yaml().load(stream);
+               if (entry.getName().matches("essentials/menus/tpa(here|ccept)?[.]yml")) {
+                  boolean accept = entry.getName().endsWith("tpaccept.yml");
+                  var buttons = (Map<?,?>)cfg.get("items");
+                  assert "GREEN_SHULKER_BOX".equals(((Map<?,?>)buttons.get(accept ? "accept" : "send")).get("material"));
+                  assert "RED_SHULKER_BOX".equals(((Map<?,?>)buttons.get(accept ? "deny" : "cancel")).get("material"));
+               }
                if (entry.getName().equals("plugin.yml")) {
                   var commands = (Map<?,?>) cfg.get("commands");
                   var permissions = (Map<?,?>) cfg.get("permissions");

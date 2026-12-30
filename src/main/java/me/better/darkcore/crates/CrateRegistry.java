@@ -221,6 +221,52 @@ public class CrateRegistry {
       commit(crate, yaml, file);
    }
 
+   static double weight(double others, double percent) {
+      if (!Double.isFinite(percent) || percent < 0 || percent > 100 || !Double.isFinite(others) || others < 0)
+         throw new IllegalArgumentException();
+      if (others == 0 && percent == 100) return 1;
+      if (others == 0 || percent == 100) throw new IllegalArgumentException();
+      double result = others * (percent / (100 - percent));
+      if (!Double.isFinite(others + result)) throw new IllegalArgumentException();
+      return result;
+   }
+
+   synchronized void settings(CrateDefinition crate, int index, String rarity, Double percent) throws Exception {
+      File file = new File(dataDir, crate.getName() + ".yml");
+      var yaml = new YamlConfiguration();
+      yaml.load(file);
+      var rewards = crate.getRewards();
+      String encoded = rewards.get(index);
+      String id;
+      if (crate.isBuilt(encoded)) {
+         id = yaml.getConfigurationSection("items").getKeys(false).stream().filter(k -> token(encoded).equals("built:" +
+            java.util.UUID.nameUUIDFromBytes(k.getBytes(java.nio.charset.StandardCharsets.UTF_8)))).findFirst().orElseThrow();
+      } else {
+         // Promote only this occurrence, even when multiple slots contain identical items.
+         id = "edited_" + java.util.UUID.randomUUID();
+         var manual = new ArrayList<String>();
+         var order = new ArrayList<String>();
+         for (int i=0; i<rewards.size(); i++) {
+            String reward = rewards.get(i);
+            if (i != index && !crate.isBuilt(reward)) manual.add(reward);
+            order.add(i == index ? "built:" + java.util.UUID.nameUUIDFromBytes(id.getBytes(java.nio.charset.StandardCharsets.UTF_8)) : token(reward));
+         }
+         yaml.set("rewards", manual);
+         yaml.set("reward-order", order);
+         yaml.set("items." + id + ".editor-stack", encoded);
+         yaml.set("items." + id + ".rarity", id);
+         yaml.set("items." + id + ".editor-rarity", "custom");
+         yaml.set("items." + id + ".chance", crate.getChance(encoded));
+      }
+      if (rarity != null) yaml.set("items." + id + ".editor-rarity", rarity);
+      if (percent != null) {
+         double others = 0;
+         for (int i=0; i<rewards.size(); i++) if (i != index) others += crate.getChance(rewards.get(i));
+         yaml.set("items." + id + ".chance", weight(others, percent));
+      }
+      commit(crate, yaml, file);
+   }
+
    private void commit(CrateDefinition crate, YamlConfiguration yaml, File file) throws Exception {
       if (get(crate.getName()).orElse(null) != crate) throw new IllegalStateException("Stale crate editor");
       var replacement = new CrateDefinition(crate.getName());

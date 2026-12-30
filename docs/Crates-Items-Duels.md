@@ -2,11 +2,14 @@
 
 ## Crates
 
-Use `/crate manage dark` with `darkcore.crate.admin`. Replace `dark` with the actual crate name. Create a new crate with `/crate create dark` if needed.
+Open `/crate manage` to choose a crate, or use `/crate manage dark` with `darkcore.crate.admin`. Replace `dark` with the actual crate name. Create a new crate with `/crate create dark` if needed.
 
 - Click a stack in your inventory to copy it into rewards. This keeps your original item.
-- Click a reward to select it. Click the destination reward to move it there. Click the selected reward again to deselect it.
-- With a reward selected, click an inventory stack to insert before it, or click the barrier to remove the selection.
+- Click a reward to take a copy, edit its rarity, set its chance, move it or confirm removal. Taking a copy needs one free slot and keeps the reward in the crate.
+- Move lets you choose a destination reward on any page. Slots refer to the ordered rewards, starting at #0.
+- While moving a reward, click an inventory stack to insert before the selected position or choose Cancel move.
+- Set a percentage on the first sign line, such as 12.5. Other rewards keep their relative weights. Changing another percentage later can change the earlier percentage. A single positive reward must stay at 100%. Choice crates skip random odds.
+- Rarity controls the label and announcement category independently of the roll weight. Choose a preset or enter a custom rarity ID.
 - The chest opens the public preview. Arrows change pages.
 
 | Command | Result |

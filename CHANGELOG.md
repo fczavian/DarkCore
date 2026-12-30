@@ -1,3 +1,10 @@
+## Crate editor, teleport requests and duel queue
+
+- /crate manage opens a crate selector. Manage individual rewards, take clean copies, choose rarities, edit weighted percentages, move across pages and confirm removal.
+- /tpa, /tpahere and /tpaccept use green and red shulker buttons. Click Accept in chat to review the matching request or Decline to reject it. Damage closes open teleport menus.
+- TPA sound feedback covers opening menus, sending and receiving requests, accepting, declining, toggling requests, cancellation, errors, countdown and arrival. Only the involved players hear the cues.
+- /queue announces waiting players with a clickable join prompt. Immediate matches skip the announcement. Repeat announcements are limited to one per player every 30 seconds while online.
+
 ## Back teleport and backup compatibility
 
 - /back checks the original location first, then searches nearby generated chunks within five blocks on each horizontal axis. The fallback checks safe footing, headroom, world borders and land permissions. The original warmup remains.

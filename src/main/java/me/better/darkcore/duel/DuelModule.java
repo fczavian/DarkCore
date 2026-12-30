@@ -220,6 +220,7 @@ public final class DuelModule implements HuntModule, Listener, CommandExecutor {
             queue.add(id);
             showQueue(p);
             pair();
+            if (queue.contains(id)) announceQueue(p);
          }
          return true;
       }
@@ -279,6 +280,21 @@ public final class DuelModule implements HuntModule, Listener, CommandExecutor {
 
    private void sound(Player player, Sound sound) {
       FoliaTasks.entity(plugin, player, () -> player.playSound(player.getLocation(), sound, 0.85f, 1));
+   }
+
+   private final Map<UUID, Long> queueNotices = new ConcurrentHashMap<>();
+
+   private void announceQueue(Player p) {
+      long now = System.currentTimeMillis();
+      if (now - queueNotices.getOrDefault(p.getUniqueId(), 0L) < 30000) return;
+      queueNotices.put(p.getUniqueId(), now);
+      var message = Component.text("⚔ ", NamedTextColor.GOLD).append(Component.text(p.getName(), NamedTextColor.AQUA))
+         .append(Component.text(" is waiting for a duel. ", NamedTextColor.GRAY))
+         .append(Component.text("[Join /queue]", NamedTextColor.GREEN).clickEvent(ClickEvent.runCommand("/queue")));
+      for (Player viewer : Bukkit.getOnlinePlayers()) {
+         if (viewer != p && viewer.canSee(p) && !queue.contains(viewer.getUniqueId())
+               && !playing.containsKey(viewer.getUniqueId())) viewer.sendMessage(message);
+      }
    }
 
    private void showQueue(Player p) {
@@ -503,6 +519,7 @@ public final class DuelModule implements HuntModule, Listener, CommandExecutor {
 
    @EventHandler
    public synchronized void quit(PlayerQuitEvent e) {
+      queueNotices.remove(e.getPlayer().getUniqueId());
       Player p = e.getPlayer();
       clear(p.getUniqueId());
       Match m = playing.get(p.getUniqueId());

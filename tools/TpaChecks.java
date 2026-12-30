@@ -20,6 +20,7 @@ class TpaChecks {
       UUID sender = UUID.randomUUID(), receiver = UUID.randomUUID();
       var old = new TpaRequest(sender, "sender", false, Long.MAX_VALUE);
       var current = new TpaRequest(sender, "sender", true, Long.MAX_VALUE);
+      assert !old.token().equals(current.token());
       pending.put(receiver, current);
       assert !service.consumeRequest(receiver, old);
       assert service.getRequest(receiver) == current;

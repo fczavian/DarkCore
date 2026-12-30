@@ -23,6 +23,7 @@ import org.bukkit.plugin.java.JavaPlugin;
 
 public class CrateModule implements HuntModule {
    private final JavaPlugin plugin;
+   me.better.darkcore.util.sign.SignPromptService rewardSigns;
    private ModuleConfig configFile;
    private ModuleConfig messagesFile;
    private CrateConfig config;
@@ -47,6 +48,8 @@ public class CrateModule implements HuntModule {
 
    @Override
    public void enable() {
+      rewardSigns = new me.better.darkcore.util.sign.SignPromptService(plugin);
+      plugin.getServer().getPluginManager().registerEvents(rewardSigns, plugin);
       this.configFile = new ModuleConfig(this.plugin, "crates/config.yml");
       this.messagesFile = new ModuleConfig(this.plugin, "crates/messages.yml");
       this.config = new CrateConfig(this.configFile);
@@ -79,6 +82,10 @@ public class CrateModule implements HuntModule {
 
    @Override
    public void disable() {
+      if (rewardSigns != null) {
+         rewardSigns.shutdown();
+         HandlerList.unregisterAll(rewardSigns);
+      }
       if (this.interactListener != null) {
          HandlerList.unregisterAll(this.interactListener);
       }

@@ -1,7 +1,11 @@
 package me.better.darkcore.essentials.listener;
 
 import java.util.Map;
+import net.kyori.adventure.text.Component;
+import net.kyori.adventure.text.event.ClickEvent;
+import net.kyori.adventure.text.format.NamedTextColor;
 import me.better.darkcore.essentials.EssentialsModule;
+import me.better.darkcore.essentials.TpaSound;
 import me.better.darkcore.essentials.gui.TpaMenuGui;
 import me.better.darkcore.essentials.service.TeleportService;
 import org.bukkit.Bukkit;
@@ -18,6 +22,26 @@ public class TpaGuiListener implements Listener {
    }
 
    @EventHandler(ignoreCancelled = true)
+   public void open(org.bukkit.event.inventory.InventoryOpenEvent event) {
+      if (event.getInventory().getHolder() instanceof TpaMenuGui.Holder && event.getPlayer() instanceof Player p)
+         TpaSound.OPEN.play(p);
+   }
+
+   @EventHandler(ignoreCancelled = true)
+   public void drag(org.bukkit.event.inventory.InventoryDragEvent event) {
+      if (event.getInventory().getHolder() instanceof TpaMenuGui.Holder) event.setCancelled(true);
+   }
+
+   @EventHandler(priority = org.bukkit.event.EventPriority.MONITOR, ignoreCancelled = true)
+   public void damage(org.bukkit.event.entity.EntityDamageEvent event) {
+      if (event.getEntity() instanceof Player p && event.getFinalDamage() > 0
+            && p.getOpenInventory().getTopInventory().getHolder() instanceof TpaMenuGui.Holder) {
+         p.closeInventory();
+         TpaSound.CANCEL.play(p);
+      }
+   }
+
+   @EventHandler(ignoreCancelled = true)
    public void onClick(InventoryClickEvent event) {
       if (event.getInventory().getHolder() instanceof TpaMenuGui.Holder holder) {
          event.setCancelled(true);
@@ -30,6 +54,7 @@ public class TpaGuiListener implements Listener {
                viewer.closeInventory();
                Player other = Bukkit.getPlayer(holder.otherUuid);
                if (other != null && (!module.canView(viewer, other) || !module.canView(other, viewer))) {
+                  TpaSound.ERROR.play(viewer);
                   viewer.sendMessage(module.getMessages().get("tpa-no-pending"));
                   return;
                }
@@ -47,19 +72,32 @@ public class TpaGuiListener implements Listener {
    }
 
    private void handleSendCancel(Player sender, Player target, boolean here, boolean send) {
+      if (!send) TpaSound.CANCEL.play(sender);
       if (send) {
          if (target != null && target.isOnline()) {
             TeleportService service = this.module.getTeleportService();
             if (!module.getDataStorage().isAcceptingTeleports(target.getUniqueId())) {
+               TpaSound.ERROR.play(sender);
                sender.sendMessage(module.getMessages().getOrDefault("tpa-disabled", "&cThat player has disabled teleport requests.", Map.of()));
             } else if (service.hasSentRequestTo(sender.getUniqueId(), target.getUniqueId())) {
+               TpaSound.ERROR.play(sender);
                sender.sendMessage(this.module.getMessages().get("tpa-already-sent", Map.of("%player%", target.getName())));
             } else {
-               service.addRequest(target, sender, here);
-               sender.sendMessage(this.module.getMessages().get(here ? "tpa-here-sent" : "tpa-sent", Map.of("%player%", target.getName())));
+               var request = service.addRequest(target, sender, here);
+               TpaSound.SENT.play(sender);
+               TpaSound.RECEIVED.play(target);
                target.sendMessage(this.module.getMessages().get(here ? "tpa-here-received" : "tpa-received", Map.of("%player%", sender.getName())));
+               target.sendMessage(Component.text("[Accept]", NamedTextColor.GREEN)
+                  .hoverEvent(Component.text("Review the teleport request"))
+                  .clickEvent(ClickEvent.runCommand("/tpaccept " + request.token()))
+                  .append(Component.text("   [Decline]", NamedTextColor.RED)
+                     .hoverEvent(Component.text("Decline this request"))
+                     .clickEvent(ClickEvent.runCommand("/tpdeny " + request.token()))));
+               sender.sendMessage(this.module.getMessages().get(here ? "tpa-here-sent" : "tpa-sent", Map.of("%player%", target.getName())));
+
             }
          } else {
+            TpaSound.ERROR.play(sender);
             sender.sendMessage(this.module.getMessages().get("player-not-found", Map.of("%player%", "?")));
          }
       }
@@ -69,6 +107,9 @@ public class TpaGuiListener implements Listener {
       TeleportService service = this.module.getTeleportService();
       if (request != null && sender != null && request.senderUuid().equals(sender.getUniqueId())
          && service.consumeRequest(receiver.getUniqueId(), request)) {
+         TpaSound response = accept ? TpaSound.ACCEPT : TpaSound.DECLINE;
+         response.play(receiver);
+         response.play(sender);
          if (!accept) {
             receiver.sendMessage(this.module.getMessages().get("tpa-denied"));
             sender.sendMessage(this.module.getMessages().get("tpa-denied-sender", Map.of("%player%", receiver.getName())));
@@ -82,6 +123,7 @@ public class TpaGuiListener implements Listener {
             }
          }
       } else {
+         TpaSound.ERROR.play(receiver);
          receiver.sendMessage(this.module.getMessages().get("tpa-no-pending"));
       }
    }

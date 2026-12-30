@@ -69,6 +69,10 @@ public class TpaMenuGui {
             ItemStack item;
             if (!"PLAYER_HEAD".equalsIgnoreCase(materialName)) {
                Material material = Material.matchMaterial(materialName);
+               if (key.equals(kind.positiveKey) && (material == Material.LIME_STAINED_GLASS_PANE || material == Material.GREEN_STAINED_GLASS_PANE))
+                  material = Material.GREEN_SHULKER_BOX;
+               if (key.equals(kind.negativeKey) && material == Material.RED_STAINED_GLASS_PANE)
+                  material = Material.RED_SHULKER_BOX;
                item = ItemBuilder.of(material != null ? material : Material.STONE).name(replacedName).lore(replacedLore).build();
             } else {
                item = new ItemStack(Material.PLAYER_HEAD);

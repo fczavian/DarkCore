@@ -122,11 +122,12 @@ public final class CrateItemFactory {
 
          String rarity = s.getString("rarity", "common").toLowerCase(Locale.ROOT);
          double rarityChance = rarities != null ? rarities.getDouble(rarity + ".chance", 0.0) : 0.0;
-         String rarityName = rarities != null ? rarities.getString(rarity + ".name", rarity) : rarity;
+         String displayRarity = s.getString("editor-rarity", rarity);
+         String rarityName = rarities != null ? rarities.getString(displayRarity + ".name", displayRarity) : displayRarity;
          double chance = s.isDouble("chance") || s.isInt("chance") ? s.getDouble("chance") : rarityChance / Math.max(1, perRarity.getOrDefault(rarity, 1));
          // Keep named rewards distinct from identical held items and from other rarity entries.
          String encoded = "built:" + java.util.UUID.nameUUIDFromBytes(key.getBytes(java.nio.charset.StandardCharsets.UTF_8)) + ":" + ItemSerializer.reward(item);
-         crate.addBuiltReward(encoded, chance, ColorUtil.color(rarityName), rarity);
+         crate.addBuiltReward(encoded, chance, ColorUtil.color(rarityName), displayRarity);
       }
    }
 
