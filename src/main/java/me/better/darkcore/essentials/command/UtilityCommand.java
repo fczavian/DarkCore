@@ -6,6 +6,7 @@ import java.util.Map;
 import java.util.stream.Collectors;
 import me.better.darkcore.essentials.EssentialsModule;
 import me.better.darkcore.util.DarkGuards;
+import me.better.darkcore.invrestore.InventoryRestoreModule;
 import org.bukkit.Bukkit;
 import org.bukkit.GameMode;
 import org.bukkit.command.Command;
@@ -38,7 +39,14 @@ public class UtilityCommand implements CommandExecutor, TabCompleter {
          case "heal":
             this.heal(sender, args);
             break;
+         case "clear":
+            if (args.length > 1 || (args.length == 1 && args[0].startsWith("@"))) {
+               return Bukkit.dispatchCommand(sender, "minecraft:clear " + String.join(" ", args));
+            }
+            this.clearinventory(sender, args);
+            break;
          case "clearinventory":
+            if (args.length > 1) return false;
             this.clearinventory(sender, args);
             break;
          case "whois":
@@ -162,25 +170,27 @@ public class UtilityCommand implements CommandExecutor, TabCompleter {
    }
 
    private void clearinventory(CommandSender sender, String[] args) {
-      if (args.length >= 1) {
-         Player target = this.module.visiblePlayer(sender, args[0]);
-         if (target == null) {
-            sender.sendMessage(this.module.getMessages().get("player-not-found", Map.of("%player%", args[0])));
-         } else {
-            target.getInventory().clear();
-            target.getInventory().setArmorContents(new ItemStack[4]);
-            sender.sendMessage(this.module.getMessages().get("clearinventory-other", Map.of("%player%", target.getName())));
-            if (!(sender instanceof Player p && p.getUniqueId().equals(target.getUniqueId()))) {
-               target.sendMessage(this.module.getMessages().get("clearinventory-by-other", Map.of("%player%", sender.getName())));
-            }
-         }
-      } else if (sender instanceof Player player) {
-         player.getInventory().clear();
-         player.getInventory().setArmorContents(new ItemStack[4]);
-         player.sendMessage(this.module.getMessages().get("clearinventory-self"));
-      } else {
+      if (args.length == 0 && !(sender instanceof Player)) {
          sender.sendMessage(this.module.getMessages().get("player-only"));
+         return;
       }
+      Player target = args.length == 0 ? (Player) sender : this.module.visiblePlayer(sender, args[0]);
+      if (target == null) {
+         sender.sendMessage(this.module.getMessages().get("player-not-found", Map.of("%player%", args[0])));
+         return;
+      }
+      Runnable clear = () -> {
+         target.getInventory().clear();
+         if (sender == target) {
+            target.sendMessage(this.module.getMessages().get("clearinventory-self"));
+         } else {
+            sender.sendMessage(this.module.getMessages().get("clearinventory-other", Map.of("%player%", target.getName())));
+            target.sendMessage(this.module.getMessages().get("clearinventory-by-other", Map.of("%player%", sender.getName())));
+         }
+      };
+      var backups = DarkGuards.module("invrestore", InventoryRestoreModule.class);
+      if (backups != null) backups.clearWithBackup(sender, target, clear);
+      else clear.run();
    }
 
    private void whois(CommandSender sender, String[] args) {
@@ -431,7 +441,7 @@ public class UtilityCommand implements CommandExecutor, TabCompleter {
       String partial = args.length > 0 ? args[args.length - 1].toLowerCase() : "";
 
       return switch (name) {
-         case "enderchest", "feed", "heal", "clearinventory", "whois", "god", "fly", "gmc", "gms", "gmsp" -> args.length == 1
+         case "enderchest", "feed", "heal", "clear", "clearinventory", "whois", "god", "fly", "gmc", "gms", "gmsp" -> args.length == 1
             ? onlinePlayers(sender, partial)
             : List.of();
          case "gamemode" -> {

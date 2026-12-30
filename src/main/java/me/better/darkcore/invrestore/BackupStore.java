@@ -70,7 +70,7 @@ final class BackupStore {
       Path dir = root.resolve(owner.toString());
       if (!Files.isDirectory(dir)) return List.of();
       try (Stream<Path> paths = Files.list(dir)) {
-         return paths.filter(p -> p.getFileName().toString().matches("[0-9]{1,15}-(death|worlddeath|world|save|quit|undo)-(legacy|[a-f0-9-]{36})[.]inv"))
+         return paths.filter(p -> p.getFileName().toString().matches("[0-9]{1,15}-(death|worlddeath|world|save|quit|undo|clear)-(legacy|[a-f0-9-]{36})[.]inv"))
             .map(p -> {
                String[] parts = p.getFileName().toString().split("-", 3);
                return new Entry(p, Long.parseLong(parts[0]), parts[1]);

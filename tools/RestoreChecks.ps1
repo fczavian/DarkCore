@@ -8,10 +8,13 @@ $replace = [regex]::Match($source,'(?s)static void replaceSlots\(.*?\n   }').Val
 $empty = [regex]::Match($source,'(?s)static boolean empty\(.*?\n   }').Value
 $fit = [regex]::Match($source,'(?s)static boolean fit\(.*?\n   }').Value
 $pages = [regex]::Match($crate,'(?s)static int pageCount\(.*?\n   }').Value
+$start = $source.IndexOf('record Experience(')
+$experience = $source.Substring($start, $source.IndexOf('private byte[] capture(') - $start)
 $file = Join-Path $env:TEMP ("RestoreCheck-" + [guid]::NewGuid() + ".java")
 try {
 @"
 import java.util.*;
+import java.nio.ByteBuffer;
 import java.nio.file.*;
 import java.io.IOException;
 import java.util.stream.Stream;
@@ -27,9 +30,24 @@ class RestoreCheck {
    $normalize
    $replace
    $empty
+   static class Player {
+      int level, total; float exp;
+      int getLevel(){return level;} int getTotalExperience(){return total;} float getExp(){return exp;}
+      void setLevel(int value){level=value;} void setTotalExperience(int value){total=value;} void setExp(float value){exp=value;}
+   }
+   $experience
    $fit
    $pages
    public static void main(String[] args) throws Exception {
+      var xp = new Experience(32,0.625f,1800);
+      var modern = ByteBuffer.wrap(encode(123,xp,new byte[]{1,2,3,4}));
+      var player = new Player();
+      readExperience(modern).apply(player);
+      assert Experience.of(player).equals(xp) && modern.position()==24 && modern.getInt()==0x01020304;
+      var old = ByteBuffer.allocate(12).putLong(123).putInt(0x01020304).flip();
+      assert readExperience(old)==null && old.position()==8;
+      try { new Experience(1, Float.NaN, 1); throw new AssertionError(); }
+      catch (IllegalArgumentException expected) {}
       Path root=Files.createTempDirectory("restore-check");
       try {
          BackupStore store = new BackupStore(root);
@@ -58,6 +76,8 @@ class RestoreCheck {
          assert !empty(new ItemStack[]{null,full});
          Path unrelated=Files.write(root.resolve(id.toString()).resolve("1-test-old.inv"),data);
          assert store.owners(94).equals(List.of(id)) && store.owners(95).isEmpty();
+         store.write(id,"clear",91,data,false);
+         assert store.list(id,"clear").size()==1 && store.list(id,"all").size()==96;
          store.prune(92);
          assert store.list(id,"all").size()==3 && store.list(id,"death").isEmpty();
          assert Files.exists(unrelated);

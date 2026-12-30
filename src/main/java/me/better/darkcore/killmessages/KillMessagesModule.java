@@ -3,6 +3,12 @@ package me.better.darkcore.killmessages;
 import me.better.darkcore.module.HuntModule;
 import me.better.darkcore.util.ColorUtil;
 import me.better.darkcore.util.ModuleConfig;
+import me.better.darkcore.util.PublicItem;
+import net.kyori.adventure.text.Component;
+import net.kyori.adventure.text.format.NamedTextColor;
+import org.bukkit.entity.AbstractArrow;
+import org.bukkit.entity.Trident;
+import org.bukkit.inventory.ItemStack;
 import net.kyori.adventure.text.serializer.legacy.LegacyComponentSerializer;
 import org.bukkit.configuration.ConfigurationSection;
 import org.bukkit.entity.Entity;
@@ -74,11 +80,30 @@ public class KillMessagesModule implements HuntModule, Listener {
                   event.deathMessage(null);
                } else {
                   String text = template.replace("%victim%", victim.getName()).replace("%attacker%", attacker);
-                  event.deathMessage(LegacyComponentSerializer.legacySection().deserialize(ColorUtil.color(text)));
+                  Component message = LegacyComponentSerializer.legacySection().deserialize(ColorUtil.color(text));
+                  if (key.equals("KILLED")) {
+                     ItemStack weapon = weapon(event, killer);
+                     if (weapon != null && !weapon.isEmpty()) {
+                        message = message.append(Component.text(" using ", NamedTextColor.GRAY))
+                           .append(PublicItem.name(PublicItem.copy(weapon)));
+                     }
+                  }
+                  event.deathMessage(message);
                }
             }
          }
       }
+   }
+
+   private ItemStack weapon(PlayerDeathEvent event, Player killer) {
+      Entity direct = event.getDamageSource().getDirectEntity();
+      if (direct == null || event.getDamageSource().getCausingEntity() != killer
+            || !org.bukkit.Bukkit.isOwnedByCurrentRegion(direct)) return null;
+      if (direct instanceof Trident trident) return trident.getItemStack();
+      if (direct instanceof AbstractArrow arrow) return arrow.getWeapon();
+      if (direct == killer)
+         return killer.getInventory().getItemInMainHand();
+      return null;
    }
 
    private Entity damagerOf(EntityDamageEvent last) {

@@ -25,7 +25,7 @@ import org.bukkit.inventory.PlayerInventory;
 import org.bukkit.persistence.PersistentDataType;
 
 public final class InventoryRestoreModule implements HuntModule, Listener, TabExecutor {
-   private static final List<String> TYPES = List.of("death", "quit", "world", "save", "undo", "all", "last");
+   private static final List<String> TYPES = List.of("death", "quit", "world", "save", "undo", "clear", "all", "last");
    private static final String TAG = "§8[§bInventory§8] §f";
    private final DarkCore plugin;
    private final BackupStore store;
@@ -66,14 +66,53 @@ public final class InventoryRestoreModule implements HuntModule, Listener, TabEx
       return Arrays.stream(contents).allMatch(item -> item == null || item.isEmpty());
    }
 
-   private byte[] capture(Player p) {
+   record Experience(int level, float progress, int total) {
+      Experience {
+         if (level < 0 || total < 0 || !Float.isFinite(progress) || progress < 0 || progress > 1)
+            throw new IllegalArgumentException("Invalid experience");
+      }
+
+      static Experience of(Player p) {
+         return new Experience(p.getLevel(), p.getExp(), p.getTotalExperience());
+      }
+
+      void apply(Player p) {
+         p.setLevel(level);
+         p.setExp(progress);
+         p.setTotalExperience(total);
+      }
+
+      String description() {
+         return "§7XP §fLevel " + level + " §8• §b" + Math.round(progress * 100) + "%";
+      }
+   }
+
+   // Keep the timestamp first for world-death matching. Legacy files have only item bytes after it.
+   private static final int XP_HEADER = 0x44435850;
+
+   static byte[] encode(long time, Experience xp, byte[] items) {
+      return ByteBuffer.allocate(24 + items.length).putLong(time).putInt(XP_HEADER)
+         .putInt(xp.level()).putFloat(xp.progress()).putInt(xp.total()).put(items).array();
+   }
+
+   static Experience readExperience(ByteBuffer input) {
+      input.getLong();
+      if (input.getInt(input.position()) != XP_HEADER) return null;
+      input.getInt();
+      return new Experience(input.getInt(), input.getFloat(), input.getInt());
+   }
+
+   private byte[] capture(Player p) { return capture(p, false); }
+
+   private byte[] capture(Player p, boolean undoXp) {
       PlayerInventory inv = p.getInventory();
       ItemStack[] contents = Arrays.copyOf(inv.getStorageContents(), 41);
       System.arraycopy(inv.getArmorContents(), 0, contents, 36, 4);
       contents[40] = inv.getItemInOffHand();
-      if (empty(contents)) return null;
+      Experience xp = Experience.of(p);
+      if (empty(contents) && !(undoXp && (xp.level() > 0 || xp.progress() > 0 || xp.total() > 0))) return null;
       byte[] items = ItemStack.serializeItemsAsBytes(contents);
-      return ByteBuffer.allocate(8 + items.length).putLong(System.currentTimeMillis()).put(items).array();
+      return encode(System.currentTimeMillis(), xp, items);
    }
 
    @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
@@ -287,6 +326,7 @@ public final class InventoryRestoreModule implements HuntModule, Listener, TabEx
          case "world" -> "World change";
          case "quit" -> "Disconnect";
          case "save" -> "Manual save";
+         case "clear" -> "Clears";
          case "undo" -> "Before restore";
          case "all" -> "All backups";
          case "last" -> "Latest backup";
@@ -299,6 +339,7 @@ public final class InventoryRestoreModule implements HuntModule, Listener, TabEx
          case "death", "worlddeath" -> Material.SKELETON_SKULL;
          case "quit" -> Material.OAK_DOOR;
          case "world" -> Material.ENDER_PEARL;
+         case "clear" -> Material.LAVA_BUCKET;
          case "undo" -> Material.RECOVERY_COMPASS;
          case "all" -> Material.BOOKSHELF;
          case "last" -> Material.CLOCK;
@@ -316,10 +357,10 @@ public final class InventoryRestoreModule implements HuntModule, Listener, TabEx
       var menu = new ActionMenu("§8Backups • " + owner.name(), 27, permission);
       String[] descriptions = {"Inventory at the time of death.", "Items held when leaving the server.",
          "World transfers and cross-world deaths.", "Backups created with /invsave.",
-         "Inventories saved before replacement.", "Every backup, newest first.", "The most recent backup."};
+         "Inventories saved before replacement.", "Inventory before a clear.", "Every backup, newest first.", "The most recent backup."};
       for (int i=0; i<TYPES.size(); i++) {
          String type = TYPES.get(i);
-         button(menu, 10+i, icon(type), "§b§l" + label(type), List.of("§7" + descriptions[i], "§eClick to browse"),
+         button(menu, 9+i+(i>=4 ? 1 : 0), icon(type), "§b§l" + label(type), List.of("§7" + descriptions[i], "§eClick to browse"),
             () -> history(staff, owner, permission, type, 0));
       }
       if (permission.equals(RESTORE)) menu.button(18, Material.ARROW, "§ePlayers", () -> players(staff));
@@ -389,8 +430,11 @@ public final class InventoryRestoreModule implements HuntModule, Listener, TabEx
 
    private void preview(Player staff, Owner owner, String permission, BackupStore.Entry entry, byte[] bytes, Runnable back) {
       ItemStack[] items;
+      Experience xp;
       try {
-         items = normalize(ItemStack.deserializeItemsFromBytes(Arrays.copyOfRange(bytes, 8, bytes.length)));
+         ByteBuffer input = ByteBuffer.wrap(bytes);
+         xp = readExperience(input);
+         items = normalize(ItemStack.deserializeItemsFromBytes(Arrays.copyOfRange(bytes, input.position(), bytes.length)));
       } catch (RuntimeException ex) {
          staff.sendMessage(TAG + "§cUnreadable inventory. Nothing changed.");
          plugin.getLogger().warning("Invalid inventory " + entry.path() + ": " + ex);
@@ -411,26 +455,27 @@ public final class InventoryRestoreModule implements HuntModule, Listener, TabEx
       menu.button(45, Material.ARROW, "§eBack to history", back);
       button(menu, 49, Material.CLOCK, "§b" + label(entry.type()),
          List.of("§7Player §f" + owner.name(), "§7Saved §f" + DATE.format(Instant.ofEpochMilli(entry.time())),
-            "§7Top row §fArmor and offhand", "§7Bottom row §fHotbar"), null);
+            xp == null ? "§7XP not recorded" : xp.description(), "§7Top row §fArmor and offhand", "§7Bottom row §fHotbar"), null);
       Runnable cancel = () -> preview(staff, owner, permission, entry, bytes, back);
       if (staff.hasPermission("darkcore.invrestore.restore"))
          button(menu, 51, Material.LIME_CONCRETE, "§a§lRestore inventory",
             List.of("§7Replace all items worn and carried by §f" + owner.name() + "§7.", "§eClick to review"),
-            () -> confirm(staff, owner, entry, items, false, cancel));
+            () -> confirm(staff, owner, entry, items, xp, false, cancel));
       if (staff.hasPermission("darkcore.invrestore.export"))
          button(menu, 53, Material.PURPLE_SHULKER_BOX, "§d§lExport shulkers",
             List.of("§7Receive a copy in your inventory.", "§7Existing shulkers are delivered separately.", "§eClick to review"),
-            () -> confirm(staff, owner, entry, items, true, cancel));
+            () -> confirm(staff, owner, entry, items, xp, true, cancel));
       menu.open(staff);
    }
 
-   private void confirm(Player staff, Owner owner, BackupStore.Entry entry, ItemStack[] items, boolean export, Runnable cancel) {
+   private void confirm(Player staff, Owner owner, BackupStore.Entry entry, ItemStack[] items, Experience xp, boolean export, Runnable cancel) {
       String node = "darkcore.invrestore." + (export ? "export" : "restore");
       var menu = new ActionMenu("§8Confirm • " + owner.name(), 27, node);
       menu.button(11, Material.RED_CONCRETE, "§cCancel", cancel);
       button(menu, 13, Material.PAPER, "§b" + label(entry.type()) + " §8• §f" + owner.name(),
          List.of("§7Saved §f" + DATE.format(Instant.ofEpochMilli(entry.time())),
             export ? "§7The original inventory stays unchanged." : "§7Current items are backed up before replacement.",
+            export || xp == null ? "§7XP stays unchanged." : "§7Replace XP with §f" + xp.description(),
             "§eExisting drops remain in the world."), null);
       menu.button(15, Material.LIME_CONCRETE, export ? "§aGive me a copy" : "§aReplace inventory of " + owner.name(), () -> {
          staff.closeInventory();
@@ -439,7 +484,7 @@ public final class InventoryRestoreModule implements HuntModule, Listener, TabEx
          if (export) { export(staff, owner, entry, items); return; }
          Player target = Bukkit.getPlayer(owner.id());
          if (target == null || !staff.canSee(target) || target.getScheduler().run(plugin,
-               task -> restore(staff, target, entry, items), () -> tell(staff, "§cPlayer disconnected.")) == null)
+               task -> restore(staff, target, entry, items, xp), () -> tell(staff, "§cPlayer disconnected.")) == null)
             tell(staff, "§cThe player must be online to restore.");
       });
       menu.open(staff);
@@ -459,7 +504,48 @@ public final class InventoryRestoreModule implements HuntModule, Listener, TabEx
       inventory.setItemInOffHand(items[40]);
    }
 
-   private void restore(Player staff, Player target, BackupStore.Entry entry, ItemStack[] items) {
+   public void clearWithBackup(CommandSender sender, Player target, Runnable clear) {
+      java.util.function.Consumer<String> error = message -> {
+         if (sender instanceof Player staff) tell(staff, message);
+         else sender.sendMessage(TAG + message);
+      };
+      Runnable offline = () -> error.accept("§cPlayer offline. Nothing cleared.");
+      if (target.getScheduler().run(plugin, task -> {
+         if (!available(target)) {
+            error.accept("§ePlayer busy. Close menus and finish trades or duels.");
+            return;
+         }
+         UUID id = target.getUniqueId();
+         ItemStack[] before = Arrays.stream(target.getInventory().getContents())
+            .map(item -> item == null ? null : item.clone()).toArray(ItemStack[]::new);
+         if (before.length > 41 && !empty(Arrays.copyOfRange(before, 41, before.length))) {
+            error.accept("§eRemove extra equipment before clearing.");
+            return;
+         }
+         byte[] bytes = capture(target);
+         if (bytes == null) { error.accept("§eInventory already empty."); return; }
+         Experience xp = Experience.of(target);
+         io.execute(() -> {
+            try {
+               store.write(id, "clear", ByteBuffer.wrap(bytes).getLong(), bytes, false);
+            } catch (IOException ex) {
+               plugin.getLogger().severe("Cannot back up " + id + ": " + ex);
+               error.accept("§cBackup failed. Nothing cleared.");
+               return;
+            }
+            if (target.getScheduler().run(plugin, next -> {
+               if (!available(target) || !xp.equals(Experience.of(target))
+                     || !Arrays.equals(before, target.getInventory().getContents())) {
+                  error.accept("§eInventory or XP changed, or player busy. Nothing cleared.");
+                  return;
+               }
+               clear.run();
+            }, offline) == null) offline.run();
+         });
+      }, offline) == null) offline.run();
+   }
+
+   private void restore(Player staff, Player target, BackupStore.Entry entry, ItemStack[] items, Experience xp) {
       if (!available(target)) { tell(staff, "§ePlayer busy. Close menus and finish trades or duels."); return; }
       UUID id = target.getUniqueId();
       ItemStack[] before = Arrays.stream(target.getInventory().getContents())
@@ -468,7 +554,8 @@ public final class InventoryRestoreModule implements HuntModule, Listener, TabEx
          tell(staff, "§eRemove extra equipment before restoring. Inventory unchanged.");
          return;
       }
-      byte[] previous = capture(target);
+      Experience priorXp = Experience.of(target);
+      byte[] previous = capture(target, xp != null);
       io.execute(() -> {
          try {
             if (previous != null) store.write(id, "undo", ByteBuffer.wrap(previous).getLong(), previous, false);
@@ -480,15 +567,19 @@ public final class InventoryRestoreModule implements HuntModule, Listener, TabEx
          FoliaTasks.entity(plugin, staff, () -> {
             if (!staff.hasPermission("darkcore.invrestore.restore") || !staff.canSee(target)) return;
             if (target.getScheduler().run(plugin, task -> {
-               if (!staff.isOnline() || !available(target) || !Arrays.equals(before, target.getInventory().getContents())) {
+               if (!staff.isOnline() || !available(target) || (xp != null && !priorXp.equals(Experience.of(target)))
+                     || !Arrays.equals(before, target.getInventory().getContents())) {
                   tell(staff, "§eInventory changed or unavailable. Try again.");
                   return;
                }
                var inventory = target.getInventory();
 
-               try { replaceSlots(inventory, items); }
-               catch (RuntimeException ex) {
+               try {
+                  replaceSlots(inventory, items);
+                  if (xp != null) xp.apply(target);
+               } catch (RuntimeException ex) {
                   inventory.setContents(before);
+                  if (xp != null) priorXp.apply(target);
                   plugin.getLogger().severe("Restore failed for " + id + ": " + ex);
                   tell(staff, "§cRestore failed. Previous items reapplied.");
                   return;

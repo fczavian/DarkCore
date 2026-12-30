@@ -32,6 +32,7 @@ public class ChatsModule implements HuntModule {
    private PapiPrefetchCache papiCache;
    private MsgManager msgManager;
    private ChatListener chatListener;
+   private ChatPreviews previews;
    private final Set<UUID> staffChatMode = new HashSet<>();
    private final Set<UUID> chatHidden = new HashSet<>();
    private boolean chatMuted = false;
@@ -80,7 +81,9 @@ public class ChatsModule implements HuntModule {
          );
       this.msgManager = new MsgManager(this.plugin);
       this.msgManager.load();
-      this.chatListener = new ChatListener(this);
+      previews = new ChatPreviews(this);
+      registerCommand("chatpreview", previews);
+      this.chatListener = new ChatListener(this, previews);
       this.plugin.getServer().getPluginManager().registerEvents(this.chatListener, this.plugin);
       this.registerCommand("msg", new MsgCommand(this));
       this.registerCommand("reply", new ReplyCommand(this));
@@ -98,6 +101,7 @@ public class ChatsModule implements HuntModule {
 
    @Override
    public void disable() {
+      if (previews != null) previews.stop();
       if (this.chatListener != null) {
          HandlerList.unregisterAll(this.chatListener);
       }

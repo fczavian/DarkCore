@@ -23,7 +23,7 @@ commands:
   invview:
     aliases: [inventorysaveview, invsaveview, viewsave]
     permission: darkcore.invrestore.view
-    usage: /invview [death|quit|world|save|undo|all|last] [player]
+    usage: /invview [death|quit|world|save|undo|clear|all|last] [player]
   invrestore:
     aliases: [inventoryrestore, restore, invres]
     permission: darkcore.invrestore.restore
@@ -74,6 +74,9 @@ commands:
     usage: /ip
     aliases:
     - serverip
+  chatpreview:
+    description: Open a temporary read-only chat preview.
+    permission: darkcore.chats.preview
   msg:
     description: Send a private message.
     usage: /msg <player> <message>
@@ -331,6 +334,10 @@ commands:
     - ci
     - clearinv
     permission: darkcore.essentials.utility
+  clear:
+    description: Clear an inventory with a backup.
+    usage: /clear [player]
+    permission: minecraft.command.clear
   whois:
     description: View detailed information about a player.
     usage: /whois <player>
@@ -637,6 +644,8 @@ permissions:
   clearlag.admin:
     description: Allows managing the clear-lag task.
     default: op
+  darkcore.chats.preview:
+    default: true
   darkcore.chats.cooldown.bypass:
     description: Bypasses the chat cooldown and flood detection.
     default: op

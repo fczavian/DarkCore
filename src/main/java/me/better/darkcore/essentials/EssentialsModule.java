@@ -199,6 +199,7 @@ public class EssentialsModule implements HuntModule {
       this.setExecutor("feed", var4);
       this.setExecutor("heal", var4);
       this.setExecutor("clearinventory", var4);
+      this.setExecutor("clear", var4);
       this.setExecutor("whois", var4);
       this.setExecutor("repair", var4);
       this.setExecutor("repairall", var4);

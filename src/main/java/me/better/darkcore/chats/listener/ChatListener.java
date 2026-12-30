@@ -4,6 +4,8 @@ import io.papermc.paper.event.player.AsyncChatEvent;
 import java.util.Map;
 import me.better.darkcore.DarkCore;
 import me.better.darkcore.chats.ChatsModule;
+import me.better.darkcore.chats.ChatPreviews;
+import me.better.darkcore.util.FoliaTasks;
 import me.better.darkcore.cosmetics.chatcolor.ChatColorModule;
 import me.better.darkcore.essentials.EssentialsModule;
 import me.better.darkcore.util.ColorUtil;
@@ -22,12 +24,20 @@ public class ChatListener implements Listener {
    private static final PlainTextComponentSerializer PLAIN = PlainTextComponentSerializer.plainText();
    private final ChatsModule module;
 
-   public ChatListener(ChatsModule module) {
+   private final ChatPreviews previews;
+
+   public ChatListener(ChatsModule module, ChatPreviews previews) {
+      this.previews = previews;
       this.module = module;
    }
 
+   @EventHandler
+   public void onQuit(org.bukkit.event.player.PlayerQuitEvent event) {
+      previews.revoke(event.getPlayer().getUniqueId());
+   }
+
    @EventHandler(
-      priority = EventPriority.LOW
+      ignoreCancelled = true, priority = EventPriority.LOW
    )
    public void onChat(AsyncChatEvent event) {
       Player player = event.getPlayer();
@@ -64,19 +74,10 @@ public class ChatListener implements Listener {
                player.sendMessage(this.module.message("anti-ad.blocked"));
             } else {
                this.module.getCooldown().recordMessage(player.getUniqueId());
-               String processed = this.applyChatColor(player, this.applyMentions(player, raw));
-               String template = this.module.config().getString("chat-format.default.message", "{player}: {message}");
-               template = this.module.getPapiCache().apply(player, template);
-               String formatted = template.replace("{player}", player.getDisplayName()).replace("{message}", processed);
-               Component component = LEGACY.deserialize(ColorUtil.color(formatted));
-
-               for (Player viewer : Bukkit.getOnlinePlayers()) {
-                  if (!this.module.isChatHidden(viewer.getUniqueId())) {
-                     viewer.sendMessage(component);
-                  }
-               }
-
-               Bukkit.getConsoleSender().sendMessage(component);
+               if (ChatPreviews.contains(raw)) {
+                  FoliaTasks.entity(module.getPlugin(), player, () ->
+                     broadcast(previews.render(player, raw, marked -> format(player, marked))));
+               } else broadcast(format(player, raw));
             }
          }
       } else {
@@ -91,6 +92,21 @@ public class ChatListener implements Listener {
             }
          }
       }
+   }
+
+   private Component format(Player player, String raw) {
+      String processed = applyChatColor(player, applyMentions(player, raw));
+      String template = module.config().getString("chat-format.default.message", "{player}: {message}");
+      template = module.getPapiCache().apply(player, template);
+      String formatted = template.replace("{player}", player.getDisplayName()).replace("{message}", processed);
+      return LEGACY.deserialize(ColorUtil.color(formatted));
+   }
+
+   private void broadcast(Component component) {
+      for (Player viewer : Bukkit.getOnlinePlayers()) {
+         if (!module.isChatHidden(viewer.getUniqueId())) viewer.sendMessage(component);
+      }
+      Bukkit.getConsoleSender().sendMessage(component);
    }
 
    private void broadcastStaffChat(Player sender, String content, String permission) {

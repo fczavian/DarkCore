@@ -19,6 +19,16 @@ public final class ActionMenu implements InventoryHolder {
    public ActionMenu(String title, int size, String permission) {
       this.permission = permission;
       inventory = Bukkit.createInventory(this, size, title);
+      fillFooter(size);
+   }
+
+   public ActionMenu(net.kyori.adventure.text.Component title, int size, String permission) {
+      this.permission = permission;
+      inventory = Bukkit.createInventory(this, size, title);
+      fillFooter(size);
+   }
+
+   private void fillFooter(int size) {
       for (int i = size - 9; i < size; i++) button(i, Material.GRAY_STAINED_GLASS_PANE, " ", null);
    }
 

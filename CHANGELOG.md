@@ -1,3 +1,18 @@
+## Inventory Restore - XP and Clears
+
+- New backups restore levels, bar progress and total XP. Older files leave XP unchanged. Shulker exports copy only items.
+- Open Clears or /invview clear <player>. With Inventory Restore enabled, DarkCore saves before /clear [player], /clearinventory, /ci and /clearinv. Clearing leaves XP untouched.
+- Failed writes and changes to inventory or XP cancel the clear. A snapshot may remain after cancellation. Empty inventories are skipped except for undo when replacing existing XP.
+- Vanilla namespaced clears, selectors, item filters and clears by other plugins bypass this backup path.
+
+## Public chat previews and slain messages
+
+- Type [item] to share the main-hand item with a hover tooltip and clickable preview. [inv] and [inventory] show equipment, offhand, storage and hotbar. [ec] shares the Ender Chest. [ping] shows color-coded latency in brackets such as [42 ms]. Inventory and Ender Chest hovers include occupied slot counts.
+- Sharing a held shulker box or bundle with [item] displays its name and opens a read-only snapshot of the contents. Shulkers retain their slot layout. Large bundles have page controls. Only the held container is expanded.
+- Previews are read-only snapshots. Links expire after two minutes, on disconnect, on chat reload or when displaced by newer shares. The cache holds 256 links. Up to five placeholders expand per public chat message.
+- The darkcore.chats.preview permission defaults to everyone. The /chatpreview command requires a generated link ID. Public icons exclude nested container contents, book pages and plugin data. Oversized tooltips fall back to the base item.
+- Player kills show the weapon name with a hover tooltip when available for direct attacks, arrows and thrown tridents. Empty hands and indirect deaths omit the suffix.
+
 ## Crate editor, teleport requests and duel queue
 
 - /crate manage opens a crate selector. Manage individual rewards, take clean copies, choose rarities, edit weighted percentages, move across pages and confirm removal.
